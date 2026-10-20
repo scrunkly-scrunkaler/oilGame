@@ -12,6 +12,7 @@ config_version=5
 
 config/name="oilGame"
 config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="uid://tff25xkynsht"
 
 [display]
 
@@ -21,6 +22,10 @@ window/stretch/aspect="expand"
 [dotnet]
 
 project/assembly_name="oilGame"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg", "res://addons/unibuilder/plugin.cfg")
 
 [gui]
 
