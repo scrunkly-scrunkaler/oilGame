@@ -1,12 +1,7 @@
 @tool
 class_name UBSelectQueries
 extends RefCounted
-## Pure topology-driven selection queries: grow/shrink, edge loops/rings, face
-## loops. Selections are Dictionaries used as sets (key -> true); vertex keys
-## are ints, edge keys Vector2i(lo, hi), face keys ints. Nothing here touches
-## editor state; callers own the UBSelection. Live sets may name elements the
-## mesh no longer has, or keys of the wrong type, so every query skips unknown
-## and out-of-range keys.
+## Pure topology-driven selection queries: grow/shrink, loops, rings.
 
 
 static func edge_key(a: int, b: int) -> Vector2i:
@@ -141,6 +136,30 @@ static func faces_from_vertices(data, verts: Dictionary) -> Dictionary:
 	return out
 
 
+## Faces with ANY corner in the vertex set: what Delete removes in Vertex
+## mode (a cube corner takes its three faces), the way a modeller expects.
+static func faces_touching_vertices(data, verts: Dictionary) -> Dictionary:
+	var out := {}
+	for fi in data.faces.size():
+		for vi in data.faces[fi].vertices:
+			if verts.has(vi):
+				out[fi] = true
+				break
+	return out
+
+
+## Faces owning ANY edge in the edge set (keys as `edge_key` makes them): what
+## Delete removes in Edge mode.
+static func faces_touching_edges(data, edges: Dictionary) -> Dictionary:
+	var out := {}
+	for fi in data.faces.size():
+		for e: Vector2i in face_edges(data.faces[fi]):
+			if edges.has(e):
+				out[fi] = true
+				break
+	return out
+
+
 ## Select Similar: every face sharing (material, smoothing group, color) with
 ## any selected face.
 static func similar_faces(data, selected: Dictionary) -> Dictionary:
@@ -157,13 +176,7 @@ static func similar_faces(data, selected: Dictionary) -> Dictionary:
 	return out
 
 
-## Select Coplanar: floods across shared edges from each selected face, keeping
-## neighbors that lie in the seed face's plane (normal aligned within
-## `angle_deg`, every corner within `plane_eps` of the plane). The plane stays
-## anchored to the seed, so a gently curved surface cannot drift the region
-## open one tolerance at a time, and the walk follows adjacency, so a disjoint
-## patch on the same infinite plane stays out. Opposite-facing neighbors fail
-## the normal test.
+## Select Coplanar: grows the face selection across connected coplanar faces.
 static func coplanar_faces(data, topo, selected: Dictionary, angle_deg := 0.5, plane_eps := 1e-4) -> Dictionary:
 	var out := selected.duplicate()
 	var cos_limit := cos(deg_to_rad(angle_deg))
@@ -188,9 +201,7 @@ static func coplanar_faces(data, topo, selected: Dictionary, angle_deg := 0.5, p
 	return out
 
 
-## Relative term added to the coplanar tolerance, scaled by the larger of the
-## plane offset and the point's distance from the origin, since float32
-## spacing grows with magnitude.
+## Relative term added to the coplanar tolerance.
 const PLANE_REL := 1e-6
 
 
@@ -215,9 +226,7 @@ static func boundary_edges(topo) -> Dictionary:
 	return out
 
 
-## Walks from both endpoints: at a valence-4 vertex the loop continues through
-## the unique edge that shares no face with the current edge. Stops at
-## boundaries, poles, and non-quad junctions.
+## Edge loop through `start`.
 static func edge_loop(topo, start: Vector2i) -> Array[Vector2i]:
 	var loop: Array[Vector2i] = [start]
 	var visited := {start: true}

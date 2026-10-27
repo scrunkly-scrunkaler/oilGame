@@ -1,17 +1,15 @@
 @tool
 class_name UBAdjustPanel
 extends PanelContainer
-## "Adjust last operation" panel: one control per param of the op just run
-## (a number field, a checkbox, or a dropdown for "enum" params whose value
-## is the chosen option's index). Every edit re-runs the op live; the plugin
-## owns the session.
+## Adjust-last-operation panel: one control per param of the op just run.
+
 
 signal param_changed(key: String, value: float)
 signal apply_requested
 signal cancel_requested
-## Presets, stored by the plugin per project and per shape kind or action: a
-## name picked from the dropdown, a name to save the current values under, a
-## name to delete.
+
+
+## A preset was picked from the dropdown.
 signal preset_selected(name: String)
 signal preset_save_requested(name: String)
 signal preset_delete_requested(name: String)
@@ -37,9 +35,7 @@ var _specs: Array = []
 var _values := {}
 
 
-## The one way to make this control (plugin and tests both use it): the
-## layout comes from adjust_panel.tscn, the editor's theme and scale from
-## _dress. load(), not preload(): the scene references this script.
+## Builds the panel from its scene.
 static func create() -> UBAdjustPanel:
 	var panel := (load(SCENE) as PackedScene).instantiate() as UBAdjustPanel
 	panel._dress()
@@ -92,8 +88,7 @@ func _prompt_preset_name() -> void:
 	_preset_name.select_all()
 
 
-## The Save dialog's confirm: a trimmed, non-empty name saves. Public so it
-## can be driven without the dialog.
+## Confirms the Save dialog with its current name.
 func confirm_preset_name() -> void:
 	if _preset_name == null:
 		return
@@ -103,8 +98,7 @@ func confirm_preset_name() -> void:
 	preset_save_requested.emit(name)
 
 
-## Hand the panel the preset names for the session on screen (sorted by
-## the caller) and which one, if any, the values currently came from.
+## Sets the preset names shown for this session and the current one.
 func set_presets(names: Array, current: String) -> void:
 	_preset_current = current
 	_preset_menu.clear()
@@ -170,8 +164,7 @@ func _changed(key: String, value: float) -> void:
 	param_changed.emit(key, value)
 
 
-## Whether a param's row is on screen given the current values. A spec with
-## no `requires` is always shown; otherwise see param_visible.
+## Whether a param's row is shown given the current values.
 func is_param_visible(key: String) -> bool:
 	var row = _row_of.get(key)
 	return row != null and is_instance_valid(row) and row.visible
@@ -184,14 +177,7 @@ func _apply_visibility() -> void:
 			row.visible = param_visible(spec, _values)
 
 
-## The `requires` rule of a param schema entry: a param that only takes effect
-## while other params are set is hidden until they are. The rule is a
-## Dictionary of param key -> condition, all of which must hold, or an Array
-## of such dictionaries, any of which may hold. A condition is `true` (the
-## value is non-zero: a ticked checkbox, a non-None dropdown pick, a positive
-## amount), an Array (the value is one of them), or {"min": x} (the value is
-## at least x). A missing value counts as 0. Pure and static so schemas can
-## be checked headlessly.
+## Evaluates a param schema entry's `requires` rule against the values.
 static func param_visible(spec: Dictionary, values: Dictionary) -> bool:
 	if not spec.has("requires"):
 		return true
@@ -224,15 +210,7 @@ static func _rule_holds(rule: Dictionary, values: Dictionary) -> bool:
 	return true
 
 
-## Push live values into the widgets already on screen. Use it while
-## something other than the panel drives the session (a modal Ctrl+B drag, a
-## Shift+drag inset, the wheel stepping segments) so the numbers track the
-## gesture instead of showing what the op opened at.
-##
-## Not show_action(): that frees and rebuilds every row, which drops keyboard
-## focus and destroys the widget mid-interaction. Values are written with the
-## no-signal setters, or each one would echo back as param_changed and
-## re-apply the op a second time per frame.
+## Pushes live values into the widgets already on screen.
 func sync_values(values: Dictionary) -> void:
 	for key in values:
 		_values[key] = values[key]
@@ -263,19 +241,7 @@ func sync_values(values: Dictionary) -> void:
 				control.set_value_no_signal(v)
 
 
-## Make a float SpinBox show and hold exactly the value it is given: no step
-## quantisation (a Range snaps to step relative to min_value, so a 0.001 step
-## showed a 0.0625 grid as 0.063 and a ÷2/×2 chain drifted, 0.125 -> 0.126),
-## with the arrows still nudging by `arrow_step`. Shared by every panel's float
-## fields; values set into it should go through display_value.
-## The step is FREE_STEP, not 0: a SpinBox prints its value to the step's
-## decimal count, and step 0 printed full double precision, so the door's
-## default 2.1 read "2.1000000000000001". 1e-9 is the finest step Godot formats
-## (finer prints 0 decimals); nine decimals hold every 1/2^n down to 1/512
-## exactly, and shorter values print as typed (trailing zeros are trimmed).
-## A SpinBox's click-drag and mouse wheel move by its STEP, not the arrow
-## step, so at 1e-9 both crawled (a drag moved 0.00000001 at a time).
-## _free_field_input gives them `arrow_step` back: see there.
+## Makes a float SpinBox hold exactly the value it is given, unquantised.
 static func free_float_field(spin: SpinBox, arrow_step: float) -> void:
 	spin.step = FREE_STEP
 	spin.custom_arrow_step = arrow_step
@@ -319,11 +285,7 @@ static func _free_field_input(spin: SpinBox, arrow: float, state: Dictionary,
 		spin.step = arrow
 
 
-## The shortest decimal (up to 10 places) that reads back as
-## the same single-precision float, so a value stored in a Vector2 or Vector3
-## (0.1 is 0.10000000149 there) shows as typed in a free_float_field while
-## every power-of-two fraction shows exactly. Doubles that round-trip no
-## shorter (1/3) keep float precision, 0.33333334.
+## The shortest decimal (up to 10 places) that reads back as the same float32.
 static func display_value(v: float) -> float:
 	if not is_finite(v):
 		return v

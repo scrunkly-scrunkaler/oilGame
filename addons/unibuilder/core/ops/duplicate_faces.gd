@@ -1,9 +1,7 @@
 @tool
 class_name UBOpDuplicateFaces
 extends RefCounted
-## Copy the selected faces in place onto fresh vertices, shared within the
-## duplicated set but not with the originals. Returns the new face set so the
-## caller can select it for an immediate move.
+## Copies the selected faces in place onto fresh vertices and returns the new set.
 
 
 static func apply(data, face_set: Dictionary) -> Dictionary:

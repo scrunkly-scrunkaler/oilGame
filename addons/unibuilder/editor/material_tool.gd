@@ -1,26 +1,8 @@
 @tool
 class_name UBMaterialTool
 extends RefCounted
-## Material mode: a viewport gizmo that moves, rotates and scales the UVs of
-## the selected faces in place, so a texture can be lined up on the mesh
-## without leaving the 3D view. It is a top-level mode like paint: its toolbar
-## button shares the mode ButtonGroup, key 6 enters, and 6, Esc or 1-4 leave.
-## Entering converts the selection to faces; a click picks a face (Shift
-## toggles, empty space clears), and the selected-face tint is hidden for the
-## mode's lifetime so the texture stays visible.
-##
-## The gizmo sits at the selection pivot projected onto the reference face
-## (the largest selected face) and is built from that face's own UV map
-## (UBUVFrame), so the U and V handles point along the directions U and V run
-## in space. Drags are measured in UV space (cursor ray onto the face plane,
-## then the frame's uv_at) and applied to every selected corner about the
-## selection's UV centre, in one undo entry per drag.
-##
-## The texture follows the cursor, so the UV transform is the inverse of the
-## gesture: sliding the texture by +d moves the UVs by -d, turning it by +θ
-## rotates them by -θ, growing it by s scales them by 1/s. The three
-## *_transform statics own that inversion. Auto-UV faces bake to manual as
-## part of the drag, and a tap that never moves reverts the bake.
+## Material mode: a viewport gizmo that moves, rotates and scales the selected faces' UVs.
+
 
 enum Handle { NONE, MOVE, SCALE_U, SCALE_V, SCALE_UNIFORM, ROTATE }
 
@@ -96,9 +78,7 @@ func cancel() -> void:
 	_suppress_tint(false)
 
 
-## Revert a live drag only, keeping the mode. Returns whether one was live.
-## The plugin's global undo chord uses this to end the gesture rather than
-## let editor history move under the drag's before-snapshot.
+## Reverts a live drag, keeping the mode. Returns whether one was live.
 func cancel_drag() -> bool:
 	if _drag == Handle.NONE:
 		return false
@@ -176,8 +156,7 @@ func handle_input(camera: Camera3D, event: InputEvent) -> int:
 	return EditorPlugin.AFTER_GUI_INPUT_PASS
 
 
-## The pointer left every 3D viewport: drop the hover so the face outline and
-## handle highlight do not linger at their last position.
+## Called when the pointer leaves every 3D viewport.
 func pointer_left() -> void:
 	if hovered == Handle.NONE and _hover_face < 0:
 		return
@@ -185,8 +164,7 @@ func pointer_left() -> void:
 	plugin.update_overlays()
 
 
-## The displayed UVs of one face: its manual coords, else the auto projection
-## evaluated as the compiler would (world anchor included).
+## The displayed UVs of one face.
 static func display_uvs(data: UBMeshData, fi: int, xf: Transform3D) -> PackedVector2Array:
 	var face: UBFace = data.faces[fi]
 	if face.uv_manual and face.uv_coords.size() == face.vertices.size():
@@ -246,8 +224,9 @@ func _layout(camera: Camera3D) -> Dictionary:
 	if frame == null or camera == null or camera.is_position_behind(at):
 		return {}
 	var origin := camera.unproject_position(at)
-	var su := UBGizmoMath.screen_dir(camera, at, frame.dir_u())
-	var sv := UBGizmoMath.screen_dir(camera, at, frame.dir_v())
+
+	var su := UBGizmoMath.screen_arm(camera, at, frame.dir_u(), AXIS_LEN_PX) / AXIS_LEN_PX
+	var sv := UBGizmoMath.screen_arm(camera, at, frame.dir_v(), AXIS_LEN_PX) / AXIS_LEN_PX
 
 	var ring := PackedVector2Array()
 	var ppu := _px_per_unit(camera, at, frame.t)
@@ -405,8 +384,7 @@ func _uv_step() -> float:
 	return DEFAULT_UV_STEP
 
 
-## Slide the texture by the cursor's UV travel: UVs move the opposite way.
-## step > 0 quantizes the travel to that UV grid.
+## UV transform that slides the texture by the cursor's UV travel.
 static func move_transform(press_uv: Vector2, now_uv: Vector2, step: float) -> Transform2D:
 	var d := now_uv - press_uv
 	if step > 0.0:
@@ -419,11 +397,7 @@ static func rotate_transform(pivot: Vector2, angle: float) -> Transform2D:
 	return Transform2D(0.0, pivot) * Transform2D(-angle, Vector2.ZERO) * Transform2D(0.0, -pivot)
 
 
-## Grow the texture by the cursor's distance ratio from the pivot along
-## `axis` (RIGHT = U only, DOWN = V only, ONE = uniform): UVs scale by the
-## reciprocal about the pivot. Factors floor at UBScaleGizmo.MIN_FACTOR, so
-## the gizmo never mirrors (use Flip U/V in the UV editor) and a snapped
-## factor can never reach 0 and collapse the selection.
+## UV transform that grows the texture by the cursor's distance ratio from the pivot.
 static func scale_transform(pivot: Vector2, press_uv: Vector2, now_uv: Vector2,
 		axis: Vector2, step: float) -> Transform2D:
 	var p := press_uv - pivot

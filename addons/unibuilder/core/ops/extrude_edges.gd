@@ -1,12 +1,7 @@
 @tool
 class_name UBOpExtrudeEdges
 extends RefCounted
-## Extrude selected boundary edges outward in their face plane (away from the
-## face center), stitching a quad per edge. Shared endpoints of chained edges
-## are duplicated once and move along the averaged direction. Interior edges
-## (2 faces) are skipped, since extruding them would create non-manifold
-## geometry.
-## Returns the new outer edge keys so the caller can reselect them.
+## Extrudes selected boundary edges outward and returns the new outer edge keys.
 
 
 static func apply(data, edge_set: Dictionary, distance: float) -> Array:

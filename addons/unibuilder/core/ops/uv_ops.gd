@@ -1,10 +1,7 @@
 @tool
 class_name UBOpUV
 extends RefCounted
-## Manual-UV operations for the UV editor. A corner key is
-## Vector2i(face_index, corner_index). Every op is a pure mutation on UBMeshData
-## and only touches faces in manual mode whose coords are parallel to the loop
-## (bake_manual is how faces enter manual mode). The caller owns undo.
+## Manual-UV operations for the UV editor.
 
 
 ## Every corner of every face in the set, as corner keys.
@@ -16,10 +13,7 @@ static func corners_of(data, face_set: Dictionary) -> Dictionary:
 	return out
 
 
-## Convert faces to manual UVs by evaluating their current auto projection, so
-## what you see is what you get. Pass the node's global transform so
-## world-anchored faces bake the UVs they currently display. Faces already
-## manual with valid coords are left alone.
+## Converts faces to manual UVs from their current auto projection.
 static func bake_manual(data, face_set: Dictionary, world_transform := Transform3D.IDENTITY) -> void:
 	for fi in UBOpUtils.valid_faces(data, face_set):
 		var face: UBFace = data.faces[fi]
@@ -33,9 +27,7 @@ static func bake_manual(data, face_set: Dictionary, world_transform := Transform
 		face.uv_manual = true
 
 
-## Return faces to auto projection along their own normal, so uv_offset,
-## uv_rotation and uv_scale apply again. Also clears a frozen projection axis
-## (UBFace.uv_axis) so the face re-projects from its geometry.
+## Returns faces to auto projection along their own normal.
 static func clear_manual(data, face_set: Dictionary) -> void:
 	for fi in UBOpUtils.valid_faces(data, face_set):
 		var face: UBFace = data.faces[fi]
@@ -67,9 +59,7 @@ static func set_uvs(data, corner_uvs: Dictionary) -> void:
 		face.uv_coords = coords
 
 
-## Project the whole set as one island along its average normal (faces that
-## share vertices stay contiguous), then optionally fit to 0-1. Makes the
-## faces manual.
+## Projects the set as one island along its average normal; makes the faces manual.
 static func planar_project(data, face_set: Dictionary, fit := true) -> void:
 	face_set = UBOpUtils.valid_faces(data, face_set)
 	var normal := Vector3.ZERO
@@ -93,9 +83,7 @@ static func planar_project(data, face_set: Dictionary, fit := true) -> void:
 		fit_to_unit(data, face_set)
 
 
-## Per-face dominant-axis projection: each face flattens without distortion
-## and islands split where the orientation changes. Optionally fits the group
-## to 0-1. Makes the faces manual.
+## Per-face dominant-axis projection; makes the faces manual.
 static func box_project(data, face_set: Dictionary, fit := true) -> void:
 	face_set = UBOpUtils.valid_faces(data, face_set)
 	for fi in face_set:
@@ -111,8 +99,7 @@ static func box_project(data, face_set: Dictionary, fit := true) -> void:
 		fit_to_unit(data, face_set)
 
 
-## Sew: corners in the set that share a 3D vertex move to their average UV,
-## which stitches islands together at that seam.
+## Sew: corners in the set that share a 3D vertex move to their average UV.
 static func weld_uvs(data, corner_set: Dictionary) -> void:
 	var by_vertex := {}
 	for key: Vector2i in _valid_corners(corner_set):
@@ -159,10 +146,7 @@ static func uv_bounds(data, corner_set: Dictionary) -> Rect2:
 enum FitAxis { BOTH, U, V }
 
 
-## Scale the set uniformly (aspect preserved) and move its minimum corner to
-## the origin. BOTH makes the longest side 1, so the set lands inside the unit
-## square. U or V makes that one extent 1 and lets the other run past it, so a
-## wall fitted along V takes one texture height and tiles along its length.
+## Scales the set uniformly and moves its minimum corner to the origin.
 static func fit_to_unit(data, face_set: Dictionary, axis: FitAxis = FitAxis.BOTH) -> void:
 	var corner_set := corners_of(data, face_set)
 	var rect := uv_bounds(data, corner_set)
@@ -176,10 +160,7 @@ static func fit_to_unit(data, face_set: Dictionary, axis: FitAxis = FitAxis.BOTH
 		Transform2D(0.0, Vector2(s, s), 0.0, -rect.position * s))
 
 
-## The smallest translation that puts `rect` inside the unit square (the UV
-## editor's 0-1 lock). An extent wider than 1 cannot fit, so on that axis the
-## rect moves to COVER the square instead (min <= 0, max >= 1), the closest it
-## can get.
+## The smallest translation that puts `rect` inside the unit square.
 static func unit_lock_offset(rect: Rect2) -> Vector2:
 	return Vector2(
 		_unit_lock_axis(rect.position.x, rect.end.x),
@@ -192,10 +173,7 @@ static func _unit_lock_axis(lo: float, hi: float) -> float:
 	return clampf(0.0, minf(a, b), maxf(a, b))
 
 
-## Scale factors capped so an island of `size` stays within the unit square:
-## no axis may grow past 1, or past its own current extent when it is already
-## larger. Uniform scaling caps both factors together so the aspect survives;
-## per-axis caps each on its own. Signs (mirroring) are kept.
+## Scale factors capped so an island of `size` stays within the unit square.
 static func unit_lock_factors(size: Vector2, factors: Vector2, uniform: bool) -> Vector2:
 	var k := Vector2.ONE
 	for a in 2:
@@ -209,9 +187,7 @@ static func unit_lock_factors(size: Vector2, factors: Vector2, uniform: bool) ->
 	return factors * k
 
 
-## Faces in the same UV island as seed_face: floods across pairs of manual
-## faces that share a 3D vertex whose corners carry the same UV (a sewn seam).
-## Auto faces never join islands.
+## Faces in the same UV island as seed_face.
 static func island_faces(data, seed_face: int, eps := 1e-5) -> Dictionary:
 	if _manual_face(data, seed_face) == null:
 		return {seed_face: true} if seed_face >= 0 and seed_face < data.faces.size() else {}
@@ -243,8 +219,7 @@ static func island_faces(data, seed_face: int, eps := 1e-5) -> Dictionary:
 	return out
 
 
-## Copy one face's manual UVs onto every same-arity target face, verbatim by
-## loop order. Rotation alignment is the artist's job. Returns the count applied.
+## Copies UVs onto every same-arity target face; returns the count applied.
 static func copy_uvs(data, coords: PackedVector2Array, to_faces: Dictionary) -> int:
 	var applied := 0
 	for fi in UBOpUtils.valid_faces(data, to_faces):
@@ -257,11 +232,7 @@ static func copy_uvs(data, coords: PackedVector2Array, to_faces: Dictionary) -> 
 	return applied
 
 
-## Area of a face (Newell magnitude) after `world_transform`, the node's
-## global transform. Identity measures it in the mesh's own LOCAL units, which
-## only equals world area on an unscaled node: under a non-uniform scale a
-## face's area changes with its orientation, so islands facing different ways
-## would normalize to different real densities.
+## Area of a face after `world_transform`, the node's global transform.
 static func face_world_area(data, fi: int, world_transform := Transform3D.IDENTITY) -> float:
 	var pts := PackedVector3Array()
 	for vi in data.faces[fi].vertices:
@@ -281,10 +252,7 @@ static func face_uv_area(data, fi: int) -> float:
 	return absf(area) * 0.5
 
 
-## Texel-density normalize: scale every island touching face_set about its
-## own UV centroid so its sqrt(uv_area / world_area) matches the reference
-## face's. Faces must be manual (bake first). Pass the node's global transform
-## so areas are measured in world units (see face_world_area).
+## Matches every touched island's texel density to the reference face.
 static func texel_normalize(data, face_set: Dictionary, reference_face: int,
 		world_transform := Transform3D.IDENTITY) -> void:
 	if reference_face < 0 or reference_face >= data.faces.size():
@@ -318,35 +286,19 @@ static func texel_normalize(data, face_set: Dictionary, reference_face: int,
 			* Transform2D(0.0, -pivot))
 
 
-## Auto faces re-project along their normal by themselves, so they need no
-## coords refit. A deformation that also tilts the face would hand it a new
-## plane, so a deformed and tilted auto face freezes its start normal as its
-## projection axis (UBFace.uv_axis) and keeps projecting as it did before the
-## drag. A rigid move does not freeze on its own; such a face only follows
-## neighbours it was continuous with (see refit_drag_uvs). A face returned to
-## its start pose gets its start axis back.
-
-## Two start projection axes whose dot product is within this of 1 count as
-## the same axis: the faces project alike and their texture is continuous.
+## Dot-product margin under which two start projection axes count as the same.
 const TILT_EPS := 1e-5
 
-## A face counts as tilted once its corners' travel along the start normal
-## differs between them by more than this times the coordinate scale.
-## Positions are float32, so a rigid lift carries rounding well under it.
+
+## Corner travel spread along the start normal, times coordinate scale, that counts as a tilt.
 const PLANE_EPS := 1e-5
 
-## A rigidly tilted face follows its neighbours' fixed axis only while its
-## normal stays within 45 degrees of it (this is the dot product floor).
+
+## Dot-product floor for a rigid face to follow its neighbours' fixed axis.
 const FOLLOW_DOT := 0.70710678
 
 
-## One entry per face touching any vertex in `verts`, built from `positions`
-## (the drag's start positions), so call it before the first move. Manual
-## faces with valid coords get {frame: UBUVFrame fitted from the current
-## coords, uvs: start coords, dist: start pairwise corner distances}; faces
-## the fit refuses are skipped and keep their coords. Auto faces get {normal:
-## start outward normal, axis: start uv_axis, dist, lift: start corner heights
-## along the normal, adj: see link_drag_patches}.
+## Drag start state for every face touching any vertex in `verts`.
 static func drag_uv_frames(data, verts: Dictionary, positions: PackedVector3Array) -> Dictionary:
 	var out := {}
 	for fi in data.faces.size():
@@ -378,11 +330,7 @@ static func drag_uv_frames(data, verts: Dictionary, positions: PackedVector3Arra
 	return out
 
 
-## Give every auto entry its `adj`: the framed auto faces across a shared edge
-## that project along the same axis at the start (frozen axis, else the start
-## normal), which are the neighbours its texture is continuous with. A freeze
-## spreads across those edges in refit_drag_uvs, so a face rotated rigidly
-## inside a terrain does not tear along its rim.
+## Links each auto entry to its texture-continuous neighbours (`adj`).
 static func link_drag_patches(data, frames: Dictionary) -> void:
 	var by_edge := {}
 	for fi in frames:
@@ -414,10 +362,7 @@ static func _start_axis(entry: Dictionary) -> Vector3:
 	return axis.normalized() if axis != Vector3.ZERO else entry.normal
 
 
-## Apply the frames against data.positions. Manual faces: deformed ones take
-## the frame's UVs at their new corners, rigid ones take their start coords
-## back. Auto faces: deformed and tilted ones freeze their start normal as the
-## projection axis; every other case restores the start axis.
+## Refits the dragged faces' UVs against data.positions.
 static func refit_drag_uvs(data, frames: Dictionary) -> void:
 
 	var sources := []
@@ -467,9 +412,7 @@ static func refit_drag_uvs(data, frames: Dictionary) -> void:
 			sources.append(other)
 
 
-## The framed faces' coords for the drag's undo entry: their start coords when
-## `start` is true, else whatever they hold now. {face index:
-## PackedVector2Array}, the shape UBMeshData.apply_uv_coords takes.
+## The framed faces' coords for the drag's undo entry.
 static func drag_uv_coords(data, frames: Dictionary, start: bool) -> Dictionary:
 	var out := {}
 	for fi in frames:
@@ -485,10 +428,7 @@ static func drag_uv_coords(data, frames: Dictionary, start: bool) -> Dictionary:
 	return out
 
 
-## The auto faces' frozen projection axes for the drag's undo entry: their
-## start values when `start` is true, else whatever they hold now. {face
-## index: Vector3}, the shape UBMeshData.apply_uv_axes takes. Only faces whose
-## axis the drag changed are listed.
+## The auto faces' frozen projection axes for the drag's undo entry.
 static func drag_uv_axes(data, frames: Dictionary, start: bool) -> Dictionary:
 	var out := {}
 	for fi in frames:

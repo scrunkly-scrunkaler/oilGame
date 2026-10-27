@@ -1,19 +1,7 @@
 @tool
 class_name UBPrimitives
 extends RefCounted
-## Factory functions producing UBMeshData shapes; the interactive shape tools
-## call these with live parameters.
-##
-## Curved primitives bake manual per-corner UVs onto their curved faces. Per-face
-## planar auto-UV cannot join faces whose normals differ, so the bake unrolls
-## the curved surface flat: the texture runs continuously around the curve with
-## one seam per closed loop, at 1:1 texel density where an isometric unroll
-## exists (cylinder and cone walls; torus and sphere as close as their curvature
-## allows). Flat faces (caps, bases) stay on auto, since coplanar faces share a
-## projection frame. The baked coords follow the manual-UV rules everywhere
-## else: topology ops degrade them to auto, the UV editor edits them, and its
-## Auto button re-bakes the per-face projection. All charts keep the auto
-## projection's handedness, so nothing renders mirrored.
+## Factory functions that build UBMeshData shapes for the shape tools.
 
 
 static func make_cube(size := Vector3.ONE) -> UBMeshData:
@@ -36,8 +24,7 @@ static func make_cube(size := Vector3.ONE) -> UBMeshData:
 	return data
 
 
-## Subdivided plane on XZ, facing +Y, centered at the origin. Vertices are laid
-## out row-major (index = j * (divisions.x + 1) + i), faces likewise.
+## Builds a subdivided plane on XZ, facing +Y, centered at the origin.
 static func make_plane(size := Vector2.ONE, divisions := Vector2i(1, 1)) -> UBMeshData:
 	var data := UBMeshData.new()
 	var dx := maxi(1, divisions.x)
@@ -57,9 +44,7 @@ static func make_plane(size := Vector2.ONE, divisions := Vector2i(1, 1)) -> UBMe
 	return data
 
 
-## Smooth shades the walls only (one group across the ring) and leaves the caps
-## hard, so the silhouette rounds without the rim softening into it, the same
-## rule as the pipe and torus.
+## Builds a capped cylinder along Y, centered at the origin.
 static func make_cylinder(radius := 0.5, height := 1.0, sides := 16, smooth := false) -> UBMeshData:
 	sides = maxi(3, sides)
 	var data := UBMeshData.new()
@@ -92,9 +77,7 @@ static func make_cylinder(radius := 0.5, height := 1.0, sides := 16, smooth := f
 	return data
 
 
-## Smooth shades the side fan only; the base stays hard. The apex is one shared
-## vertex, so smoothing averages every side normal there into a straight-up
-## normal, the usual rounded tip of a smooth cone.
+## Builds a cone along Y with a flat base, centered at the origin.
 static func make_cone(radius := 0.5, height := 1.0, sides := 16, smooth := false) -> UBMeshData:
 	sides = maxi(3, sides)
 	var data := UBMeshData.new()
@@ -142,9 +125,7 @@ static func make_prism(size := Vector3.ONE) -> UBMeshData:
 	return data
 
 
-## Solid built by extruding a closed 2D profile along X, centered on X.
-## Profile points are (z, y); either winding is accepted. The n-gon caps may be
-## concave; the compiler's ear clipping handles them.
+## Builds a solid by extruding a closed 2D profile along X, centered on X.
 static func make_extruded_profile(profile: PackedVector2Array, width: float) -> UBMeshData:
 	var data := UBMeshData.new()
 	var pts := profile
@@ -171,50 +152,15 @@ static func make_extruded_profile(profile: PackedVector2Array, width: float) -> 
 	return data
 
 
-## Stair layouts (make_stairs `layout.turn`): which way the staircase turns at
-## its landing, seen walking up the first flight. LEFT/RIGHT are a quarter turn
-## (an L), U_LEFT/U_RIGHT a half turn (two flights side by side with a well
-## between them).
+## Which way a staircase turns at its landing.
 enum StairTurn { NONE, LEFT, RIGHT, U_LEFT, U_RIGHT }
 
-## The shape_spec `kind` the shape tool records for stairs
-## (UBShapeTool.Kind.STAIRS). Core cannot see the editor's enum, and the
-## collision node needs it to lay a staircase's ramp out per flight
-## (stairs_ramp_pieces). The value is persisted in every saved spec, so it must
-## not change.
+
+## The shape_spec `kind` value recorded for stairs.
 const STAIRS_SPEC_KIND := 5
 
 
-## Solid stairs rising toward +Z, built from a staircase profile.
-##
-## `overhang` projects each tread past its riser by that much, with a lip `lip`
-## thick under it. The footprint is kept: risers shift back so the lowest nose
-## still sits on the drawn edge, and treads get deeper rather than the stairs
-## longer. `bevel` cuts every convex nosing corner (the tread's front edge, and
-## the lip's bottom edge when there is one) by that much along both adjacent
-## edges: a flat chamfer at `bevel_segs` 1, a quarter round above it. With an
-## overhang, a bevel of half the lip makes the two rounds meet in a bullnose.
-## Sizes are clamped to half the shortest adjacent edge so no corner crosses
-## its neighbour. Overhang 0 and bevel 0 give the plain profile. `smooth` puts
-## the rounded faces (segs > 1) in one smoothing group; treads, risers and the
-## flat chamfer stay hard.
-##
-## `layout` (all optional; defaults reproduce the plain flight):
-## - `turn` (StairTurn): a landing splits the flight in two. LEFT/RIGHT put
-##   the second flight across the remaining width of the footprint, at right
-##   angles; U_LEFT/U_RIGHT run it back alongside the first. Needs 2+ steps.
-## - `split`: risers in the first flight (0 = half, rounded down).
-## - `flight_w`: width of the first flight (both flights for a U-turn).
-## - `landing`: depth of the landing along the first flight's direction.
-##   For an L the landing is flight_w x landing and the second flight is
-##   `landing` wide; for a U it spans the whole width.
-## - `open`: open risers. Each tread is a separate slab `lip` thick with
-##   nothing under it, and the landing becomes a slab too.
-## - `stringer`: with open risers, the width of a sloped beam under each
-##   side of every flight (0 = none). Its depth is one riser plus the slab.
-## Turned closed layouts are one watertight solid. Open layouts are separate
-## closed solids that touch along edges only. U-turn flights meet when
-## `flight_w` reaches half the width, and the result is still one solid.
+## Builds solid stairs rising toward +Z, with optional nosing and a turned layout.
 static func make_stairs(size := Vector3.ONE, steps := 4, overhang := 0.0, lip := 0.1,
 		bevel := 0.0, bevel_segs := 1, smooth := true, layout := {}) -> UBMeshData:
 	steps = maxi(1, steps)
@@ -511,12 +457,7 @@ static func _stairs_layout(size: Vector3, steps: int, turn: int, split: int, fli
 	}
 
 
-## Convex ramp-collision pieces for a stairs shape_spec (dims + params as the
-## shape tool records them). A straight flight gives one wedge over the box,
-## the same 6-point wedge UBMeshInstance3D builds from the bounds. A turned
-## layout gives a wedge per flight (the second on a plinth down to the floor)
-## and a box for the landing. Right turns are the mirrored left pieces. Open
-## risers use the same pieces.
+## Returns convex ramp-collision pieces for a stairs shape_spec.
 static func stairs_ramp_pieces(dims: Dictionary, params: Dictionary) -> Array[PackedVector3Array]:
 	var size := Vector3(float(dims.get("su", 1.0)), float(dims.get("ah", 1.0)), float(dims.get("sv", 1.0)))
 	var lay := _stairs_layout(size, clampi(int(params.get("steps", 4)), 1, 64),
@@ -825,9 +766,7 @@ static func _mirror_x(data: UBMeshData) -> void:
 		f.vertices = v
 
 
-## Arch: a wall spanning Z with a semicircular opening, extruded along X.
-## `smooth` puts the opening's curved underside in one smoothing group so it
-## shades round; the springing edges and everything else stay hard.
+## Builds an arch: a wall spanning Z with a semicircular opening, extruded along X.
 static func make_arch(span := 2.0, height := 1.5, thickness := 0.5, radius := 0.8, sides := 8, smooth := false) -> UBMeshData:
 	sides = maxi(2, sides)
 	var w2 := span * 0.5
@@ -863,12 +802,7 @@ static func _smooth_arc_walls(data: UBMeshData, on_arc: Callable) -> void:
 			data.faces[fi].smoothing_group = 1
 
 
-## Door frame: a wall spanning Z with a doorway reaching the floor, extruded
-## along X, with two side posts and a pediment band on top. Watertight.
-## `pediment_height` is the solid band above the opening, `side_width` the post
-## on each side. `arched` swaps the flat lintel for an arc to the same apex
-## height: semicircular when the opening is tall enough (radius = opening
-## half-width), elliptically squashed otherwise so it always fits.
+## Builds a door frame: a wall with a doorway reaching the floor.
 static func make_door(span := 2.0, height := 2.0, thickness := 0.5, pediment_height := 0.5, side_width := 0.75, arched := false, sides := 8, smooth := false) -> UBMeshData:
 	var w2 := span * 0.5
 	var y0 := -height * 0.5
@@ -916,10 +850,7 @@ static func _add_face_oriented(data: UBMeshData, ids: PackedInt32Array, outward:
 	return face
 
 
-## Cube-sphere: a cube with each face split into subdivisions² quads, vertices
-## normalized onto the sphere. Quads everywhere, no pole fans. `smooth` (the
-## default) puts every face in smoothing group 1; unchecked leaves the quads
-## flat for low-poly work.
+## Builds a cube-sphere made of quads.
 static func make_sphere(radius := 0.5, subdivisions := 4, smooth := true) -> UBMeshData:
 	subdivisions = clampi(subdivisions, 1, 16)
 	var data := UBMeshData.new()
@@ -1005,8 +936,7 @@ static func _quad_centroid(data: UBMeshData, ids: PackedInt32Array) -> Vector3:
 	return sum / ids.size()
 
 
-## Torus: ring radius to the tube center, tube radius around it. Quads
-## everywhere, smoothing group 1.
+## Builds a torus.
 static func make_torus(ring_radius := 1.0, tube_radius := 0.25, ring_segments := 24, tube_segments := 12) -> UBMeshData:
 	ring_segments = maxi(3, ring_segments)
 	tube_segments = maxi(3, tube_segments)
@@ -1052,8 +982,7 @@ static func make_torus(ring_radius := 1.0, tube_radius := 0.25, ring_segments :=
 	return data
 
 
-## Pipe: outer wall, inner wall, and two ring caps; watertight, Euler
-## characteristic 0. Walls share smoothing group 1, caps stay hard.
+## Builds a hollow pipe.
 static func make_pipe(outer_radius := 0.5, inner_radius := 0.3, height := 1.0, sides := 16) -> UBMeshData:
 	sides = maxi(3, sides)
 	inner_radius = clampf(inner_radius, 0.001, outer_radius * 0.98)
@@ -1091,12 +1020,7 @@ static func make_pipe(outer_radius := 0.5, inner_radius := 0.3, height := 1.0, s
 	return data
 
 
-## Scales and slides a mesh's XZ footprint so it is centered on the local origin
-## and its larger horizontal dimension spans `extent`. Radial primitives get
-## this for free by building around their own center; a shape built around a
-## pivot outside itself (the curved staircase's arc center) does not. Y is
-## untouched. Fitting after the build is exact, since it accounts for the
-## chords cutting inside the ideal arc.
+## Centers a mesh's XZ footprint on the origin, its larger side spanning `extent`.
 static func fit_xz(data: UBMeshData, extent: float) -> UBMeshData:
 	if data == null or data.positions.is_empty():
 		return data
@@ -1117,9 +1041,7 @@ static func fit_xz(data: UBMeshData, extent: float) -> UBMeshData:
 	return data
 
 
-## Curved stairs: the polar variant of make_stairs. Solid wedge steps ascend
-## around an arc (rising with increasing angle), watertight. The arc is clamped
-## below a full turn so the end caps never coincide.
+## Builds curved stairs, the polar variant of make_stairs.
 static func make_curved_stairs(inner_radius := 0.5, outer_radius := 1.5, height := 1.0, steps := 8, arc_deg := 90.0) -> UBMeshData:
 	arc_deg = clampf(arc_deg, 5.0, 355.0)
 
@@ -1181,8 +1103,7 @@ static func make_curved_stairs(inner_radius := 0.5, outer_radius := 1.5, height 
 	return data
 
 
-## Prism over an arbitrary polygon: base at y=0, cap at y=height. Points are
-## (x, z); either winding is accepted, concave outlines are fine (Poly Shape).
+## Builds a prism over a polygon: base at y=0, cap at y=height.
 static func make_polygon_prism(points: PackedVector2Array, height := 1.0) -> UBMeshData:
 	var data := UBMeshData.new()
 
@@ -1211,8 +1132,7 @@ static func make_polygon_prism(points: PackedVector2Array, height := 1.0) -> UBM
 	return data
 
 
-## Drop consecutive points within `tol` of the one before (a double click),
-## and with `closed` a last point repeating the first.
+## Returns the loop with duplicate consecutive points removed.
 static func dedupe_loop(points: PackedVector2Array, closed: bool, tol := 1e-4) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p in points:
@@ -1239,20 +1159,11 @@ static func _signed_area(pts: PackedVector2Array) -> float:
 	return area * 0.5
 
 
-## Cross-sections for make_trim, named for the mouldings they make as a
-## skirting (Upside Down turns each into its cornice twin).
+## Cross-sections for make_trim.
 enum TrimProfile { FLAT, CHAMFER, ROUND, COVE, OGEE, STEPPED }
 
 
-## The (out, up) cross-section of a trim strip filling depth x height: its flat
-## back along out = 0 (the wall), its bottom along up = 0 (the floor). FLAT is a
-## plain board; CHAMFER cuts the top outer corner at 45 degrees; ROUND puts a
-## quarter round there; COVE hollows the whole face into a concave quarter arc
-## from the wall top to the toe; OGEE runs an S over the top part (convex out
-## from the wall, concave down onto the face); STEPPED is two boards, the upper
-## one half as deep. Curves take `segs` segments and are tagged as arcs so
-## make_trim can smooth them. Returns {"pts", "arcs"} in the _stairs_profile
-## convention.
+## Returns the (out, up) cross-section of a trim strip filling depth x height.
 static func trim_profile(profile: int, depth: float, height: float, segs: int) -> Dictionary:
 	var d := maxf(depth, 1e-4)
 	var h := maxf(height, 1e-4)
@@ -1296,18 +1207,7 @@ static func trim_profile(profile: int, depth: float, height: float, segs: int) -
 	return {"pts": pts, "arcs": arcs}
 
 
-## A moulding strip (skirting, dado, cornice): `profile` (TrimProfile) depth x
-## height, run `length` along local Z and centred on it, standing on the
-## drawing plane y = 0. `across` (along local X) is the drawn extent the shape
-## tool uses as the height gauge; the depth is typed or remembered.
-## `upright` (drawn on a wall): up runs along X from the -across/2 edge (from
-## +across/2, downward, with `flip`) and the depth along +Y off the wall, whose
-## face is the plane. Otherwise (drawn on a floor): up is +Y from the floor and
-## the depth runs along X from the -across/2 edge (from +across/2 with `flip`),
-## the wall being that edge. `invert` turns the profile upside down within its
-## height. The strip is anchored at the plane and one edge rather than centred,
-## so Depth and Height can be retyped without it leaving its wall. `smooth`
-## groups the curved faces.
+## Builds a moulding strip (skirting, dado, cornice).
 static func make_trim(length: float, across: float, depth: float, height: float, profile: int,
 		segs: int, upright: bool, flip: bool, invert: bool, smooth: bool) -> UBMeshData:
 	var prof := trim_profile(profile, depth, height, segs)
@@ -1331,22 +1231,7 @@ static func make_trim(length: float, across: float, depth: float, height: float,
 	return data
 
 
-## A trim profile swept along a wall-base path with mitred corners (UBTrimPath
-## builds the path). `points` are the corners in order, `normals` one
-## horizontal room-facing normal per segment (points.size() - 1 open,
-## points.size() closed), `up` the wall direction. At each corner the profile
-## ring sits on the intersection of the two neighbouring walls' offset lines
-## (a point `a` out from the wall lands at corner + a * (n0 + n1) / (1 + n0.n1)),
-## so any angle, inside or outside, joins with no gap. Open paths get square end
-## caps; a closed path wraps. `hang` puts the profile's up downward, for a
-## strip along a wall's top edge (a cornice); `invert` mirrors within the
-## height; `offset` slides the strip along `up`; `out_offset` slides the
-## profile along the normals (a wall centred on its line is a FLAT profile at
-## out_offset = -thickness / 2). With `bake_uvs` the UVs are manual and
-## continuous, U the distance along the path and V the distance around the
-## profile, so a texture runs round the corners unbroken. Without it the faces
-## stay on auto projection, which a wall wants so its sides measure V as height
-## above the base like a cube's.
+## Sweeps a trim profile along a wall-base path with mitred corners.
 static func make_trim_path(points: PackedVector3Array, normals: PackedVector3Array, closed: bool,
 		up: Vector3, depth: float, height: float, profile: int, segs: int, hang: bool,
 		invert: bool, offset: float, smooth: bool, out_offset := 0.0, bake_uvs := true) -> UBMeshData:

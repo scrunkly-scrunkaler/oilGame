@@ -1,14 +1,8 @@
 @tool
 class_name UBToast
 extends PanelContainer
-## Transient notice floating over the 3D viewport's bottom edge, used for
-## user-facing refusals and notices instead of a modal dialog. Non-interactive:
-## MOUSE_FILTER_IGNORE on every node, so a toast never eats the viewport click
-## that follows it. Uses the shared floating-card style (UBPanelStyle.float_card)
-## with the Unibuilder mark in front of the message; fades in fast and out slow.
-## The card keeps the dark look on both editor themes, so the label sets an
-## explicit light font colour. Parented under the editor's input surface and
-## placed by plugin._process from the SubViewport size.
+## Transient notice floating over the 3D viewport's bottom edge.
+
 
 ## Seconds fully visible before the fade starts; a new message resets it.
 const HOLD_SEC := 4.0
@@ -25,10 +19,7 @@ var _shown_at := 0.0
 var _hold_until := 0.0
 
 
-## The one way to make this control (plugin and tests both use it): the
-## layout lives in toast.tscn, and the editor-dependent dressing is applied
-## here rather than on instantiation, so opening the scene in the editor and
-## saving it never bakes run-time styling into the file.
+## Creates the toast from its scene.
 static func create() -> UBToast:
 	var toast := (load(SCENE) as PackedScene).instantiate() as UBToast
 	toast._dress()

@@ -1,17 +1,14 @@
 @tool
 class_name UBGizmoPlugin
 extends EditorNode3DGizmoPlugin
-## Draws mesh elements over the edited UBMeshInstance3D: wireframe edges in every
-## element mode, vertex points in vertex mode, a translucent tint on selected faces.
-## Drawing only; input goes through _forward_3d_gui_input. Elements draw x-ray (no
-## depth test), while picking stays occlusion-aware. Colors and handle size come
-## from the preferences dict via apply_prefs.
+## Draws mesh elements over the edited UBMeshInstance3D.
+
 
 ## Set by plugin.gd after construction; exposes .selection and .edited.
 var plugin: EditorPlugin
 
+
 ## Preference keys and factory defaults; the preferences popup edits overrides.
-## Teal wire for unselected elements, amber for selected.
 const DEFAULTS := {
 	"vertex_size": 8.0,
 
@@ -59,8 +56,7 @@ func _init() -> void:
 	apply_prefs({})
 
 
-## Rebuilds overlay materials from DEFAULTS overridden by `prefs`. The caller
-## refreshes gizmos afterwards.
+## Rebuilds overlay materials from DEFAULTS overridden by `prefs`.
 func apply_prefs(prefs: Dictionary) -> void:
 	var p := DEFAULTS.duplicate()
 	p.merge(prefs, true)

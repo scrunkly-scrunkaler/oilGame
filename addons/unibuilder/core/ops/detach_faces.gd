@@ -1,9 +1,7 @@
 @tool
 class_name UBOpDetachFaces
 extends RefCounted
-## Remove the selected faces from the mesh and return them as a new UBMeshData
-## (shared material slots, copied vertices). The caller wraps this in a node
-## creation + undo action.
+## Removes the selected faces and returns them as a new UBMeshData.
 
 
 static func apply(data, face_set: Dictionary) -> UBMeshData:

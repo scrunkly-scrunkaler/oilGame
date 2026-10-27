@@ -1,17 +1,16 @@
 @tool
 class_name UBBlendPreview
 extends SubViewport
-## Renders thumbnails for UBBlendMaterial. The editor's own material preview shows a
-## blend material as layer B alone, because its preview sphere has no vertex colours
-## and the blend factor is the vertex alpha. This one renders a sphere whose vertex
-## alpha is smooth 3D noise, so both layers and the transition between them show.
+## Renders thumbnails for UBBlendMaterial that show both layers.
+
 
 ## Swatch size in pixels.
 const SIZE := 64
 ## Noise period over the unit sphere; low enough for a few large patches at swatch size.
 const NOISE_PERIOD := 0.55
-## Noise band mapped across the full 0-1 alpha range. Noise outside it saturates to
-## one layer, so both layers get solid, readable area.
+
+
+## Noise band mapped across the full 0-1 alpha range.
 const NOISE_CONTRAST := 0.12
 
 static var _mesh: ArrayMesh
@@ -54,8 +53,7 @@ func _init() -> void:
 	add_child(key)
 
 
-## Unit sphere with white vertex colours whose alpha is smooth 3D noise. Built once
-## and shared; every swatch renders the same mesh with a different material.
+## Unit sphere with white vertex colours whose alpha is smooth 3D noise.
 static func noise_sphere() -> ArrayMesh:
 	if _mesh != null:
 		return _mesh
@@ -83,8 +81,7 @@ static func noise_sphere() -> ArrayMesh:
 	return _mesh
 
 
-## Renders one material and returns its thumbnail, or null when there is nothing to
-## render into (callers keep their placeholder). Must be awaited.
+## Renders one material and returns its thumbnail. Must be awaited.
 func render_material(material: Material) -> Texture2D:
 	if material == null or not is_inside_tree():
 		return null

@@ -1,25 +1,19 @@
 @tool
 class_name UBMeshData
 extends Resource
-## The editable source-of-truth mesh model: shared vertex positions plus n-gon
-## faces. Compiled to a renderable ArrayMesh by UBMeshCompiler. Ops mutate this
-## and call notify_changed(); UBMeshInstance3D listens and recompiles.
+## The editable mesh: shared vertex positions plus n-gon faces.
+
 
 @export var positions := PackedVector3Array()
 @export var faces: Array[UBFace] = []
 @export var material_slots: Array[Material] = []
 
-## How the drawn primitive was built: {kind, dims: {su, sv, ah}, params}. Empty
-## when the mesh was never a parametric shape. Saved with the scene. Edits never
-## clear it; the editor checks it against a fresh build with same_shape.
+
+## The recipe this mesh was drawn from, so its shape parameters can be reopened.
 @export var shape_spec: Dictionary = {}
 
 
-## Hidden storage property that makes a Resource.duplicate() copy own its
-## containers. Resource.duplicate() shares positions, faces, slots and the
-## nested shape_spec by reference, and this property lists after the exports,
-## so its _set runs once every real property is in and calls own_containers().
-## Always reads null. A resource load (resource_path already set) skips the copy.
+## Hidden storage property that makes a duplicated mesh own its containers.
 const OWN_CONTAINERS_PROP := &"_ub_own_containers"
 
 
@@ -35,10 +29,7 @@ func _set(property: StringName, _value: Variant) -> bool:
 	return false
 
 
-## Replace every container with a private copy: positions, faces (through
-## duplicate_face, so loops and per-corner arrays are private too), the slot
-## list and the shape spec. Materials stay shared. Called from the duplicate
-## hook; harmless anywhere else.
+## Replaces every container with a private copy.
 func own_containers() -> void:
 	positions = positions.duplicate()
 	var owned: Array[UBFace] = []
@@ -62,8 +53,7 @@ func add_face(vertex_indices: PackedInt32Array, material_index := 0) -> UBFace:
 	return face
 
 
-## Outward normal. Faces wind clockwise viewed from the front, so this is the
-## negated Newell normal.
+## Returns the face's outward unit normal.
 func face_normal(face: UBFace) -> Vector3:
 	var pts := PackedVector3Array()
 	for vi in face.vertices:
@@ -79,13 +69,11 @@ func face_center(face: UBFace) -> Vector3:
 	return c / maxf(1.0, float(face.vertices.size()))
 
 
-## Emitted when only face or corner colors changed (paint strokes), so
-## listeners can patch the compiled mesh's color bytes instead of recompiling.
+## Emitted when only face or corner colors changed.
 signal colors_changed
 
 
-## Bumped by every announced mutation; caches over this data compare it to
-## detect staleness. Not exported: it is a session-local token.
+## Change counter, bumped by every announced mutation.
 var version := 0
 
 
@@ -98,9 +86,7 @@ var _watertight := false
 var _watertight_version := -1
 
 
-## True when the mesh encloses a volume: every edge is shared by exactly two
-## consistently wound faces (the boolean op's manifold test). A plane or an
-## open terrain is not. Cached per `version`; read-only callers only.
+## True when the mesh is closed and encloses a volume.
 func is_watertight() -> bool:
 	if _watertight_version != version:
 		_watertight = not faces.is_empty() and UBOpBoolean.manifold_errors(self).is_empty()
@@ -112,27 +98,21 @@ func notify_colors_changed() -> void:
 	colors_changed.emit()
 
 
-## Replace the manual UV coords of the given faces ({face index:
-## PackedVector2Array}, each parallel to its loop). Drag undo entries use it
-## beside the positions swap (see UBOpUV.refit_drag_uvs). Faces keep their
-## UV mode.
+## Sets manual UV coords per face from a {face index: PackedVector2Array} map.
 func apply_uv_coords(per_face: Dictionary) -> void:
 	for fi in per_face:
 		if fi is int and fi >= 0 and fi < faces.size():
 			faces[fi].uv_coords = per_face[fi]
 
 
-## Replace the frozen projection normals of the given faces ({face index:
-## Vector3}, Vector3.ZERO = derive from the winding). The auto-face
-## counterpart of apply_uv_coords, used by drag undo entries.
+## Sets each face's frozen projection normal from a {face index: Vector3} map.
 func apply_uv_axes(per_face: Dictionary) -> void:
 	for fi in per_face:
 		if fi is int and fi >= 0 and fi < faces.size():
 			faces[fi].uv_axis = per_face[fi]
 
 
-## Deep copy for undo snapshots: faces are duplicated, including their vertex
-## loops (see UBFace.duplicate_face); materials stay shared.
+## Returns a deep copy for undo snapshots.
 func duplicate_data() -> UBMeshData:
 	var d := UBMeshData.new()
 	d.positions = positions.duplicate()
@@ -143,10 +123,7 @@ func duplicate_data() -> UBMeshData:
 	return d
 
 
-## True when `other` describes the same mesh: identical positions, and
-## per-face loops plus every property the compiler reads. The editor uses it
-## to skip undo entries for operations that changed nothing. Cost is one
-## comparison per committed op, never per frame.
+## True when `other` describes exactly the same mesh.
 func matches(other: UBMeshData) -> bool:
 	if other == null or positions != other.positions or faces.size() != other.faces.size():
 		return false
@@ -176,12 +153,7 @@ func matches(other: UBMeshData) -> bool:
 	return true
 
 
-## True when `other` is this mesh apart from material assignment (slots and
-## per-face indices) and shape_spec. Geometry, colors, manual UVs, UV settings
-## and smoothing groups must all agree. This is the "is a drawn shape still
-## parametric?" test: the editor compares the mesh against a fresh build of
-## its shape_spec. Positions compare within `eps` because they survive a text
-## scene round-trip.
+## True when `other` is this mesh apart from material assignment.
 func same_shape(other: UBMeshData, eps := 1e-5) -> bool:
 	if other == null or positions.size() != other.positions.size():
 		return false
@@ -212,8 +184,7 @@ func same_shape(other: UBMeshData, eps := 1e-5) -> bool:
 	return true
 
 
-## Restore this resource from a snapshot (undo/redo of topology ops). Emits
-## changed so listeners recompile.
+## Restores this mesh from a snapshot.
 func copy_from(other: UBMeshData) -> void:
 	positions = other.positions.duplicate()
 	faces.clear()
@@ -225,12 +196,7 @@ func copy_from(other: UBMeshData) -> void:
 	emit_changed()
 
 
-## Fingerprint of everything the compiler reads except the node transform and
-## the material resources themselves (only the slot count): positions, and per
-## face its loop, slot, smoothing group, colors and UV settings. A compiled mesh
-## is stamped with it at save time, so a scene load can tell whether the saved
-## mesh is still a compile of this data. Not cached: it is read at save and load,
-## never per frame.
+## Returns a fingerprint of everything the compiler reads.
 func content_hash() -> int:
 	var parts: Array = [positions, material_slots.size()]
 	for f in faces:
@@ -242,8 +208,7 @@ func content_hash() -> int:
 	return hash(parts)
 
 
-## True when any face anchors its auto UVs in world space, so its compile
-## depends on the node's world transform.
+## True when any face anchors its auto UVs in world space.
 func uses_world_space_uvs() -> bool:
 	for f in faces:
 		if f.uv_world_space:
@@ -251,7 +216,7 @@ func uses_world_space_uvs() -> bool:
 	return false
 
 
-## Topology invariants every op must preserve; empty result = structurally sound.
+## Checks the topology invariants every op must keep; an empty result means sound.
 func validate() -> PackedStringArray:
 	var errors := PackedStringArray()
 	for fi in faces.size():

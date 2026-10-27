@@ -1,19 +1,17 @@
 @tool
 class_name UBRotateGizmo
 extends RefCounted
-## Element-rotate gizmo: three orientation-axis circles around the pivot at constant
-## pixel radius. A drag measures the cursor's angle about the axis on the rotation
-## plane (screen-space fallback when the plane is edge-on) and accumulates
-## shortest-arc increments, so drags past 180 degrees keep going. Snap quantizes
-## the total angle.
+## Element-rotate gizmo: three axis circles around the pivot at constant pixel radius.
+
 
 enum Handle { NONE, AXIS_X, AXIS_Y, AXIS_Z }
 
 const RADIUS_PX := 64.0
 const HIT_PX := 10.0
 const SEGMENTS := 48
-## Below this |axis . ray| the rotation plane is edge-on and ray hits explode; fall
-## back to screen-space angles around the projected pivot.
+
+
+## Below this |axis . ray| the rotation plane counts as edge-on.
 const EDGE_ON := 0.08
 const AXIS_COLORS: Array[Color] = [
 	Color(0.96, 0.3, 0.33), Color(0.53, 0.84, 0.28), Color(0.3, 0.55, 0.96),
@@ -95,7 +93,6 @@ func begin_drag(camera: Camera3D, pivot: Vector3, handle: Handle, pos: Vector2) 
 
 
 ## Total rotation angle (radians) about the axis for the cursor position.
-## snap_step 0 = no snap.
 func update_drag(camera: Camera3D, pos: Vector2, snap_step: float) -> float:
 	var raw := _raw_angle(camera, pos)
 	_unsnapped += wrapf(raw - _prev_raw, -PI, PI)

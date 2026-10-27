@@ -1,12 +1,7 @@
 @tool
 class_name UBOpMirrorObject
 extends RefCounted
-## Duplicate the whole mesh reflected across the local axis plane through the
-## origin, with windings reversed so the copy faces outward (parallel
-## per-corner arrays reverse too). With `weld`, only vertices sitting on the
-## plane within `threshold` are welded, so a modelled half closes its seam and
-## nothing else is touched. Mirroring a closed mesh leaves an internal wall;
-## delete the plane-facing faces first.
+## Adds a copy of the whole mesh mirrored across a local axis plane.
 
 
 static func apply(data, axis: int, weld := true, threshold := 0.001) -> void:

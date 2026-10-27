@@ -1,9 +1,7 @@
 @tool
 class_name UBOpPivot
 extends RefCounted
-## The data-side halves of Center Pivot, Set Pivot to Selection, and Freeze
-## Transform. The editor pairs each with the matching node-transform change in
-## one undo action, so world-space geometry never moves.
+## Mesh-data halves of Center Pivot, Set Pivot to Selection and Freeze Transform.
 
 
 ## Axis-aligned bounds center of all positions (mesh-local).
@@ -18,8 +16,7 @@ static func bounds_center(data) -> Vector3:
 	return (lo + hi) * 0.5
 
 
-## Shift every position by offset (the node origin moves by -offset in the
-## same frame to compensate).
+## Shifts every position by offset.
 static func translate_all(data, offset: Vector3) -> void:
 	var out: PackedVector3Array = data.positions.duplicate()
 	for i in out.size():
@@ -27,10 +24,7 @@ static func translate_all(data, offset: Vector3) -> void:
 	data.positions = out
 
 
-## Bake a transform into the positions (Freeze Transform: the node's local
-## transform, which then resets to identity). A mirroring transform (negative
-## determinant) reverses face loops to keep normals facing out, and parallel
-## per-corner arrays such as manual UVs reverse with them.
+## Bakes a transform into the positions.
 static func apply_transform(data, xf: Transform3D) -> void:
 	var out: PackedVector3Array = data.positions.duplicate()
 	for i in out.size():

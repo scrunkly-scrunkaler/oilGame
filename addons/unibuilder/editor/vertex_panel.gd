@@ -2,16 +2,9 @@
 class_name UBVertexPanel
 extends PanelContainer
 ## Selection info panel: what is selected plus its world and local coordinates.
-## Single selections get per-element details (position, edge length, face
-## center, normal and area); larger ones get the centroid and bounds. With
-## exactly one vertex selected the world X/Y/Z rows are editable, and every
-## committed edit is one undo entry (the plugin owns the mutation). Values are
-## shown in read-only fields so they can be copied.
+
 
 ## One world axis (0 X, 1 Y, 2 Z) of the single selected vertex was edited.
-## Only the CHANGED axis travels: the fields hold values quantized to their
-## 0.001 step, so re-emitting all three moved the vertex on the two axes the
-## user never touched (an X of 0.70710678 came back as 0.707).
 signal position_committed(axis: int, value: float)
 
 const SCENE := "res://addons/unibuilder/editor/vertex_panel.tscn"
@@ -27,10 +20,7 @@ var _info_labels := PackedStringArray()
 var _updating := false
 
 
-## The one way to make this control (plugin and tests both use it): the
-## layout lives in vertex_panel.tscn, and the editor-dependent dressing is
-## applied here rather than on instantiation, so opening the scene in the
-## editor and saving it never bakes run-time styling into the file.
+## Creates the panel from its scene.
 static func create() -> UBVertexPanel:
 	var panel := (load(SCENE) as PackedScene).instantiate() as UBVertexPanel
 	panel._dress()
@@ -67,14 +57,11 @@ func set_position_value(world_pos: Vector3) -> void:
 	_updating = false
 
 
-## Selections above this size report their count and skip the per-element
-## maths. The readout refreshes on every data change, including every frame
-## of a gizmo drag, and walks the whole selection, face areas included.
+## Selections above this size report their count and skip per-element details.
 const MAX_DETAIL_ELEMENTS := 2000
 
 
-## Refresh the readout for the current selection. The position fields are
-## editable only when exactly one vertex is selected.
+## Refreshes the readout for the current selection.
 func show_selection(data: UBMeshData, sel, xf: Transform3D) -> void:
 	if sel.count() > MAX_DETAIL_ELEMENTS:
 		_spin_rows.visible = false

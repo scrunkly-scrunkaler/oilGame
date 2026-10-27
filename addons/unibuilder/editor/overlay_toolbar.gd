@@ -1,13 +1,12 @@
 @tool
 class_name UBOverlayToolbar
 extends HFlowContainer
-## Mode switcher plus the selection, grid and shape controls shown above the
-## 3D viewport. Emits requests; plugin.gd owns the state changes.
-## An HFlowContainer, so buttons wrap instead of widening the window.
+## Mode switcher plus the selection, grid and shape controls above the 3D viewport.
+
 
 signal mode_requested(mode: int)
-## Element gizmo switch: 0 move, 1 rotate, 2 scale. Shift+W/E/R also
-## route here through plugin.set_gizmo_mode.
+
+## Element gizmo switch: 0 move, 1 rotate, 2 scale.
 signal gizmo_mode_requested(mode: int)
 ## Gizmo orientation changed; persisted with the grid state.
 signal gizmo_changed
@@ -33,8 +32,8 @@ signal shape_edit_requested
 ## Tools-menu entry chosen; ids in TOOL_IDS.
 signal tool_requested(id: String)
 
-## A power of two, so halving from 1 reaches it exactly (1/512, the finest
-## the fields display exactly: see UBAdjustPanel.free_float_field).
+
+## Smallest grid step.
 const STEP_MIN := 1.0 / 512.0
 const STEP_MAX := 64.0
 const PROP_MIN := 0.01
@@ -51,8 +50,8 @@ const TOOL_IDS := {0: "bake", 1: "export_obj", 2: "convert", 3: "toggle_dims", 4
 	22: "blend_layer_a", 23: "blend_layer_b", 24: "toggle_snap_absolute",
 	25: "rebuild_uv2"}
 const ICON_DIR := "res://addons/unibuilder/icons/"
-## One row per drawable shape: [label, UBShapeTool.Kind, icon name]. Drives
-## the Add menu and the repeat-last-shape button.
+
+## One row per drawable shape: [label, UBShapeTool.Kind, icon name].
 const SHAPES := [
 	["Cube", UBShapeTool.Kind.CUBE, "shape_cube"],
 	["Plane", UBShapeTool.Kind.PLANE, "shape_plane"],
@@ -72,7 +71,8 @@ const SHAPES := [
 	["Poly Shape", UBShapeTool.Kind.POLY, "shape_poly"],
 ]
 
-## When true, marquee selects through geometry instead of visible-only.
+
+## When true, clicks and the marquee select through geometry.
 var xray := false
 ## Grid snapping for element transforms (Ctrl inverts while dragging).
 var snap_enabled := true
@@ -82,15 +82,14 @@ var grid_visible := true
 var grid_axis := 1
 ## When true, the viewport overlay shows the selection's world-space size.
 var dims_visible := false
-## When true, element move-drags snap every vertex to the grid individually
-## instead of snapping the drag delta as a group.
+
+## When true, element move-drags snap every vertex to the grid individually.
 var snap_each := false
-## When true, move-drags land the selection on the grid: its low bounds corner
-## snaps to grid lines along the moved axes instead of moving in whole steps
-## from where it started. The move stays rigid, unlike snap_each.
+
+
+## When true, move-drags land the selection on the grid.
 var snap_absolute := false
-## When true, armed shape draws use the face under the cursor as the drawing
-## plane instead of the grid plane.
+## When true, shape draws use the face under the cursor as the drawing plane.
 var draw_on_surface := false
 ## Kind of the last committed shape; the repeat button re-arms it.
 var last_shape_kind: int = UBShapeTool.Kind.CUBE
@@ -98,10 +97,9 @@ var last_shape_kind: int = UBShapeTool.Kind.CUBE
 var gizmo_mode := 0
 ## Gizmo orientation: 0 global, 1 local, 2 normal (persisted).
 var gizmo_orient := 0
-## Proportional editing (persisted): element transform drags also pull
-## unselected vertices within prop_radius, weighted by the chosen falloff curve.
-## One dropdown drives both members. Off clears prop_enabled; a mode sets it
-## and selects the curve (UBSoftSelect.Falloff).
+
+
+## Proportional editing on or off.
 var prop_enabled := false
 var prop_falloff: int = UBSoftSelect.Falloff.SMOOTH
 var prop_radius := 2.0
@@ -147,28 +145,28 @@ static func _icon(name: String, oversample := 1.0) -> Texture2D:
 
 
 ## Darker stand-ins for the two brand colours, used only on a light editor.
-## The palette is tuned for the dark editor; on a light theme the same teal and
-## amber fall far below the 3:1 contrast WCAG 2.1 SC 1.4.11 asks of graphical
-## objects. These are darker values of the same hues, so the identity survives
-## and both pass against a light panel and against pure white.
 const LIGHT_SWAP := {
 	"#5eead4": "#0d6e63",
 	"#fbbf24": "#92400e",
 }
 
-## Returns [param svg] with the brand colours swapped per LIGHT_SWAP. Known
-## cosmetic compromise: logo.svg already fills its shaded facet with #0d6e63,
-## the colour the primary teal becomes here, so on a light editor the logo's
-## dashed top-face outline merges with that facet along their shared edge.
+
+## Light-editor swap for the monotone icon grey.
+const MONO_LIGHT_SWAP := {
+	"#e0e0e0": "#5a5a5a",
+}
+
+
+## Returns [param svg] with the brand colours swapped per LIGHT_SWAP.
 static func recolor_for_light(svg: String) -> String:
 	for from: String in LIGHT_SWAP:
 		svg = svg.replace(from, LIGHT_SWAP[from])
+	for from: String in MONO_LIGHT_SWAP:
+		svg = svg.replace(from, MONO_LIGHT_SWAP[from])
 	return svg
 
 
-## True when the editor's base colour is bright. Reads the setting rather than
-## the theme so it works before the theme is built. Icons are made once at
-## toolbar construction, so a theme switch needs a plugin reload to take effect.
+## True when the editor's base colour is bright.
 static func editor_is_light() -> bool:
 	var settings := EditorInterface.get_editor_settings()
 	if settings == null:
@@ -186,8 +184,7 @@ static func _iconify(b: Button, icon_name: String, fallback_text: String) -> voi
 		b.text = fallback_text
 
 
-## Dim a toggle button's glyph while it is off and restore it while on. The
-## editor's pressed stylebox alone is too subtle to read at a glance.
+## Dims a toggle button's glyph while it is off.
 static func dim_toggle(b: Button) -> void:
 
 	b.add_theme_color_override("icon_normal_color", Color(1, 1, 1, 0.35))
@@ -203,12 +200,7 @@ static func dim_toggle(b: Button) -> void:
 const SCENE := "res://addons/unibuilder/editor/overlay_toolbar.tscn"
 
 
-## The one way to make this control (plugin and tests both use it). The fixed
-## layout lives in overlay_toolbar.tscn; load(), not preload(), since the
-## scene references this script. The dressing runs here rather than on
-## NOTIFICATION_SCENE_INSTANTIATED: the script is @tool, so that notification
-## also fires when the scene is opened in the editor, and a save there would
-## bake the rasterized icons and theme colours into the file.
+## Builds the toolbar from its scene.
 static func create() -> UBOverlayToolbar:
 	var toolbar := (load(SCENE) as PackedScene).instantiate() as UBOverlayToolbar
 	toolbar._setup()
@@ -417,8 +409,7 @@ func set_last_shape(kind: int) -> void:
 			return
 
 
-## Shape-parameters button state: shown while a UB mesh is edited, enabled only
-## while that mesh is still what its shape parameters build.
+## Sets the shape-parameters button state.
 func sync_shape_edit(shown: bool, editable: bool) -> void:
 	if _shape_edit_button == null:
 		return
@@ -429,16 +420,12 @@ func sync_shape_edit(shown: bool, editable: bool) -> void:
 		"Edit shape parameters (unavailable: the mesh was edited since drawing)")
 
 
-## Reflect the paint tool's state without re-emitting. On hides the action
-## strip and disables the selection-set buttons, since paint keeps the
-## selection underneath and they would otherwise stay clickable.
+## Reflects the paint tool's state without re-emitting.
 func sync_paint(on: bool) -> void:
 	_sync_tool_mode(_paint_button, on, true)
 
 
-## Reflect material mode's state without re-emitting. The action strip hides
-## as for paint, but the selection-set buttons stay live: the face selection
-## is the gizmo's working set, and Grow/Select All/Invert pick what to texture.
+## Reflects material mode's state without re-emitting.
 func sync_material(on: bool) -> void:
 	_sync_tool_mode(_material_button, on, false)
 
@@ -483,28 +470,25 @@ func _restore_mode_press() -> void:
 		sync_mode(_synced_mode)
 
 
-## Enter paint mode as if its button were clicked (the key-5 path).
+## Enter paint mode as if its button were clicked (the Shift+5 path).
 func press_paint() -> void:
 	if _paint_button != null and not _paint_button.button_pressed:
 		_paint_button.button_pressed = true
 
 
-## Enter material mode as if its button were clicked (the key-6 path).
+## Enter material mode as if its button were clicked (the Shift+6 path).
 func press_material() -> void:
 	if _material_button != null and not _material_button.button_pressed:
 		_material_button.button_pressed = true
 
 
-## Reflect a gizmo switch (Shift+W/E/R) without re-emitting. Presses the
-## button exclusively so no other gizmo button stays lit.
+## Reflects a gizmo switch (Shift+W/E/R) without re-emitting.
 func sync_gizmo_mode(mode: int) -> void:
 	if mode >= 0 and mode < _gizmo_buttons.size():
 		_press_exclusive(_gizmo_buttons[mode])
 
 
-## Reflect a mode change without re-emitting and show the mode's actions. While
-## a tool mode (paint, material) holds the group press, only the mode is
-## recorded; pressing its button would unpress the tool and cancel it mid-use.
+## Reflects a mode change without re-emitting and shows the mode's actions.
 func sync_mode(mode: int) -> void:
 	if mode >= 0 and mode < _mode_buttons.size():
 		_synced_mode = mode
@@ -551,16 +535,14 @@ func _sync_prop_ui() -> void:
 		UBSoftSelect.FALLOFF_NAMES[prop_falloff] if prop_enabled else "off")
 
 
-## Set the proportional radius programmatically: clamps and syncs the spinbox
-## without a signal. The caller re-applies the drag itself.
+## Sets the proportional radius programmatically.
 func set_prop_radius(v: float) -> void:
 	prop_radius = clampf(v, PROP_MIN, PROP_MAX)
 	if _prop_spin != null:
 		_prop_spin.set_value_no_signal(prop_radius)
 
 
-## Set the grid plane programmatically: syncs the selector without a signal.
-## The caller drives the grid update itself.
+## Sets the grid plane programmatically.
 func set_grid_axis(axis: int) -> void:
 	grid_axis = clampi(axis, 0, 2)
 	_plane_option.selected = grid_axis

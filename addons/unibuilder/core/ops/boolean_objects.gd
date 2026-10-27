@@ -1,23 +1,15 @@
 @tool
 class_name UBOpBoolean
 extends RefCounted
-## Union, intersect, or subtract two UBMeshData through Godot's CSG nodes, then
-## convert the triangle result back to editable n-gons with coplanar merging.
-## Operands must be manifold: watertight and consistently wound.
-## manifold_errors() names the offending edges so the editor can select them.
-## Materials survive, since the compiler emits one surface per slot and CSG
-## groups its output by material; faces created at intersections take the
-## material of the operand that bounded them. The transient CSG pair needs a
-## tree parent, because CSG only computes inside a SceneTree.
+## Union, intersect, or subtract two meshes, keeping the result editable.
+
 
 const UNION := CSGShape3D.OPERATION_UNION
 const INTERSECT := CSGShape3D.OPERATION_INTERSECTION
 const SUBTRACT := CSGShape3D.OPERATION_SUBTRACTION
 
 
-## Edges that break manifoldness: bordered by a face count other than 2, or
-## traversed in the same direction by both faces (inconsistent winding). An
-## empty result means the mesh is CSG-safe.
+## Returns the edges that break manifoldness.
 static func manifold_errors(data) -> Array[Vector2i]:
 	var topo := UBTopology.build(data)
 	var directed := {}
@@ -35,11 +27,7 @@ static func manifold_errors(data) -> Array[Vector2i]:
 	return bad
 
 
-## Boolean of two meshes, in A's local space; `b_relative_to_a` places B.
-## This is a coroutine and must be awaited: CSG computes its shape deferred,
-## so one process frame elapses with the transient pair in the tree before the
-## bake. Returns the editable result, or null when the kernel produced nothing
-## (for example intersecting disjoint bodies).
+## Boolean of two meshes in A's local space, `b_relative_to_a` placing B. Await it.
 static func apply(parent: Node, a_data, b_data, b_relative_to_a: Transform3D, operation: int) -> UBMeshData:
 	if parent == null:
 		return null

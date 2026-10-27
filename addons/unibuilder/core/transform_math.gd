@@ -1,10 +1,7 @@
 @tool
 class_name UBTransformMath
 extends RefCounted
-## Pure element-transform math for the rotate and scale gizmos. Applied to a
-## snapshot of the positions each drag frame, so undo is a positions swap. All
-## arguments are in the mesh's local space; the editor layer converts
-## world-space gizmo results.
+## Pure element-transform math for the rotate and scale gizmos.
 
 
 ## Rotate the given vertices about pivot around axis by angle (radians).
@@ -20,9 +17,7 @@ static func rotate_positions(positions: PackedVector3Array, verts: Dictionary,
 	return out
 
 
-## Scale the given vertices about pivot by per-axis factors expressed in the
-## `orientation` basis (identity = mesh-local axes; a normal-aligned basis
-## makes factors.z scale along the face normal).
+## Scales the given vertices about `pivot` by per-axis factors.
 static func scale_positions(positions: PackedVector3Array, verts: Dictionary,
 		pivot: Vector3, orientation: Basis, factors: Vector3) -> PackedVector3Array:
 	var out := positions.duplicate()
@@ -34,13 +29,7 @@ static func scale_positions(positions: PackedVector3Array, verts: Dictionary,
 	return out
 
 
-## The free move `offset` adjusted so `ref + offset` lands on the grid, rather
-## than the offset being a whole number of steps (which keeps an off-grid
-## selection off the grid). The lattice is `origin + k * step` per world axis.
-## `axis` Vector3.ZERO means a free (view-plane) move: every coordinate snaps.
-## An axis move stays on its line: the axis's dominant world coordinate lands
-## on a grid line, which for a tilted axis is the nearest crossing of the grid
-## lines it runs across.
+## The free move `offset` adjusted so `ref + offset` lands on the grid.
 static func snap_offset_absolute(ref: Vector3, offset: Vector3, step: float,
 		origin := Vector3.ZERO, axis := Vector3.ZERO) -> Vector3:
 	if step <= 0.0:
@@ -53,18 +42,14 @@ static func snap_offset_absolute(ref: Vector3, offset: Vector3, step: float,
 	return n * ((target - ref[k]) / n[k])
 
 
-## `p` snapped to the nearest point of the lattice `origin + k * step` (every
-## coordinate). Per-Element Snap's quantizer: the origin carries the grid
-## plane's offset, so vertices land on the visible lines after Align Grid.
+## `p` snapped to the nearest point of the lattice `origin + k * step`.
 static func snap_point(p: Vector3, step: float, origin := Vector3.ZERO) -> Vector3:
 	if step <= 0.0:
 		return p
 	return (p - origin).snapped(Vector3.ONE * step) + origin
 
 
-## Low corner of the given vertices' bounds after `xf` (empty `verts` = every
-## position), the reference point absolute snapping lands on the grid. A lone
-## vertex is its own corner. Returns `fallback` when no vertex is in range.
+## Low corner of the given vertices' bounds after `xf`.
 static func bounds_min(positions: PackedVector3Array, verts: Dictionary,
 		xf: Transform3D, fallback: Vector3) -> Vector3:
 	var out := Vector3.INF
@@ -134,10 +119,7 @@ static func local_rotation(basis: Basis, world_axis: Vector3, angle: float) -> B
 	return basis.inverse() * Basis(world_axis.normalized(), angle) * basis
 
 
-## rotate_positions for a WORLD axis on a node with basis `basis`. Conformal
-## bases take the local-axis path, so their results are exactly what
-## rotate_positions always gave; other bases rotate by local_rotation, which
-## keeps the motion a rigid world rotation instead of a shear.
+## rotate_positions for a WORLD axis on a node with basis `basis`.
 static func rotate_positions_basis(positions: PackedVector3Array, verts: Dictionary,
 		pivot: Vector3, world_axis: Vector3, angle: float, basis: Basis) -> PackedVector3Array:
 	if world_axis.length_squared() < 1e-12 or is_zero_approx(angle):
@@ -153,9 +135,7 @@ static func rotate_positions_basis(positions: PackedVector3Array, verts: Diction
 	return out
 
 
-## rotate_weighted for a WORLD axis on a node with basis `basis` (see
-## rotate_positions_basis): each vertex turns by its weight's share of the
-## angle, as a world rotation.
+## rotate_weighted for a WORLD axis on a node with basis `basis`.
 static func rotate_weighted_basis(positions: PackedVector3Array, weights: Dictionary,
 		pivot: Vector3, world_axis: Vector3, angle: float, basis: Basis) -> PackedVector3Array:
 	if world_axis.length_squared() < 1e-12 or is_zero_approx(angle):

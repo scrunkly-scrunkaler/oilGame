@@ -1,8 +1,7 @@
 @tool
 class_name UBOpFlipNormals
 extends RefCounted
-## Reverse the winding (and therefore the normal) of the given faces.
-## An empty set flips every face.
+## Reverses the winding of the given faces, or of every face for an empty set.
 
 
 static func apply(data, face_set: Dictionary) -> void:

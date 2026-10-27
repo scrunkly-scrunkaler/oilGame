@@ -1,10 +1,8 @@
 @tool
 class_name UBOpPaint
 extends RefCounted
-## Vertex-paint ops. Colors live per corner (UBFace.color_corners, parallel to the
-## loop); faces enter per-corner mode lazily, seeded from their face color. The
-## channel mask keeps color-coding and alpha blend-masking apart: MASK_RGB writes
-## color and preserves each corner's alpha exactly, MASK_A the reverse.
+## Vertex-paint ops.
+
 
 enum { MASK_RGBA, MASK_RGB, MASK_A }
 
@@ -19,9 +17,7 @@ static func paint_faces(data, face_set: Dictionary, color: Color, mask := MASK_R
 		face.color_corners = colors
 
 
-## Inverts the alpha of every face in the set, swapping a painted blend mask's two
-## layers. Per-corner faces invert each corner; a uniform face inverts its face
-## color without minting corners. RGB is untouched.
+## Inverts the alpha of every face in the set, swapping a blend mask's two layers.
 static func invert_alpha(data, face_set: Dictionary) -> void:
 	for fi in UBOpUtils.valid_faces(data, face_set):
 		var face: UBFace = data.faces[fi]
@@ -35,11 +31,7 @@ static func invert_alpha(data, face_set: Dictionary) -> void:
 			face.color = Color(face.color.r, face.color.g, face.color.b, 1.0 - face.color.a)
 
 
-## Per-vertex brush weights for a dab at `hit_world`. Every vertex within `radius`
-## (world units) gets `strength` scaled by the falloff: full inside
-## (1-softness)*radius, smoothstepped to 0 at the rim. Softness 0 is a hard circle,
-## 1 falls off from the center. Distances are measured in world space, so scaled
-## nodes keep a scene-true brush size.
+## Per-vertex brush weights for a dab at `hit_world`.
 static func brush_weights(
 	data, world_transform: Transform3D, hit_world: Vector3,
 	radius: float, strength: float, softness: float
@@ -59,10 +51,7 @@ static func brush_weights(
 	return weights
 
 
-## Brush dab: blends every corner of a weighted vertex toward `color` by its weight,
-## reading base colors from `base` (the stroke-start snapshot, topology-parallel to
-## `data`). Re-applying accumulated weights never compounds; pass the stroke's peak
-## weight per vertex.
+## Brush dab: blends every corner of a weighted vertex toward `color` by its weight.
 static func paint_weighted(data, base, weights: Dictionary, color: Color, mask := MASK_RGBA) -> void:
 	for fi in data.faces.size():
 		var face: UBFace = data.faces[fi]
@@ -94,8 +83,7 @@ static func sample(data, fi: int, ci: int) -> Color:
 	return face.color
 
 
-## Index of the point nearest `click`, or -1 when `points` is empty. The eyedropper
-## uses it on a face's screen-projected loop to pick the corner under the cursor.
+## Index of the point nearest `click`, or -1 when `points` is empty.
 static func nearest_corner(points: PackedVector2Array, click: Vector2) -> int:
 	var best := -1
 	var best_d := INF

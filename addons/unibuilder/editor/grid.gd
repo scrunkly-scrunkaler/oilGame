@@ -1,11 +1,8 @@
 @tool
 class_name UBGrid
 extends RefCounted
-## Reference grid renderer. The grid plane is created directly through
-## RenderingServer in the edited scene's World3D and never added to the scene
-## tree, so it cannot leak into saved scenes. It can sit on any axis plane
-## with an offset along that axis; line density always matches the snap
-## step. Independent of the editor's native grid.
+## Reference grid renderer, drawn on any axis plane at the snap step.
+
 
 const PLANE_SIZE := 4000.0
 
@@ -23,8 +20,7 @@ func _init() -> void:
 	_material.render_priority = -10
 
 
-## Sync the grid to the given world and settings. Recreates the RS instance
-## when the edited scene's world changes (scene tab switches).
+## Syncs the grid to the given world and settings.
 func update(world: World3D, visible: bool, axis: int, offset: float, step: float) -> void:
 	if world == null:
 		if _instance.is_valid():

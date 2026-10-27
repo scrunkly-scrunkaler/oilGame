@@ -1,22 +1,8 @@
 @tool
 class_name UBTrimPath
 extends RefCounted
-## Trim along a selection of wall faces from any number of Unibuilder objects.
-## Turns faces into base-line segments in world space, clips them against the
-## scene's solids so an overlapping wall carries trim only on its visible run,
-## merges coplanar overlaps, and chains what is left into mitre-able paths for
-## UBPrimitives.make_trim_path. Pure and headless: the editor hands in the
-## faces and the solids to clip against.
-##
-## A segment is {"a": Vector3, "b": Vector3, "n": Vector3}: its base line's
-## ends and the horizontal room-facing normal. Segments that come from a face
-## also carry "data" (the mesh) and "proud" (how far that face stands in front
-## of the base line, see wall_segments) until they are clipped, and the
-## pipeline tags each with its source face ("src", then "srcs" once merged)
-## so keep_rooms can tell spill from a room's own runs. A path is
-## {"points": PackedVector3Array, "normals": PackedVector3Array,
-## "closed": bool} with one normal per segment (points.size() - 1 of them
-## open, points.size() closed).
+## Turns selected wall faces into trim paths for UBPrimitives.make_trim_path.
+
 
 ## Ends closer than this are one corner.
 const END_TOL := 1e-3
@@ -24,8 +10,8 @@ const END_TOL := 1e-3
 const LINE_TOL := 1e-3
 ## A visible run shorter than this is noise, not a wall.
 const MIN_LEN := 1e-3
-## 1 + n0.n1 below this is a fold-back (walls turning back on themselves):
-## there is no finite mitre, so the chain splits there instead.
+
+## 1 + n0.n1 below this is a fold-back (walls turning back on themselves).
 const FOLD_TOL := 0.05
 ## Walls are faces whose normal is at least this horizontal.
 const WALL_MIN_HORIZONTAL := 0.7
@@ -35,11 +21,7 @@ const PROBE_OFFSET := 1e-3
 const SETTLE_PROBES := [0.1, 0.3, 0.5, 0.7, 0.9]
 
 
-## The base (or, with `top`, the top) edges of one wall face as segments:
-## the face's edges lying at its lowest (highest) level along `up`. A face
-## whose normal is mostly vertical is a floor or ceiling, not a wall, and
-## yields nothing. An n-gon wall with an opening yields one segment per
-## floor-level edge, so the trim stops at the jambs by itself.
+## The base (or, with `top`, the top) edges of one wall face as segments.
 static func wall_segments(data: UBMeshData, xf: Transform3D, fi: int, up: Vector3, top := false) -> Array:
 	var out: Array = []
 	if data == null or fi < 0 or fi >= data.faces.size():
@@ -80,18 +62,7 @@ static func wall_segments(data: UBMeshData, xf: Transform3D, fi: int, up: Vector
 	return out
 
 
-## Drop the parts of each segment that run inside another solid ({"data",
-## "xf"} pairs). Where wall A runs on past wall B into B's volume, only A's
-## visible run keeps trim, and its end lands on B's face so chain() can meet
-## the two at one corner. The line is tested `lift` above the base along `up`,
-## so a slab the wall stands on never counts, and PROBE_OFFSET in front of the
-## wall, so the test never sits on the wall's own face plane. Against the
-## segment's own mesh the probe also clears its "proud" distance, since a bent
-## face can stand further forward than its base edge. Only watertight meshes
-## clip: inside and outside are read off which way the crossed face points,
-## which means nothing on an open mesh. Crossings come from the ray cache
-## picking uses; a segment that starts inside a solid is clipped from its
-## start.
+## Drops the parts of each segment inside another solid ({"data", "xf"} pairs).
 static func clip_segments(segments: Array, solids: Array, up: Vector3, lift: float) -> Array:
 	var out: Array = []
 	for seg in segments:
@@ -157,19 +128,7 @@ static func clip_segments(segments: Array, solids: Array, up: Vector3, lift: flo
 	return out
 
 
-## Move each segment's level to where the wall meets the room: a wall cube
-## often reaches below the floor slab (or above the ceiling), and the trim
-## belongs on the slab's surface, not the cube's hidden bottom edge. Probes
-## just in front of the wall walk from the edge into the room's height. While
-## one keeps leaving solids it started inside (the floor slab, a step on it)
-## its level follows; it stops at the first solid it would enter (a shelf
-## above) or at the far edge. A wall meeting the floor exactly, or floating
-## above it, keeps its own edge. Each probe starts a hair inside the wall
-## height, so a slab whose bottom is level with the wall bottom already counts
-## as inside. Several probes along the run vote (the median wins): a long face
-## shared by two rooms has a partition standing somewhere along it, and a
-## single probe that happened to start inside the partition used to lift the
-## whole run to the partition's top.
+## Moves each segment's level to where its wall meets the room's floor (or ceiling).
 static func settle_on_surfaces(segments: Array, solids: Array, up: Vector3, top: bool,
 		limit: float) -> Array:
 	var out: Array = []
@@ -235,9 +194,7 @@ static func _settle_probe(seg: Dictionary, at: Vector3, solids: Array, up: Vecto
 	return best
 
 
-## Coplanar walls sharing one base line (a long wall built from overlapping
-## cubes, or two a hair proud of each other) merge into one run per
-## overlapping group, so trim never doubles up.
+## Merges overlapping segments on one base line into single runs.
 static func merge_collinear(segments: Array) -> Array:
 	var groups: Array = []
 	for seg in segments:
@@ -274,12 +231,7 @@ static func merge_collinear(segments: Array) -> Array:
 	return out
 
 
-## Chain segments end to end into paths. Ends within END_TOL meet; the
-## corner is the exact intersection of the two base lines, so two clipped
-## walls that each end on the other's face meet at one point; a chain that
-## comes back to its start closes; a fold-back splits the chain rather than
-## asking for an infinite mitre. Segment direction is free: a segment is
-## reversed to fit, and the normals do not depend on it.
+## Chains segments end to end into paths.
 static func chain(segments: Array, up: Vector3) -> Array:
 	var segs: Array = []
 	for seg in segments:
@@ -375,22 +327,7 @@ static func _corner(p1: Vector3, end: Vector3, n1: Vector3, p2: Vector3, n2: Vec
 	return end + d1 * s
 
 
-## Keep the rooms the selected walls enclose, and drop the runs their faces
-## spill into neighbouring rooms. A long wall face shared by several rooms
-## clips into one run per room (the partitions are solids), and only one of
-## them belongs to the room the user picked. Segments are linked where their
-## ends meet and, across a doorway, where a free end's gap to its partner
-## runs through open space: along its own line to the next run of the same
-## wall (a door mid-wall), to where two walls' lines cross (a door at a
-## corner), or onto the middle of another wall (a partition stopping short of
-## it, which splits that wall where the partition's line meets it). A group
-## whose every end is linked is a room. When there is one, runs whose source
-## face ("srcs", from merge_collinear) also lines a room but which are not
-## part of one are spill and go; runs from faces that line no room stay, so
-## a lone wall picked beside a room keeps its trim. With no room found the
-## segments come back untouched. Only `blockers` close a gap (the editor
-## passes the selected walls' own meshes), so a door leaf or a crate
-## standing in a doorway does not.
+## Keeps the rooms the walls enclose and drops runs that spill into neighbouring rooms.
 static func keep_rooms(segments: Array, blockers: Array, up: Vector3, lift: float) -> Array:
 	var segs: Array = []
 	var linked: Array = []
@@ -576,9 +513,7 @@ static func _legs_open(legs: Array, blockers: Array, up: Vector3, lift: float) -
 	return true
 
 
-## The whole pipeline for the editor: wall faces ({"data", "xf", "face"})
-## to paths at their bases (or tops), clipped against `solids`, merged, and
-## narrowed to the rooms they enclose (keep_rooms).
+## Wall faces ({"data", "xf", "face"}) to trim paths at their bases (or tops).
 static func paths_from_walls(walls: Array, solids: Array, up: Vector3, lift: float,
 		top := false) -> Array:
 	var segments: Array = []

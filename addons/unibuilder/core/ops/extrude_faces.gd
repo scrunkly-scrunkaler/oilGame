@@ -1,11 +1,7 @@
 @tool
 class_name UBOpExtrudeFaces
 extends RefCounted
-## Extrude a set of faces as a group along their averaged normal. The selected
-## faces are rewritten onto duplicated vertices; side quads are stitched along
-## the region boundary (edges bordering exactly one selected face). Interior
-## edges get no walls. Face indices survive the op, so a face selection stays
-## valid; distance 0 is the shift-drag entry point (extrude in place, then move).
+## Extrudes a set of faces as a group along their averaged normal.
 
 
 static func apply(data, face_set: Dictionary, distance: float) -> void:

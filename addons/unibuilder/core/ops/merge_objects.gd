@@ -1,12 +1,7 @@
 @tool
 class_name UBOpMergeObjects
 extends RefCounted
-## Append another mesh's data into the target with the source-to-target
-## transform baked in (through UBOpPivot.apply_transform, so a mirroring
-## transform flips windings). Material slots remap by resource identity: a slot
-## holding the same Material reuses the target's slot, unmatched materials
-## append, and unmaterialed faces stay unmaterialed without adding slots. The
-## caller owns undo and scene-tree surgery.
+## Appends another mesh's data into the target, transform baked in.
 
 
 static func apply(target, source, source_to_target: Transform3D) -> void:

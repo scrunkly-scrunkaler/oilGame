@@ -1,11 +1,7 @@
 @tool
 class_name UBOpConformNormals
 extends RefCounted
-## Make windings consistent per connected component by flooding across shared
-## edges; two faces agree when they traverse a shared edge in opposite
-## directions. Within each component the majority orientation wins, so a
-## mostly outward mesh has its strays flipped rather than the bulk.
-## Non-manifold edges (3+ faces) are skipped as ambiguous.
+## Makes face windings consistent within each connected part of the mesh.
 
 
 static func apply(data) -> void:

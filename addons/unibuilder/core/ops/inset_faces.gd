@@ -1,24 +1,10 @@
 @tool
 class_name UBOpInsetFaces
 extends RefCounted
-## Inset each selected face individually: extrude it in place, then pull the
-## new cap's vertices inward. Face indices survive, so the selection stays
-## valid. `amount` is the rim width in both modes, the perpendicular distance
-## the edges slide inward. Default mode moves each vertex toward the face
-## center, scaled so its two edges slide `amount` on average, so rim width
-## still varies with edge length on irregular faces. `equal` mode offsets
-## every rim edge by the same distance with miter corners. On a square or any
-## regular polygon the two modes are identical.
+## Insets each selected face individually.
 
 
-##
-## Concave faces are planned before anything changes: the vertex average can
-## sit on (or past) a reflex corner, so a concave face measures toward a point
-## inside its kernel instead, and the planned rim is checked as a whole. When
-## the requested mode's layout is invalid the other mode is tried, and when
-## neither is valid (no kernel and the miter offset folds, e.g. a large amount
-## on a door front) the face is left unchanged rather than given inverted or
-## zero-area rim walls. Convex faces take exactly the paths they always did.
+## Insets each selected face by a rim `amount` wide; `equal` uses miter corners.
 static func apply(data, face_set: Dictionary, amount: float, equal := false) -> void:
 	for fi in UBOpUtils.valid_faces(data, face_set):
 

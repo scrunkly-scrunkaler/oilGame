@@ -1,13 +1,8 @@
 @tool
 class_name UBUVFrame
 extends RefCounted
-## The affine map between a face's plane and its UV space, fitted from the
-## face's own corners: uv(p) = uv0 + du * l.x + dv * l.y, where l is p's offset
-## from the corner mean in an orthonormal in-plane basis (t, b). Every UV map a
-## face can carry is affine in position, so the fit reproduces it exactly;
-## hand-edited coords get the best affine approximation. The frame also holds
-## the inverse, so dir_u/dir_v give the direction in space each UV axis runs.
-## Space-agnostic: corners may be local or world, and `normal` must match.
+## The affine map between a face's plane and its UV space, and its inverse.
+
 
 var origin := Vector3.ZERO  ## corner mean
 var normal := Vector3.UP
@@ -19,10 +14,7 @@ var dv := Vector2.ZERO  ## d(uv) per unit of l.y
 var _inv := Transform2D.IDENTITY  ## UV offset -> l offset
 
 
-## Fit from parallel corner positions and UVs. Returns null when the corners
-## cannot condition the fit (fewer than 3, mismatched arity, collinear) or the
-## UV map has no extent (every corner on one UV line), since a singular map
-## has no +U direction to draw or drag along.
+## Fits a frame from parallel corner positions and UVs.
 static func fit(corners: PackedVector3Array, uvs: PackedVector2Array, face_normal: Vector3) -> UBUVFrame:
 	var n := corners.size()
 	if n < 3 or uvs.size() != n:

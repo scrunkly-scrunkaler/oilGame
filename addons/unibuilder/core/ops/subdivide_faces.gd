@@ -1,22 +1,7 @@
 @tool
 class_name UBOpSubdivideFaces
 extends RefCounted
-## Subdivide each selected n-gon into quads. Every edge is split into
-## `segments` equal parts and each corner gets an (h x h) grid patch, with
-## h = segments/2, spanned between its two half-edges and the spokes from the
-## edge midpoints to a center vertex (Coons interior). `segments` is rounded
-## down to even, since the patch layout needs edge midpoints; segments=2 is
-## the classic n-quad fan around the center. Edge points are shared between
-## neighboring subdivided faces, and unselected neighbors get them inserted as
-## collinear vertices, so no T-junctions appear.
-##
-## Per-corner colors and manual UVs are interpolated from the parent's corners
-## along the same grid the positions use, so painted faces keep their
-## gradients and fitted textures keep their tiling. Colors are per face, so a
-## hard seam between two subdivided faces stays a seam. Faces without
-## per-corner data keep the uniform `color` fallback via duplicate_face. Auto
-## faces inherit their UV settings and frozen axis and re-project onto the
-## same map.
+## Subdivides each selected face into quads.
 
 
 static func apply(data, face_set: Dictionary, segments := 2) -> void:

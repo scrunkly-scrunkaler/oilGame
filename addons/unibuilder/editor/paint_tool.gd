@@ -1,11 +1,8 @@
 @tool
 class_name UBPaintTool
 extends RefCounted
-## Vertex-paint mode: press-drag paints with the panel's Brush or Fill. Brush blends
-## vertices inside a world-radius falloff circle toward the paint color, applying the
-## stroke's peak weight per vertex so hovering never compounds; Fill floods whole
-## faces. One stroke is one undo entry. Esc cancels a live stroke, then exits; 5
-## toggles out; 1-4 leave into that selection mode; Shift+click eyedrops.
+## Vertex-paint mode: press-drag paints with the panel's Brush or Fill.
+
 
 var plugin: EditorPlugin
 var _active := false
@@ -57,8 +54,7 @@ func cancel() -> void:
 	_free_reticle()
 
 
-## Reverts a live stroke and keeps the tool active. Returns whether a stroke was
-## live, so the global undo chord can end the gesture instead of undoing beneath it.
+## Reverts a live stroke and keeps the tool active.
 func cancel_stroke() -> bool:
 	if not _stroke:
 		return false
@@ -164,8 +160,7 @@ func _paint_at(_camera: Camera3D, _pos: Vector2) -> void:
 			data.notify_colors_changed()
 
 
-## Fill-mode hover: tints the face a click would flood in the 2D overlay, in the
-## same teal as the hover preselect.
+## Fill-mode hover: tints the face a click would flood in the 2D overlay.
 func draw_overlay(overlay: Control, camera: Camera3D) -> void:
 	if camera == null or not plugin.paint_panel.fill_mode():
 		return
@@ -193,14 +188,12 @@ func draw_overlay(overlay: Control, camera: Camera3D) -> void:
 		overlay.draw_line(pts[i], pts[(i + 1) % pts.size()], Color(tint, 0.9), 2.5, true)
 
 
-## Brush/Fill switched on the panel: retires the sphere reticle at once, since no
-## viewport motion event arrives while the cursor is on the panel.
+## Brush/Fill was switched on the panel.
 func apply_mode_changed() -> void:
 	_update_reticle(plugin.edited)
 
 
-## The pointer left every 3D viewport: drops the hover so neither the reticle nor
-## the fill highlight lingers. Safe mid-stroke; the next in-viewport motion re-picks.
+## The pointer left every 3D viewport.
 func pointer_left() -> void:
 	if not _hover_hit and _hover_face < 0:
 		return

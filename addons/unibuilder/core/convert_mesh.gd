@@ -1,16 +1,13 @@
 @tool
 class_name UBConvertMesh
 extends RefCounted
-## Rebuilds an editable UBMeshData from any triangle Mesh: welds coincident
-## positions, emits one face per triangle keyed to its surface's material slot,
-## then merges coplanar same-material neighbors back into n-gons where it can.
-## Reconstruction is lossy: smoothing groups, per-face UV settings, and colors
-## reset to defaults.
+## Rebuilds an editable UBMeshData from any triangle Mesh.
+
 
 const COPLANAR_DOT := 0.999
-## Plane-distance tolerance for the coplanar merge: absolute, plus a term
-## relative to the coordinate magnitude because float32 spacing grows with it
-## (the rule Select Coplanar uses).
+
+
+## Plane-distance tolerance for the coplanar merge.
 const PLANE_EPS := 1e-4
 const PLANE_REL := 1e-6
 
@@ -85,9 +82,7 @@ static func _weld_index(data: UBMeshData, index_of: Dictionary, p: Vector3, eps:
 	return idx
 
 
-## Smoothing-group reconstruction: floods faces across shared edges whose
-## dihedral angle is at most `max_angle_deg`. Every multi-face smooth component
-## gets a fresh group; isolated faces stay hard.
+## Rebuilds smoothing groups from the dihedral angle between faces.
 static func reconstruct_smoothing(data: UBMeshData, max_angle_deg: float) -> void:
 	var cos_limit := cos(deg_to_rad(clampf(max_angle_deg, 0.0, 180.0)))
 	var topo := UBTopology.build(data)

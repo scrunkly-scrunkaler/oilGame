@@ -1,15 +1,7 @@
 @tool
 class_name UBOpBridgeEdges
 extends RefCounted
-## Bridge two boundary edges with a quad. Each edge is traversed opposite to
-## its own face (the fill rule for boundaries, so bridging the rims of an open
-## tube faces outward), which fixes the quad's corner order and keeps its
-## winding consistent with BOTH neighbours. Two sheets facing the same way
-## cannot be joined consistently (the consistent quad is a bow-tie); there the
-## untwisted pairing is used and the quad winds with the first edge's face.
-## Refused, leaving the mesh untouched, when the edges share an endpoint (the
-## quad would name a vertex twice), when a side of the quad would make an edge
-## non-manifold, or when the quad would have no area.
+## Bridges two boundary edges with a quad.
 
 
 static func apply(data, e1: Vector2i, e2: Vector2i) -> void:

@@ -1,10 +1,7 @@
 @tool
 class_name UBOpConnectEdges
 extends RefCounted
-## Connect selected edges through their midpoints: every face containing
-## exactly two selected edges is split in two through the midpoints (a partial
-## loop insert); other faces sharing a selected edge get the midpoint inserted
-## inline, keeping topology consistent.
+## Connects selected edges through their midpoints.
 
 
 static func apply(data, edge_set: Dictionary) -> void:

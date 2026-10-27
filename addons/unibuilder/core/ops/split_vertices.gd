@@ -1,9 +1,7 @@
 @tool
 class_name UBOpSplitVertices
 extends RefCounted
-## Un-share the selected vertices: every face touching a selected vertex gets
-## its own coincident copy (the first face keeps the original). The faces can
-## then be pulled apart; weld reverses this.
+## Un-shares the selected vertices so each touching face gets its own copy.
 
 
 static func apply(data, vert_set: Dictionary) -> void:

@@ -1,16 +1,7 @@
 @tool
 class_name UBOpMergeFaces
 extends RefCounted
-## Merge the selected faces into one n-gon by chaining their boundary directed
-## edges. A no-op when the region is not a single loop: disconnected
-## selections, holes, or bow-tie vertices. Interior vertices are compacted.
-##
-## When any merged face carries per-corner colors, each boundary corner of the
-## result averages what the source faces held at that vertex: a painted face
-## contributes its corner color, an unpainted one its uniform color. Brush
-## strokes paint every corner sharing a vertex the same, so their values are
-## kept exactly; per-face fill seams blend at the boundary. Interior vertices
-## vanish with their colors. Manual UVs degrade to auto.
+## Merges the selected faces into one n-gon.
 
 
 static func apply(data, face_set: Dictionary) -> void:

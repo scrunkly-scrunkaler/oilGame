@@ -1,24 +1,10 @@
 @tool
 class_name UBOpBevelEdges
 extends RefCounted
-## Chamfer bevel of selected interior edges (those with 2 faces; boundary edges
-## are skipped). With `segments` > 1 the flat chamfer becomes N strips along a
-## circular arc between the two slide positions at each endpoint, and corner
-## cuts in vertex-only faces splice the whole arc polyline.
-## Per face, each corner touching a selected edge is replaced: with one
-## selected loop edge the corner slides along the other loop edge; with both
-## selected it is cut into two vertices sliding along each. Slides are keyed
-## (vertex, slide-target), so coincident slides from different faces weld into
-## one vertex. A chamfer quad is added per edge. Vertex-only faces (touching a
-## beveled endpoint but no selected edge) get the corner cut between the two
-## slides on their incident edges, or, when only one incident edge carries a
-## slide, keep the vertex with the slide inserted inline, so no T-junctions
-## appear. Newly created corner holes are filled; pre-existing open rims are
-## not. Slides clamp to 45% of the edge slid along.
+## Chamfers or rounds the selected interior edges.
 
 
-## `world_transform` is only needed to reproduce world-anchored auto-UVs when
-## wrapping the chamfer; identity is right for a local-space caller.
+## Bevels the selected edges by `distance`, rounded over `segments` strips.
 static func apply(data, edge_set: Dictionary, distance: float, segments := 1,
 		smooth := false, world_transform := Transform3D.IDENTITY) -> void:
 	segments = maxi(1, segments)

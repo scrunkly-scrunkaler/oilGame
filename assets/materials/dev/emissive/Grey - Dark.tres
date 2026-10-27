@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://df7bukt4cx4aq"]
+
+[resource]
+resource_name = "Grey - Dark emissive"
+albedo_color = Color(0.2, 0.2, 0.20784314, 1)
+emission_enabled = true
+emission = Color(0.2, 0.2, 0.20784314, 1)
+emission_energy_multiplier = 3.0

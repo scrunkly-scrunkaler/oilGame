@@ -2,10 +2,8 @@
 @icon("res://addons/unibuilder/icons/blend_material.svg")
 class_name UBBlendMaterial
 extends ShaderMaterial
-## The dual-layer PBR blend shader (materials/ub_blend.gdshader) as a named resource
-## type, so it appears in a material slot's "New Resource" list beside
-## StandardMaterial3D. The shader is assigned on construction only when the slot is
-## empty, so a material loaded from disk keeps the shader it was saved with.
+## A material that blends two full PBR layers by painted vertex alpha.
+
 
 const SHADER_PATH := "res://addons/unibuilder/materials/ub_blend.gdshader"
 
@@ -32,10 +30,7 @@ static func layer_suffix(layer: int) -> String:
 	return "_b" if layer == Layer.B else "_a"
 
 
-## Returns the current values of one layer's uniforms, keyed by base name. A uniform
-## the material never overrode reads back as null, since get_shader_parameter
-## reports overrides only. Applying that null through apply_layer erases the
-## override again, so a snapshot round-trips.
+## Returns the current values of one layer's uniforms, keyed by base name.
 func layer_values(layer: int) -> Dictionary:
 	var suffix := layer_suffix(layer)
 	var out := {}
@@ -52,10 +47,7 @@ func apply_layer(layer: int, values: Dictionary) -> void:
 		set_shader_parameter(String(name) + suffix, values[name])
 
 
-## Maps a StandardMaterial3D or ORMMaterial3D onto one blend layer's uniforms:
-## albedo, normal, roughness, metallic, AO, height, emission and the UV1 transform.
-## Features with no shader equivalent (rim, clearcoat, subsurface, detail maps,
-## triplanar, transparency) are dropped.
+## Maps a StandardMaterial3D or ORMMaterial3D onto one blend layer's uniforms.
 static func layer_from_standard(src: BaseMaterial3D) -> Dictionary:
 	var values := {
 		"texture": src.albedo_texture,

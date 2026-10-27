@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://ci5sacg76savn"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l64x2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wqkxs"]
+
+[node name="player" type="RigidBody3D" unique_id=909067725]
+
+[node name="standHull" type="CollisionShape3D" parent="." unique_id=1496056107]
+shape = SubResource("BoxShape3D_l64x2")
+
+[node name="crouchHull" type="CollisionShape3D" parent="." unique_id=1774713247]
+shape = SubResource("BoxShape3D_wqkxs")

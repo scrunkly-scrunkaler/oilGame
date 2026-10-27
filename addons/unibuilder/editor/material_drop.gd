@@ -1,11 +1,8 @@
 @tool
 class_name UBMaterialDrop
 extends Control
-## Drop target for materials over a 3D viewport's "surface" control (the one
-## _forward_3d_draw_over_viewport hands out), where the editor forwards native drops.
-## mouse_filter stays IGNORE except during a material drag, so the surface's own
-## interactive children keep the mouse. A declined drop falls through to the
-## editor's native handling.
+## Drop target for materials over a 3D viewport's input surface control.
+
 
 ## Prints filter flips and drop tests, for drop debugging.
 const DEBUG := false
@@ -62,8 +59,7 @@ func _drop_data(position: Vector2, data: Variant) -> void:
 		plugin.drop_material(viewport, position, data)
 
 
-## The dragged Material, or null. Handles FileSystem drags ({"type": "files"})
-## and inspector resource drags ({"type": "resource"}).
+## The dragged Material, or null.
 static func extract_material(data: Variant) -> Material:
 	if typeof(data) != TYPE_DICTIONARY:
 		return null

@@ -1,9 +1,7 @@
 @tool
 class_name UBOpDeleteFaces
 extends RefCounted
-## Delete a set of faces and compact away any vertices that become unused.
-## Face indices after the op no longer match pre-op indices, so callers must
-## clear face and edge selections.
+## Deletes faces and compacts away any vertices left unused.
 
 
 static func apply(data, face_set: Dictionary) -> void:

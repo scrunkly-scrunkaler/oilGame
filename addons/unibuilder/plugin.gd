@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
-## Unibuilder entry point: owns the selection state and edited node, and wires
-## the gizmo plugin, overlay toolbar, and viewport input together.
+## Unibuilder entry point.
+
 
 var selection: UBSelection
 var edited: UBMeshInstance3D
@@ -22,6 +22,8 @@ var paint_panel: UBPaintPanel
 var material_tool: UBMaterialTool
 var uv_editor: UBUVEditor
 
+var uv_dock: EditorDock
+
 
 var _side_scroll: ScrollContainer
 var _side_dock: VBoxContainer
@@ -32,8 +34,8 @@ var _drop_targets: Array = []
 var _drag_material: Material = null
 var _drag_overrides: Array = []
 var _drop_consumed := false
-## Per-action option overrides (action id -> {key: value}); persisted. Unset
-## keys fall back to snap-derived defaults (see UBActions).
+
+## Per-action option overrides (action id -> {key: value}); persisted.
 var action_options := {}
 ## Click-through Control over the active viewport that the shape tool draws on.
 var shape_overlay: Control
@@ -51,11 +53,14 @@ var _float_viewport: SubViewport = null
 
 var _lock_desired: UBMeshInstance3D
 
+var _selection_nudge_queued := false
+
 
 var _bound_data: UBMeshData
 var _export_dialog: EditorFileDialog
 
-var _export_target: UBMeshInstance3D
+
+var _export_targets: Array[UBMeshInstance3D] = []
 var _blend_layer_dialog: EditorFileDialog
 var toast: UBToast
 
@@ -64,8 +69,8 @@ var _demo_dialog: AcceptDialog
 var _demo_timer: Timer
 
 var _blend_layer_target := 0
-## Overlay color/size overrides (see UBGizmoPlugin.DEFAULTS); persisted with
-## the grid state, unset keys fall back to defaults.
+
+## Overlay color/size overrides (see UBGizmoPlugin.DEFAULTS).
 var prefs := {}
 var _prefs_panel: UBPreferencesPanel
 
@@ -75,8 +80,8 @@ const ADJUSTABLE := {"weld": "Weld Vertices", "extrude_edges": "Extrude Edges",
 	"extrude": "Extrude Faces", "inset": "Inset Faces",
 	"subdiv_faces": "Subdivide Faces"}
 
-## Live adjust session for the last parameterised op (empty = none): the
-## before-snapshots plus the current values. Every tweak restores and re-applies.
+
+## Live adjust session for the last parameterised op (empty = none).
 var adjust := {}
 var adjust_panel: UBAdjustPanel
 
@@ -85,8 +90,8 @@ var _adjust_reapplying := false
 
 
 var _shape_check_at := -1.0
-## Seconds the mesh must sit unchanged before the shape check runs, so a drag
-## pays for one rebuild on release instead of one per frame.
+
+## Seconds the mesh must sit unchanged before the shape check runs.
 const SHAPE_CHECK_DELAY := 0.4
 
 
@@ -170,7 +175,16 @@ func _enter_tree() -> void:
 
 	uv_editor = UBUVEditor.create()
 	uv_editor.plugin = self
-	add_control_to_bottom_panel(uv_editor, "UV Editor")
+
+	uv_dock = EditorDock.new()
+	uv_dock.name = "UBUVEditorDock"
+	uv_dock.title = "UV Editor"
+	uv_dock.layout_key = "unibuilder_uv_editor"
+	uv_dock.default_slot = EditorDock.DOCK_SLOT_BOTTOM
+	uv_dock.available_layouts = EditorDock.DOCK_LAYOUT_ALL
+	uv_dock.dock_icon = UBOverlayToolbar._icon("uv_editor")
+	uv_dock.add_child(uv_editor)
+	add_dock(uv_dock)
 
 	grid = UBGrid.new()
 	_load_grid_settings()
@@ -296,9 +310,9 @@ func _exit_tree() -> void:
 		paint_tool.cancel()
 	if material_tool != null:
 		material_tool.cancel()
-	if uv_editor != null:
-		remove_control_from_bottom_panel(uv_editor)
-		uv_editor.queue_free()
+	if uv_dock != null:
+		remove_dock(uv_dock)
+		uv_dock.queue_free()
 	if _export_dialog != null and is_instance_valid(_export_dialog):
 		_export_dialog.queue_free()
 	if _demo_dialog != null and is_instance_valid(_demo_dialog):
@@ -600,8 +614,7 @@ func _draw_preselect(overlay: Control) -> void:
 				Color(0.984, 0.749, 0.141), false, 2.0)
 
 
-## Switch the element gizmo: 0 move, 1 rotate, 2 scale. The toolbar and the
-## gizmo hotkeys both land here.
+## Switches the element gizmo: 0 move, 1 rotate, 2 scale.
 func set_gizmo_mode(mode: int) -> void:
 	if toolbar == null:
 		return
@@ -610,9 +623,7 @@ func set_gizmo_mode(mode: int) -> void:
 	update_overlays()
 
 
-## Orientation basis for the element gizmos, in world space: Global (identity),
-## Local (node basis), or Normal (Z = average selection normal, tangent frame
-## around it). Degenerate normals fall back to Global.
+## World-space orientation basis for the element gizmos.
 func gizmo_basis_world() -> Basis:
 	var orient: int = toolbar.gizmo_orient if toolbar != null else 0
 	if orient == 1 and is_instance_valid(edited):
@@ -652,11 +663,7 @@ func _selection_normal_world() -> Vector3:
 	return selection_normal_to_world(sum, edited.global_transform.basis)
 
 
-## A local-space normal (sum) in world space. Normals transform by the
-## basis's inverse-transpose, not the basis: on a non-uniformly scaled node
-## the basis tilts a normal off its face (a (2,1,1) scale left the Normal
-## gizmo's Z leaning into the face plane). Normalized; ZERO stays ZERO, and a
-## singular basis falls back to the plain transform.
+## A local-space normal (sum) in world space.
 static func selection_normal_to_world(local_normal: Vector3, basis: Basis) -> Vector3:
 	if local_normal.length_squared() < 1e-16:
 		return Vector3.ZERO
@@ -679,8 +686,7 @@ func selection_pivot_world() -> Vector3:
 	return edited.global_transform * (sum / verts.size())
 
 
-## Run an undo-wrapped topology op from the toolbar or a shortcut. Every action
-## needs a selection in its mode; misuse warns instead of erroring.
+## Runs an undo-wrapped topology op from the toolbar or a shortcut.
 func run_action(id: String) -> void:
 	if edited == null or edited.mesh_data == null:
 		return
@@ -793,13 +799,14 @@ func run_action(id: String) -> void:
 		"detach":
 			_run_detach(faces.duplicate())
 		"delete":
-			var doomed := faces.duplicate()
-			_commit_topology_op("Delete Faces",
-				func() -> void: UBOpDeleteFaces.apply(data, doomed))
-			selection.clear_elements()
+			delete_selection()
 		"flip":
 			_commit_topology_op("Flip Normals",
 				func() -> void: UBOpFlipNormals.apply(data, faces))
+
+			if faces.size() == data.faces.size() and faces.size() > 0 \
+					and edited.collision_mode == UBMeshInstance3D.CollisionMode.CONVEX:
+				_notify_user("Collision is Convex, which stays solid inside an inverted mesh. Set the node's Collision Mode to Trimesh for a room.")
 
 
 ## Undo-wrapped entry point for the cut tool's commit.
@@ -809,8 +816,7 @@ func commit_cut(face_index: int, points: PackedVector3Array) -> void:
 		func() -> void: UBOpCutFace.apply(data, face_index, points))
 
 
-## Undo-wrapped entry point for the insert-vertex modal: one vertex at `pos`
-## (mesh-local) spliced T-junction-free into every face sharing `edge`.
+## Undo-wrapped entry point for the insert-vertex modal.
 func commit_insert_vertex(edge: Vector2i, pos: Vector3) -> void:
 	if edited == null or edited.mesh_data == null:
 		return
@@ -871,10 +877,7 @@ func _begin_adjust(id: String) -> void:
 	adjust_panel.visible = true
 
 
-## Start a shape parameter session in the adjust panel: every edit rebuilds
-## the committed primitive from its draw dims and the current params via
-## UBShapeTool.build_shape. Ends by the same rules as action sessions; an
-## untouched session leaves no undo entry.
+## Starts a shape parameter session in the adjust panel.
 func begin_shape_adjust(node: UBMeshInstance3D, shape_kind: int, dims: Dictionary,
 		params: Array, values: Dictionary, title: String, base := false) -> void:
 	_commit_adjust()
@@ -980,8 +983,7 @@ func _action_apply(id: String, values: Dictionary) -> void:
 				bool(values.get("equal", false)))
 
 
-## Keys the draw gesture decides and a preset must never impose; a trim preset
-## would otherwise flip a strip drawn the other way round.
+## Keys the draw gesture decides and a preset must never impose.
 const PRESET_SKIP := ["upright", "flip"]
 
 
@@ -1064,9 +1066,7 @@ func _on_preset_selected(name: String) -> void:
 	_refresh_presets(name)
 
 
-## Which key of a preset's change set the stairs' steps/riser pair derives
-## from: the riser (the remembered target) when the preset carries one, else
-## the step count, else any key (derive then reports the riser).
+## The key of a preset's change set that the stairs' steps/riser pair derives from.
 static func preset_derive_key(changes: Dictionary) -> String:
 	if changes.has("riser"):
 		return "riser"
@@ -1124,11 +1124,6 @@ func _on_adjust_param_changed(key: String, value: float) -> void:
 	_apply_session_changes({key: value}, key)
 
 
-## Apply one or more parameter changes to the live session with ONE rebuild
-## (shape) or re-apply (action). A typed edit is one key; a preset is all of
-## its keys at once. `derive_key` is the key the stairs' steps/riser pair
-## derives from, so a preset's riser decides its count whatever order its
-## dictionary happens to list keys in.
 func _apply_session_changes(changes: Dictionary, derive_key: String) -> void:
 	if adjust.is_empty() or changes.is_empty():
 		return
@@ -1241,9 +1236,7 @@ func _commit_adjust() -> void:
 var _parked_commits: Array = []
 
 
-## True when `node` is out of the tree because its scene's tab is in the
-## background: its topmost ancestor is one of the editor's open scene roots.
-## A node removed by Undo has no parent and is no scene root, so it is false.
+## True when `node` is out of the tree because its scene's tab is in the background.
 func is_in_open_background_scene(node: Node) -> bool:
 	if node == null or not is_instance_valid(node) or node.is_inside_tree():
 		return false
@@ -1772,9 +1765,7 @@ func _on_live_uv2(node: UBMeshInstance3D, result: int) -> void:
 var _uv2_rebuild_running := false
 
 
-## Tools > Rebuild Lightmap UV2: unwraps every UB mesh of the edited scene again
-## at the bake texel, current or not, one mesh per frame so the editor keeps
-## drawing. Returns [rebuilt, failed] counts.
+## Unwraps every UB mesh of the edited scene again. Returns [rebuilt, failed].
 func rebuild_scene_uv2() -> Array[int]:
 	var counts: Array[int] = [0, 0]
 	if _uv2_rebuild_running:
@@ -1931,18 +1922,25 @@ func _export_mesh(default_ext: String) -> void:
 		_export_dialog.add_filter("*.glb", "glTF Binary")
 		_export_dialog.add_filter("*.gltf", "glTF Text")
 
-	_export_target = edited
+	_export_targets = [edited]
+	for n in EditorInterface.get_selection().get_selected_nodes():
+		if n is UBMeshInstance3D and n != edited and n.mesh_data != null:
+			_export_targets.append(n)
 	_export_dialog.current_file = String(edited.name) + "." + default_ext
 	_export_dialog.popup_centered_ratio(0.5)
 
 
 func _on_export_path_chosen(path: String) -> void:
-	var node: UBMeshInstance3D = _export_target if is_instance_valid(_export_target) else null
-	_export_target = null
-	if node == null or node.mesh_data == null:
+	var nodes: Array[UBMeshInstance3D] = []
+	for t in _export_targets:
+		if is_instance_valid(t) and t.mesh_data != null:
+			nodes.append(t)
+	_export_targets = []
+	if nodes.is_empty():
 		_notify_user("The mesh this export was opened for is gone. Nothing was exported.")
 		return
-	var xf: Transform3D = node.global_transform if node.is_inside_tree() else node.transform
+	var node: UBMeshInstance3D = nodes[0]
+	var xf: Transform3D = _export_transform(node)
 	var ext := path.get_extension().to_lower()
 	if ext == "glb" or ext == "gltf":
 
@@ -1950,31 +1948,60 @@ func _on_export_path_chosen(path: String) -> void:
 		if gltf == null:
 			return
 
-		var err: int = gltf.export_file(
-			node.mesh_data, String(node.name), path, xf)
+		var err: int
+		if nodes.size() == 1:
+			err = gltf.export_file(node.mesh_data, String(node.name), path, xf)
+		else:
+
+			err = gltf.export_nodes(_export_entries(nodes), path)
 		if err != OK:
 			_notify_user("glTF export failed (%d) for %s" % [err, path])
 			return
-		print("Unibuilder: exported " + path)
+		if nodes.size() > 1:
+			_notify_user("Exported %d meshes to %s" % [nodes.size(), path.get_file()])
+		print("Unibuilder: exported %s (%d mesh%s)" % [path, nodes.size(), "" if nodes.size() == 1 else "es"])
 		return
 	var obj := _load_exporter("export_obj.gd")
 	if obj == null:
 		return
 
 	var mtl_name := path.get_file().get_basename() + ".mtl"
+	var obj_text: String
+	var mtl_text: String
+	if nodes.size() == 1:
+		obj_text = obj.to_obj(node.mesh_data, String(node.name), mtl_name, xf)
+		mtl_text = obj.to_mtl(node.mesh_data)
+	else:
+		var entries := _export_entries(nodes)
+		obj_text = obj.to_obj_nodes(entries, mtl_name)
+		mtl_text = obj.to_mtl_nodes(entries)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		_notify_user("Cannot write " + path)
 		return
-	f.store_string(obj.to_obj(
-		node.mesh_data, String(node.name), mtl_name, xf))
+	f.store_string(obj_text)
 	f.close()
 	var mtl_path := path.get_base_dir().path_join(mtl_name)
 	var mf := FileAccess.open(mtl_path, FileAccess.WRITE)
 	if mf != null:
-		mf.store_string(obj.to_mtl(node.mesh_data))
+		mf.store_string(mtl_text)
 		mf.close()
-	print("Unibuilder: exported %s (+ %s)" % [path, mtl_name])
+	if nodes.size() > 1:
+		_notify_user("Exported %d meshes to %s" % [nodes.size(), path.get_file()])
+	print("Unibuilder: exported %s (+ %s, %d mesh%s)" % [
+		path, mtl_name, nodes.size(), "" if nodes.size() == 1 else "es"])
+
+
+static func _export_transform(node: Node3D) -> Transform3D:
+	return node.global_transform if node.is_inside_tree() else node.transform
+
+
+static func _export_entries(nodes: Array[UBMeshInstance3D]) -> Array:
+	var entries: Array = []
+	for n in nodes:
+		entries.append({"data": n.mesh_data, "name": String(n.name),
+			"transform": _export_transform(n)})
+	return entries
 
 
 func _load_exporter(file: String) -> GDScript:
@@ -2040,6 +2067,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and _handle_global_select_all(event):
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and _handle_global_delete(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and _handle_global_grid_key(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -2067,8 +2097,7 @@ func _input(event: InputEvent) -> void:
 	if shape_tool == null or not shape_tool.active():
 		return
 	if event is InputEventKey:
-		var focus := get_viewport().gui_get_focus_owner()
-		if focus is LineEdit or focus is TextEdit:
+		if _text_field_focused():
 			return
 		if shape_tool.handle_input(_overlay_camera, event) == AFTER_GUI_INPUT_STOP:
 			get_viewport().set_input_as_handled()
@@ -2125,8 +2154,7 @@ func _handle_global_prop_wheel(event: InputEventMouseButton) -> bool:
 func _handle_global_undo(event: InputEventKey) -> bool:
 	if not undo_hotkey_matches(event):
 		return false
-	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:
+	if _text_field_focused():
 		return false
 	if input != null and input.cancel_gesture():
 		update_overlays()
@@ -2151,9 +2179,7 @@ func _handle_global_undo(event: InputEventKey) -> bool:
 	return false
 
 
-## True for Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y (Cmd on macOS), the editor's own
-## undo and redo bindings. Redo counts because it moves history under a live
-## session just as undo does. Static so it can be tested without an editor.
+## True for Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y (Cmd on macOS).
 static func undo_hotkey_matches(event: InputEventKey) -> bool:
 	if not event.pressed or event.echo or event.alt_pressed:
 		return false
@@ -2169,8 +2195,7 @@ func _handle_global_select_all(event: InputEventKey) -> bool:
 		return false
 	if selection == null or selection.mode == UBSelection.Mode.OBJECT:
 		return false
-	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:
+	if _text_field_focused():
 		return false
 	if _viewport_under_mouse(
 			EditorInterface.get_base_control().get_global_mouse_position()).is_empty():
@@ -2179,8 +2204,7 @@ func _handle_global_select_all(event: InputEventKey) -> bool:
 	return true
 
 
-## True for Ctrl+A alone. Ctrl+Shift+A is the Scene dock's "Instantiate Child
-## Scene" and must never be swallowed. Static so it can be tested without an editor.
+## True for Ctrl+A alone.
 static func select_all_hotkey_matches(event: InputEventKey) -> bool:
 	return (
 		event.pressed and not event.echo
@@ -2191,6 +2215,62 @@ static func select_all_hotkey_matches(event: InputEventKey) -> bool:
 	)
 
 
+func _handle_global_delete(event: InputEventKey) -> bool:
+	if event.keycode != KEY_DELETE or not event.pressed or event.echo:
+		return false
+	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed:
+		return false
+	if not is_instance_valid(edited) or edited.mesh_data == null or selection == null:
+		return false
+	if selection.mode == UBSelection.Mode.OBJECT:
+		return false
+	if _text_field_focused():
+		return false
+	if _viewport_under_mouse(
+			EditorInterface.get_base_control().get_global_mouse_position()).is_empty():
+		return false
+
+	if not _gesture_live():
+		delete_selection()
+	return true
+
+
+## Deletes the selected elements as one "Delete Faces" undo entry.
+func delete_selection() -> bool:
+	if edited == null or edited.mesh_data == null or selection == null:
+		return false
+	var data := edited.mesh_data
+	var doomed := {}
+	match selection.mode:
+		UBSelection.Mode.FACE:
+			doomed = UBOpUtils.valid_faces(data, selection.faces)
+		UBSelection.Mode.EDGE:
+			doomed = UBSelectQueries.faces_touching_edges(data, selection.edges)
+		UBSelection.Mode.VERTEX:
+			doomed = UBSelectQueries.faces_touching_vertices(data, selection.vertices)
+	if doomed.is_empty():
+		_notify_user("Nothing selected to delete. Delete removes the selected faces, edges or vertices. Switch to Object mode to delete the node.")
+		return false
+	var before: int = data.faces.size()
+	_commit_topology_op("Delete Faces",
+		func() -> void: UBOpDeleteFaces.apply(data, doomed))
+	selection.clear_elements()
+	return data.faces.size() != before
+
+
+func _gesture_live() -> bool:
+	if input != null and (input._dragging or input._obj_dragging
+			or input._modal_adjust or input._pressed):
+		return true
+	if cut_tool != null and cut_tool.stage == UBCutTool.Stage.DRAW:
+		return true
+	if paint_tool != null and paint_tool._stroke:
+		return true
+	if material_tool != null and material_tool._drag != UBMaterialTool.Handle.NONE:
+		return true
+	return shape_tool != null and shape_tool.active() and shape_tool.stage != UBShapeTool.Stage.WAIT
+
+
 func _handle_global_grid_key(event: InputEventKey) -> bool:
 	if not event.pressed or event.echo or toolbar == null:
 		return false
@@ -2199,8 +2279,7 @@ func _handle_global_grid_key(event: InputEventKey) -> bool:
 		return false
 	if event.keycode not in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_COMMA, KEY_PERIOD, KEY_0]:
 		return false
-	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:
+	if _text_field_focused():
 		return false
 	if _viewport_under_mouse(EditorInterface.get_base_control().get_global_mouse_position()).is_empty():
 		return false
@@ -2229,11 +2308,17 @@ func _claims_vertex_snap_key(event: InputEventKey) -> bool:
 		return false
 	if UBViewportInput.freelook_held():
 		return false
-	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:
+	if _text_field_focused():
 		return false
 	return not _viewport_under_mouse(
 		EditorInterface.get_base_control().get_global_mouse_position()).is_empty()
+
+
+func _text_field_focused() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	if not (focus is LineEdit or focus is TextEdit):
+		return false
+	return focus.is_visible_in_tree()
 
 
 func _viewport_under_mouse(window_pos: Vector2) -> Dictionary:
@@ -2633,11 +2718,7 @@ func _refresh_vertex_panel() -> void:
 		vertex_panel.show_selection(edited.mesh_data, selection, edited.global_transform)
 
 
-## The vertex's new local position when one WORLD axis is set to `value`: the
-## world-space change along that axis alone, mapped through the inverse basis
-## and added to the exact current position. The other two world coordinates
-## therefore stay exactly where they were (bit for bit on an unrotated node),
-## instead of round-tripping through a 0.001-quantized number field.
+## The vertex's new local position when one WORLD axis is set to `value`.
 static func vertex_with_world_axis(local: Vector3, xf: Transform3D, axis: int, value: float) -> Vector3:
 	if axis < 0 or axis > 2 or absf(xf.basis.determinant()) < 1e-12:
 		return local
@@ -2714,8 +2795,7 @@ func _on_paint_fill_changed() -> void:
 	update_overlays()
 
 
-## The paint tool ended itself (Esc, 5, or a mode key): unpress its mode
-## button, let sync_paint re-press the selection mode's, and hide the palette.
+## Called when the paint tool ends itself (Esc, Shift+5, or a mode key).
 func paint_ended() -> void:
 	if toolbar != null:
 		toolbar.sync_paint(false)
@@ -2739,8 +2819,7 @@ func _on_material_toggled(enabled: bool) -> void:
 	update_overlays()
 
 
-## The material tool ended itself (Esc, 6, or a mode key): unpress its button,
-## let sync_material re-press the selection mode's, and bring the tint back.
+## Called when the material tool ends itself (Esc, Shift+6, or a mode key).
 func material_ended() -> void:
 	if toolbar != null:
 		toolbar.sync_material(false)
@@ -2748,14 +2827,7 @@ func material_ended() -> void:
 		edited.update_gizmos()
 
 
-## Shared mode-key handling for the tool modes (paint, material). A live tool
-## owns the viewport event stream, so it must handle Esc, Shift+1..4, its own
-## key (toggle off) and the other tool's key (hand over) itself. `own_digit` is
-## the tool's mode digit (5 paint, 6 material; the key is Shift+digit, see
-## UBViewportInput.mode_digit). `cancel_gesture` ends a live stroke or drag and
-## reports whether one was live; Esc ends the gesture first and the mode
-## second. `exit` leaves the tool. Returns the input verdict, or -1 when the
-## key is not a mode key and the tool carries on.
+## Shared mode-key handling for the tool modes (paint, material).
 func handle_tool_mode_key(event: InputEventKey, own_digit: int, cancel_gesture: Callable, exit: Callable) -> int:
 	if not event.pressed or event.echo:
 		return -1
@@ -2901,8 +2973,7 @@ func _ensure_drop_target(surface: Control) -> void:
 	_drop_targets.append(target)
 
 
-## Drag lifecycle, reported by the drop targets' NOTIFICATION_DRAG_BEGIN/END.
-## Several targets report; the _drag_material guard makes begin/end idempotent.
+## Called when a material drag begins.
 func material_drag_began(material: Material) -> void:
 	if material == null or _drag_material != null:
 		return
@@ -2976,10 +3047,7 @@ func can_drop_material(viewport: SubViewport, position: Vector2, data: Variant) 
 	return UBPicking.pick_face(edited, viewport.get_camera_3d(), position) >= 0
 
 
-## Assign the dropped material. Face mode: the face under the cursor, or the
-## whole selection when that face is part of it. Object, Vertex or Edge mode:
-## the whole mesh. Reuses a slot already holding the material, otherwise
-## appends one. One undo entry.
+## Assigns a material dropped on the viewport.
 func drop_material(viewport: SubViewport, position: Vector2, data: Variant) -> void:
 	var material := UBMaterialDrop.extract_material(data)
 	if material == null:
@@ -3039,9 +3107,7 @@ func _carry_shape_materials(from: UBMeshData, to: UBMeshData) -> void:
 		f.material_index = slot
 
 
-## Apply the palette's default material, if any, to every face of a freshly
-## built shape. Used by the draw tool's preview and commit, and by the
-## shape-adjust rebuild of a shape that carries no material of its own.
+## Applies the palette's default material, if any, to every face of a fresh shape.
 func apply_default_material(data: UBMeshData) -> void:
 	if material_palette == null or data == null:
 		return
@@ -3096,7 +3162,19 @@ func _sync_native_gizmo_lock() -> void:
 		_lock_target = target
 		meta_changed = true
 	if meta_changed:
-		EditorInterface.get_selection().selection_changed.emit()
+		_queue_selection_nudge()
+
+
+func _queue_selection_nudge() -> void:
+	if _selection_nudge_queued:
+		return
+	_selection_nudge_queued = true
+	_emit_selection_nudge.call_deferred()
+
+
+func _emit_selection_nudge() -> void:
+	_selection_nudge_queued = false
+	EditorInterface.get_selection().selection_changed.emit()
 
 
 func _on_grow() -> void:

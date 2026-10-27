@@ -1,9 +1,7 @@
 @tool
 class_name UBOpSubdivideEdges
 extends RefCounted
-## Split every selected edge into `segments` equal parts (segments-1 points
-## inserted). All faces sharing a split edge get the points inserted into
-## their loop in traversal order, so topology stays consistent.
+## Splits every selected edge into `segments` equal parts.
 
 
 static func apply(data, edge_set: Dictionary, segments := 2) -> void:

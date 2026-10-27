@@ -1,10 +1,7 @@
 @tool
 class_name UBOpTriangulateFaces
 extends RefCounted
-## Replace each selected n-gon with its ear-clipping triangles, the same ones
-## the compiler would emit. Properties carry over per triangle, and parallel
-## manual UVs are re-indexed through the triangulation so they stay attached.
-## Faces that are already triangles pass through untouched.
+## Replaces each selected face with its ear-clipping triangles.
 
 
 static func apply(data, face_set: Dictionary) -> void:

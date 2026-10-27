@@ -1,12 +1,8 @@
 @tool
 class_name UBRayAccel
 extends RefCounted
-## Cached triangle soup and BVH over a UBMeshData, in mesh-local space, for the
-## editor's ray queries: face picking and the occlusion test behind click and
-## marquee selection. Triangulation happens once per mesh version and each ray
-## is a log-depth descent of the tree. Local space means the accelerator
-## survives node moves untouched; callers convert their rays first
-## (UBPicking._local_ray).
+## Cached triangle BVH over a UBMeshData for picking and occlusion rays.
+
 
 ## A node holding this many triangles or fewer becomes a leaf.
 const LEAF_SIZE := 8
@@ -16,6 +12,10 @@ const MAX_DEPTH := 32
 var _tri := PackedVector3Array()
 
 var _tri_face := PackedInt32Array()
+
+
+var _face_normal := PackedVector3Array()
+var _face_two_sided := PackedByteArray()
 
 var _order := PackedInt32Array()
 
@@ -33,11 +33,7 @@ var _start := PackedInt32Array()
 var _count := PackedInt32Array()
 
 
-## Cap on accelerators held by build_cached, which keys entries by mesh
-## instance id against data.version, holds each mesh weakly, and evicts the
-## least recently used entry. The cache is for read-only callers: an op that
-## queries mid-mutation, before the version bump lands, would get an
-## accelerator for the mesh it is halfway through rewriting.
+## Cap on accelerators held by build_cached.
 const CACHE_MAX := 64
 
 static var _cache := {}
@@ -76,10 +72,19 @@ static func build(data) -> UBRayAccel:
 	var accel := UBRayAccel.new()
 	if data == null:
 		return accel
+	accel._face_normal.resize(data.faces.size())
+	accel._face_two_sided.resize(data.faces.size())
 	for fi in data.faces.size():
-		var verts: PackedInt32Array = data.faces[fi].vertices
+		var face = data.faces[fi]
+		var verts: PackedInt32Array = face.vertices
 		if verts.size() < 3:
 			continue
+		accel._face_normal[fi] = data.face_normal(face)
+		var slot: int = face.material_index
+		var mat: Material = null
+		if slot >= 0 and slot < data.material_slots.size():
+			mat = data.material_slots[slot]
+		accel._face_two_sided[fi] = 1 if two_sided(mat) else 0
 		var corners := PackedVector3Array()
 		for vi in verts:
 			corners.append(data.positions[vi])
@@ -116,9 +121,8 @@ func triangle_count() -> int:
 	return _tri_face.size()
 
 
-## Nearest forward hit as [face_index, t], or [-1, INF] on a miss. `t` is the
-## distance along a normalized dir, matching UBPicking's ray convention.
-func nearest(origin: Vector3, dir: Vector3) -> Array:
+## Nearest forward hit as [face_index, t], or [-1, INF] on a miss.
+func nearest(origin: Vector3, dir: Vector3, cull_back := false) -> Array:
 	var best_t := INF
 	var best_face := -1
 	if _left.is_empty():
@@ -133,6 +137,8 @@ func nearest(origin: Vector3, dir: Vector3) -> Array:
 		if _left[node] < 0:
 			for i in range(_start[node], _start[node] + _count[node]):
 				var tri := _order[i]
+				if cull_back and back_facing(_tri_face[tri], dir):
+					continue
 				var t := _tri_hit(tri, origin, dir)
 				if t < best_t:
 					best_t = t
@@ -143,9 +149,8 @@ func nearest(origin: Vector3, dir: Vector3) -> Array:
 	return [best_face, best_t]
 
 
-## The occlusion test: true when some triangle is hit strictly before `limit`.
-## Exits at the first qualifying hit instead of resolving the nearest one.
-func occluded_before(origin: Vector3, dir: Vector3, limit: float) -> bool:
+## True when some triangle is hit strictly before `limit`.
+func occluded_before(origin: Vector3, dir: Vector3, limit: float, cull_back := false) -> bool:
 	if _left.is_empty() or limit <= 0.0:
 		return false
 	var inv := _inv_dir(dir)
@@ -157,11 +162,31 @@ func occluded_before(origin: Vector3, dir: Vector3, limit: float) -> bool:
 			continue
 		if _left[node] < 0:
 			for i in range(_start[node], _start[node] + _count[node]):
-				if _tri_hit(_order[i], origin, dir) < limit:
+				var tri := _order[i]
+				if cull_back and back_facing(_tri_face[tri], dir):
+					continue
+				if _tri_hit(tri, origin, dir) < limit:
 					return true
 		else:
 			stack.append(_left[node])
 			stack.append(_right[node])
+	return false
+
+
+## True when `face` points away along local `dir` and its material culls back faces.
+func back_facing(face: int, dir: Vector3) -> bool:
+	if face < 0 or face >= _face_normal.size() or _face_two_sided[face] != 0:
+		return false
+	return _face_normal[face].dot(dir) > 0.0
+
+
+## Whether a material renders both sides of a face.
+static func two_sided(mat: Material) -> bool:
+	if mat is BaseMaterial3D:
+		return (mat as BaseMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED
+	if mat is ShaderMaterial:
+		var shader: Shader = (mat as ShaderMaterial).shader
+		return shader != null and shader.code.contains("cull_disabled")
 	return false
 
 

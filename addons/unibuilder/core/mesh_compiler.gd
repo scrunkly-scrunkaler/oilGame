@@ -1,14 +1,10 @@
 @tool
 class_name UBMeshCompiler
 extends RefCounted
-## Compiles a UBMeshData into a renderable ArrayMesh: triangulates n-gons,
-## resolves smoothing-group normals, generates auto-UVs and tangents, and emits
-## one surface per used material slot. The whole mesh is recompiled every time.
+## Compiles a UBMeshData into a renderable ArrayMesh.
 
 
-## `layout`, when passed, is filled with face_index -> Vector2i(surface,
-## base_vertex), where each face's corners landed in the compiled mesh, in
-## corner order. update_colors() uses it to patch paint strokes in place.
+## Compiles `data` into an ArrayMesh.
 static func compile(data, world_transform := Transform3D.IDENTITY, layout := {}) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	if data == null or data.faces.is_empty():
@@ -73,11 +69,7 @@ static func compile(data, world_transform := Transform3D.IDENTITY, layout := {})
 	return mesh
 
 
-## Paint fast path: rewrites only the color bytes of an already-compiled mesh,
-## one attribute-buffer upload per surface, with no triangulation, tangent,
-## gizmo, or collision work. `layout` must come from the compile() that produced
-## `mesh`. Returns false when the mesh cannot be patched (stale layout, missing
-## color format); the caller must recompile instead.
+## Rewrites only the color bytes of an already-compiled mesh.
 static func update_colors(mesh: ArrayMesh, data, layout: Dictionary) -> bool:
 	var buffers := patched_color_buffers(mesh, data, layout)
 	if buffers.is_empty():
@@ -87,9 +79,7 @@ static func update_colors(mesh: ArrayMesh, data, layout: Dictionary) -> bool:
 	return true
 
 
-## The per-surface attribute buffers with every face's current colors written
-## in, or [] when patching is not possible. Split from update_colors so the
-## patched bytes can be compared against a fresh compile.
+## The per-surface attribute buffers with every face's current colors written in.
 static func patched_color_buffers(mesh: ArrayMesh, data, layout: Dictionary) -> Array:
 	if mesh == null or data == null or mesh.get_surface_count() == 0 or layout.is_empty():
 		return []
@@ -129,10 +119,7 @@ static func patched_color_buffers(mesh: ArrayMesh, data, layout: Dictionary) -> 
 	return buffers
 
 
-## Shading normal of face `fi`'s corner at `vertex_index`: the face normal on a
-## hard face (group 0), else the normalized sum of the normals of every face
-## around the vertex in the same smoothing group. Shared with the OBJ exporter
-## so exported `vn` lines shade exactly like the viewport.
+## Shading normal of face `fi`'s corner at `vertex_index`.
 static func corner_normal(data, topo: UBTopology, face_normals: PackedVector3Array, fi: int, vertex_index: int) -> Vector3:
 	var group: int = data.faces[fi].smoothing_group
 	if group == 0:

@@ -1,9 +1,8 @@
 @tool
 class_name UBTopology
 extends RefCounted
-## Adjacency cache over a UBMeshData: edge -> bordering faces and vertex ->
-## touching faces. Built lazily; rebuild after any topology mutation. Loop/ring
-## selection, grow/shrink, bevel, and hole detection all query this.
+## Adjacency cache over a UBMeshData: edge and vertex to bordering faces.
+
 
 ## Vector2i(lo, hi) vertex-index pair -> Array of face indices.
 var edge_faces: Dictionary = {}
@@ -14,12 +13,6 @@ var vertex_faces: Array = []
 var vertex_edges: Array = []
 
 
-## Cached build for read-only callers on the hot path (hover preselect rebuilds
-## it per mouse-motion event). Valid only while `data.version` is unchanged,
-## which every announced mutation bumps. Ops must keep using build(): they
-## query topology while mutating, before the version bump lands, and would get
-## a stale adjacency from the cache. The owner is held weakly so a closed
-## scene's mesh is not kept resident.
 static var _cache_owner: WeakRef = null
 static var _cache_version := -1
 static var _cache: UBTopology = null

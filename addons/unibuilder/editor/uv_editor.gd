@@ -1,11 +1,8 @@
 @tool
 class_name UBUVEditor
 extends VBoxContainer
-## Manual UV editor, shown as an editor bottom panel. Displays the UV layout of the
-## edited node's faces (the 3D face selection when there is one, else the whole
-## mesh), with UV face/vertex selection, snapped drags and the UBOpUV actions. Every
-## mutation is one undo entry. Auto faces draw dimmed; editing one bakes it to
-## manual in place first.
+## Manual UV editor, shown in an editor dock (bottom slot by default).
+
 
 const TEAL := Color(0.369, 0.918, 0.831)
 const AMBER := Color(0.984, 0.749, 0.141)
@@ -14,8 +11,8 @@ const PICK_PX := 8.0
 ## Zoom rails, shared by the wheel and the Frame buttons.
 const ZOOM_MIN := 8.0
 const ZOOM_MAX := 20000.0
-## Margin left around a framed selection, as a fraction of the view on each side,
-## so the neighbouring UVs stay on screen.
+
+## Margin around a framed selection, as a fraction of the view.
 const FRAME_MARGIN := 0.12
 ## The panel's layout; create() instantiates it.
 const SCENE := "res://addons/unibuilder/editor/uv_editor.tscn"
@@ -69,9 +66,7 @@ var _marquee := Rect2()
 var _pointer_over := false
 
 
-## The one way to make this control (plugin and tests both use it). The layout
-## lives in uv_editor.tscn; the icons are rasterized here because they follow
-## the editor's scale and theme, which a saved scene cannot.
+## Creates the editor from its scene.
 static func create() -> UBUVEditor:
 	var editor := (load(SCENE) as PackedScene).instantiate() as UBUVEditor
 	editor._dress()
@@ -231,8 +226,7 @@ func px_to_uv(px: Vector2) -> Vector2:
 	return (px - _pan) / _zoom
 
 
-## The UV grid step the material-mode gizmo snaps to. Independent of this panel's
-## own Snap toggle; the viewport gizmo answers to the toolbar's Snap.
+## The UV grid step the material-mode gizmo snaps to.
 func snap_step_uv() -> float:
 	return maxf(_step_spin.value, 0.001)
 
@@ -778,10 +772,7 @@ func _end_adjust_session() -> void:
 		plugin._commit_adjust()
 
 
-## End a live canvas gesture the way Esc does: a move/scale/rotate drag reverts
-## onto the mesh it started on, a marquee is abandoned. Returns false when
-## nothing was live. The plugin calls this before an undo or redo, because the
-## drag holds a before-snapshot that history moving underneath would turn stale.
+## Ends a live canvas gesture like Esc. Returns false when nothing was live.
 func cancel_drag() -> bool:
 	match _drag:
 		Drag.MOVE, Drag.SCALE, Drag.ROTATE:

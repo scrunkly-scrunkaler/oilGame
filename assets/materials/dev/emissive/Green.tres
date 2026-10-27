@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ytnp8lx72pk7"]
+
+[resource]
+resource_name = "Green emissive"
+albedo_color = Color(0.29411766, 0.38431373, 0.3137255, 1)
+emission_enabled = true
+emission = Color(0.29411766, 0.38431373, 0.3137255, 1)
+emission_energy_multiplier = 3.0

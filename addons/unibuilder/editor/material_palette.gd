@@ -1,16 +1,8 @@
 @tool
 class_name UBMaterialPalette
 extends PanelContainer
-## Quick material palette: a per-project library of commonly used materials,
-## shown under the face panel in Face mode. Click a swatch to apply it to the
-## selected faces (the whole mesh when nothing is selected). Drag materials in
-## from the FileSystem dock, an inspector slot, or a recent ghost to pin them.
-## Drag a swatch out onto a face; it carries the same payload as an inspector
-## drag, so the viewport drop target handles it. Pinned entries persist per
-## project as uid:// ids (paths where a file has none), and a missing file
-## shows as a broken swatch until the file is dragged or added in again.
-## Recent ghosts fill from any material application and last only the
-## session. Emits requests; plugin.gd owns undo and persistence.
+## Quick material palette: a per-project library of commonly used materials.
+
 
 signal apply_requested(material: Material)
 ## Pinned set changed; plugin.gd persists it with the grid state.
@@ -19,13 +11,13 @@ signal changed
 const SCENE := "res://addons/unibuilder/editor/material_palette.tscn"
 const MAX_RECENT := 2
 const TEAL := Color(0.369, 0.918, 0.831)
-## Swatch tile edge in logical pixels, sized so two tiles fit per row at the
-## panel's default width. The scene's "+" button is authored at this size.
+
+
+## Swatch tile edge in logical pixels.
 const SWATCH_PX := 104.0
 
 
-## One palette tile. Left-click applies, right-click opens the context menu,
-## dragging carries the material like an inspector resource drag.
+## One palette tile.
 class Swatch:
 	extends Button
 	## Named "mat" because "material" would shadow CanvasItem's own property.
@@ -71,8 +63,7 @@ var _add_dialog: EditorFileDialog
 var _blend_preview: UBBlendPreview
 
 
-## The one way to make this control (plugin and tests both use it). load(),
-## not preload(): the scene references this script.
+## Builds the palette from its scene.
 static func create() -> UBMaterialPalette:
 	var palette := (load(SCENE) as PackedScene).instantiate() as UBMaterialPalette
 	palette._dress()
@@ -123,12 +114,7 @@ func note_used(material: Material) -> void:
 	_rebuild()
 
 
-## Persisted form: one id per pin, the material's uid:// where it has one so a
-## file moved or renamed in the FileSystem dock still resolves next session,
-## else its path. Read off the LIVE resource (the editor updates a loaded
-## resource's path when its file moves), not the path it was pinned under.
-## Built-in (pathless) materials cannot be reloaded next session, so they last
-## only as long as the session.
+## The pinned materials as persisted ids.
 func get_paths() -> PackedStringArray:
 	var out := PackedStringArray()
 	for entry in _pinned:
@@ -149,8 +135,7 @@ func set_paths(paths: PackedStringArray) -> void:
 	_rebuild()
 
 
-## A resource path as the id the palette persists: its uid:// when the file
-## has one, so a move or rename keeps it resolving; else the path itself.
+## A resource path as the id the palette persists.
 static func persist_id(path: String) -> String:
 	if path.is_empty() or path.begins_with("uid://"):
 		return path

@@ -1,8 +1,8 @@
 @tool
 class_name UBPreferencesPanel
 extends PopupPanel
-## Preferences popup: overlay colours and vertex handle size. Emits each edit
-## at once for live preview; plugin.gd owns the dict, applies it and persists it.
+## Preferences popup: overlay colours and vertex handle size.
+
 
 signal pref_changed(key: String, value: Variant)
 signal reset_requested
@@ -17,8 +17,7 @@ var _live_uv2_check: CheckBox
 var _pickers := {}
 
 
-## The one way to make this control (plugin and tests both use it). load(),
-## not preload(): the scene references this script.
+## Creates the panel from its scene.
 static func create() -> UBPreferencesPanel:
 	return (load(SCENE) as PackedScene).instantiate() as UBPreferencesPanel
 

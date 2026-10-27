@@ -2,10 +2,8 @@
 @icon("res://addons/unibuilder/icons/ub_mesh_instance.svg")
 class_name UBMeshInstance3D
 extends MeshInstance3D
-## Renders a UBMeshData by compiling it to an ArrayMesh whenever the data changes.
-## The node is a MeshInstance3D, so the compiled mesh is saved with the scene and
-## still renders when the plugin is disabled. Baking to a plain mesh swaps the node
-## type and drops `mesh_data`.
+## An editable Unibuilder mesh, compiled to a regular mesh for rendering.
+
 
 @export var mesh_data: UBMeshData:
 	set(value):
@@ -43,7 +41,7 @@ func _validate_property(property: Dictionary) -> void:
 	if property.name == "mesh_data":
 		property.usage |= PROPERTY_USAGE_ALWAYS_DUPLICATE
 
-## Auto collision: a transient child StaticBody3D rebuilt on recompile and on scene load.
+## Generates a collision body from this mesh, kept up to date as you edit.
 @export var collision_mode := CollisionMode.NONE:
 	set(value):
 		if collision_mode == value:
@@ -51,7 +49,19 @@ func _validate_property(property: Dictionary) -> void:
 		collision_mode = value
 		refresh_collision()
 
-## Collider/Trigger meshes hide in game, leaving only a physics body (Trigger: Area3D).
+## Physics layers the auto collision body sits on (its collision_layer).
+@export_flags_3d_physics var collision_layer := 1:
+	set(value):
+		collision_layer = value
+		_apply_collision_layers(get_node_or_null(NodePath(COLLISION_BODY_NAME)))
+
+## Physics layers the auto collision body scans (its collision_mask).
+@export_flags_3d_physics var collision_mask := 1:
+	set(value):
+		collision_mask = value
+		_apply_collision_layers(get_node_or_null(NodePath(COLLISION_BODY_NAME)))
+
+## Collider and Trigger meshes are invisible in game: a Collider blocks, a Trigger detects overlaps.
 @export var entity_type := EntityType.NORMAL:
 	set(value):
 		if entity_type == value:
@@ -60,8 +70,7 @@ func _validate_property(property: Dictionary) -> void:
 		refresh_collision()
 		_refresh_entity_display()
 
-## Editor tint materials per entity type, a reuse cache. A tint is recognised by
-## its meta tag, not by identity against this dict.
+
 static var _entity_tints := {}
 
 
@@ -83,9 +92,8 @@ const COMPILE_XFORM_META := &"ub_compile_xform"
 
 var _own_mesh: Mesh = null
 
-## Texel size for live lightmap UV2 on the compiled mesh, set from the editor prefs.
-## 0 (the default) turns it off. Rebuilds only schedule an unwrap, debounced until
-## edits go quiet, because unwrap cost scales with chart count.
+
+## Texel size for live lightmap UV2 on the compiled mesh; 0 turns it off.
 static var live_uv2_texel := 0.0
 ## Set false to skip live UV2 on this instance (the shape tool's draw preview does).
 var live_uv2 := true
@@ -97,8 +105,8 @@ var _uv2_timer_live := false
 const LIVE_UV2_DEBOUNCE := 0.5
 ## Re-arm delay when another instance already unwrapped this frame.
 const LIVE_UV2_RETRY := 0.05
-## Frame of the most recent unwrap, shared by every instance; only one unwrap runs
-## per frame.
+
+
 static var _uv2_frame := -1
 ## Editor-only, never saved: every in-tree instance, so a prefs change can reach them.
 const LIVE_UV2_GROUP := &"_ub_live_uv2"
@@ -110,19 +118,14 @@ const UV2_SCALE_EPS := 1e-3
 
 enum UV2Result { SKIPPED, CURRENT, REBUILT, FAILED }
 
+
 ## Called with (node, UV2Result) after an automatic unwrap rebuilt or failed.
-## The editor plugin sets it to mark the scene modified and to report failures;
-## a Callable keeps this script free of editor classes.
 static var uv2_hook := Callable()
 
 var _uv2_error := OK
 
 
-## Queues the unwrap on every in-tree mesh whose UV2 is missing or stale. The
-## plugin calls this when it applies its prefs: a node that entered the tree
-## while the texel was 0 (live UV2 off, or prefs not applied yet) queued
-## nothing, and a changed texel makes every unwrapped mesh stale. Detached
-## background tabs are not reached; they queue on re-entry instead.
+## Queues the unwrap on every in-tree mesh whose UV2 is missing or stale.
 static func requeue_live_uv2(tree: SceneTree) -> void:
 	if tree == null:
 		return
@@ -135,8 +138,7 @@ func _init() -> void:
 	set_notify_transform(true)
 
 
-## Used by the editor plugin: padlock this node while its own gizmo replaces the
-## native one, or release it.
+## Padlocks this node while the plugin's gizmo replaces the native one, or releases it.
 func set_plugin_lock(on: bool) -> void:
 	_plugin_lock = on
 	if on:
@@ -261,11 +263,27 @@ func refresh_collision() -> void:
 		cs.name = "Shape"
 		body.add_child(cs)
 		add_child(body)
+	_apply_collision_layers(body)
 	_sync_collision_shapes(body, _collision_shapes(mode, want_area))
 
 
+func _apply_collision_layers(body: Node) -> void:
+	var co := body as CollisionObject3D
+	if co != null:
+		co.collision_layer = collision_layer
+		co.collision_mask = collision_mask
+
+
 func _sync_collision_shapes(body: Node3D, shapes: Array[Shape3D]) -> void:
+	var centre := mesh.get_aabb().get_center() if mesh != null else Vector3.ZERO
+	body.transform = Transform3D(Basis.IDENTITY, centre)
+	var shift := Transform3D(Basis.IDENTITY, -centre)
 	for i in shapes.size():
+		var s := shapes[i]
+		if s is ConvexPolygonShape3D:
+			(s as ConvexPolygonShape3D).points = shift * (s as ConvexPolygonShape3D).points
+		elif s is ConcavePolygonShape3D:
+			(s as ConcavePolygonShape3D).set_faces(shift * (s as ConcavePolygonShape3D).get_faces())
 		var cs := body.get_node_or_null(NodePath(_shape_child_name(i))) as CollisionShape3D
 		if cs == null:
 			cs = CollisionShape3D.new()
@@ -305,9 +323,7 @@ func _collision_shapes(mode: CollisionMode, want_area: bool) -> Array[Shape3D]:
 			return [mesh.create_trimesh_shape()]
 
 
-## Returns a standalone collision body for the current mesh, or null when it has
-## none. The body belongs to the caller; make_baked hands it to the baked node,
-## which has no script to rebuild one.
+## Returns a standalone collision body for the current mesh, or null when it has none.
 func build_collision_body() -> Node3D:
 	var mode := _effective_collision_mode()
 	if mode == CollisionMode.NONE or mesh == null or mesh.get_surface_count() == 0:
@@ -315,6 +331,7 @@ func build_collision_body() -> Node3D:
 	var want_area := entity_type == EntityType.TRIGGER
 	var body: Node3D = Area3D.new() if want_area else StaticBody3D.new()
 	body.name = COLLISION_BODY_NAME
+	_apply_collision_layers(body)
 	_sync_collision_shapes(body, _collision_shapes(mode, want_area))
 	return body
 
@@ -381,10 +398,7 @@ func _ramp_shape() -> ConvexPolygonShape3D:
 	return shape
 
 
-## Returns a plain MeshInstance3D carrying the compiled ArrayMesh and this node's
-## identity, with all editing data stripped. `lightmap_texel` above 0 unwraps
-## lightmap UV2 unless the mesh already has it. Replacing the node in the tree and
-## recording undo are the caller's job.
+## Returns a plain MeshInstance3D with the compiled mesh and no editing data.
 func make_baked(lightmap_texel := 0.0) -> MeshInstance3D:
 	var baked := MeshInstance3D.new()
 	baked.name = name
@@ -398,6 +412,7 @@ func make_baked(lightmap_texel := 0.0) -> MeshInstance3D:
 	var skip := {
 		"script": true, "mesh": true, "mesh_data": true, "collision_mode": true,
 		"entity_type": true, "material_override": true, "visible": true,
+		"collision_layer": true, "collision_mask": true,
 	}
 	if _plugin_lock or has_meta(PLUGIN_LOCK_META):
 		skip["metadata/" + str(EDIT_LOCK_META)] = true
@@ -459,9 +474,7 @@ func _uv2_is_current(texel: float) -> bool:
 	return true
 
 
-## Unwraps lightmap UV2 at `texel` unless the mesh already carries a current one;
-## `force` unwraps regardless. A failure keeps the mesh as it was and raises a node
-## warning in the Scene dock.
+## Unwraps lightmap UV2 at `texel` unless the mesh already carries a current one.
 func rebuild_lightmap_uv2(texel: float, force := false) -> UV2Result:
 	if texel <= 0.0 or mesh == null or mesh.get_surface_count() == 0:
 		return UV2Result.SKIPPED
@@ -587,7 +600,6 @@ func _notification(what: int) -> void:
 				set_plugin_lock(true)
 
 
-## One overlay per game run, however many UB meshes the scene holds.
 static var _demo_watermark_up := false
 
 

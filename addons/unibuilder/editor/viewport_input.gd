@@ -1,12 +1,8 @@
 @tool
 class_name UBViewportInput
 extends RefCounted
-## State machine for 3D-viewport input while a UBMeshInstance3D is edited:
-## mode-switch keys, click picking, marquee drag, loop and ring double-clicks,
-## and gizmo drags (with Shift+drag extrude in move mode and Shift+drag inset
-## in scale mode, both face-mode gestures). Only left-button events and our
-## keys are consumed; right, middle and wheel pass through so camera
-## navigation keeps working.
+## State machine for 3D-viewport input while a UBMeshInstance3D is edited.
+
 
 const DRAG_THRESHOLD := 6.0
 
@@ -16,24 +12,25 @@ var plugin: EditorPlugin
 var move_gizmo := UBMoveGizmo.new()
 var rotate_gizmo := UBRotateGizmo.new()
 var scale_gizmo := UBScaleGizmo.new()
-## Last camera seen. The overlay draw pass uses it because the per-viewport
-## camera is not available there; it is correct for the viewport under the mouse.
+
+
+## Last camera seen.
 var last_camera: Camera3D
 
 const ROTATE_SNAP_DEG := 15.0
 
 var marquee := false
 var marquee_rect := Rect2()
-## Hover preselect: the element a plain click would pick, tinted by the
-## overlay. -1 / NO_EDGE means nothing is hovered.
+
+## Hover preselect: the element a plain click would pick.
 var hover_vertex := -1
 var hover_edge := UBPicking.NO_EDGE
 var hover_face := -1
 var _pressed := false
 var _press_pos := Vector2.ZERO
 
-## Insert-vertex modal: while active, clicking an edge inserts a vertex at the
-## closest point on it (snapped along the edge when Snap is on).
+
+## Whether the Insert Vertex modal is active.
 var insert_vert_active := false
 var insert_point := Vector3.ZERO
 var insert_edge := UBPicking.NO_EDGE
@@ -217,9 +214,9 @@ func _update_preselect(camera: Camera3D, pos: Vector2, sel: UBSelection) -> void
 	if is_instance_valid(node) and node.mesh_data != null and active_gizmo().hovered == 0:
 		match sel.mode:
 			UBSelection.Mode.VERTEX:
-				v = UBPicking.pick_vertex(node, camera, pos)
+				v = UBPicking.pick_vertex(node, camera, pos, visible_only())
 			UBSelection.Mode.EDGE:
-				e = UBPicking.pick_edge(node, camera, pos)
+				e = UBPicking.pick_edge(node, camera, pos, visible_only())
 			UBSelection.Mode.FACE:
 				f = UBPicking.pick_face(node, camera, pos)
 	if v != hover_vertex or e != hover_edge or f != hover_face:
@@ -229,9 +226,12 @@ func _update_preselect(camera: Camera3D, pos: Vector2, sel: UBSelection) -> void
 		plugin.update_overlays()
 
 
-## Drops the hover preselect tint (and redraws when one was showing). Public
-## for the plugin: call it when the cursor leaves the 3D viewports or the
-## selection mode changes from outside the viewport (toolbar).
+## Whether vertex and edge picks skip elements hidden behind geometry.
+func visible_only() -> bool:
+	return not (plugin.toolbar != null and plugin.toolbar.xray)
+
+
+## Drops the hover preselect tint.
 func clear_preselect() -> void:
 	var had := (
 		hover_vertex != -1 or hover_edge != UBPicking.NO_EDGE or hover_face != -1)
@@ -242,8 +242,7 @@ func clear_preselect() -> void:
 		plugin.update_overlays()
 
 
-## Abandons a click or marquee whose button is still held, without selecting
-## anything. Public for the plugin's _cancel_interactions.
+## Abandons a held click or marquee without selecting anything.
 func cancel_press() -> void:
 	var had := _pressed or marquee
 	_pressed = false
@@ -259,15 +258,7 @@ static func _press_cancel_key(event: InputEventKey) -> bool:
 	return mode_digit(event) != 0
 
 
-## The mode keys are Shift+1..Shift+6 (1-4 selection modes, 5 paint, 6
-## material); returns that digit, or 0 for any other key. Plain digits belong
-## to the viewport: "Emulate Numpad" (an editor setting, ON by default) turns
-## the top-row digits into the numpad view keys (1 front, 3 right, 7 top, 5
-## orthographic, Alt for the opposite views) and Ctrl+1..4 switch the viewport
-## layout, so a plain-digit mode key overrode the editor's view navigation.
-## Shift+digit is bound nowhere in the editor. Matched on the PHYSICAL key,
-## because the emulation rewrites keycode (1 -> KP_1) before plugins see it;
-## synthetic events with no physical key fall back to keycode.
+## The digit of a Shift+1..Shift+6 mode key, or 0 for any other key.
 static func mode_digit(event: InputEventKey) -> int:
 	if not event.shift_pressed or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
 		return 0
@@ -287,12 +278,7 @@ func _wer_applies(sel: UBSelection) -> bool:
 	return sel.mode != UBSelection.Mode.OBJECT or _object_mode_active()
 
 
-## True while the right mouse button is held, which is how Godot's freelook
-## flies the 3D camera: W/S/A/D/Q/E move it and Shift speeds it up, so
-## Shift+W and Shift+E are "fly forward/up fast" for that moment. The editor's
-## own W/E/R tool keys stand down during freelook and ours must too, or flying
-## switched the gizmo. Freelook polls key state, so passing the event through
-## costs it nothing.
+## True while the right mouse button is held (freelook).
 static func freelook_held() -> bool:
 	return Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 
@@ -320,16 +306,12 @@ func end_modal_adjust() -> void:
 	_modal_has_anchor = false
 
 
-## True while the Ctrl+B modal session owns the mouse. The plugin's global
-## _input checks this before deciding whether the wheel belongs to us or to
-## the viewport's zoom.
+## True while the Ctrl+B modal session owns the mouse.
 func modal_adjust_active() -> bool:
 	return _modal_adjust and not plugin.adjust.is_empty()
 
 
-## Wheel step on the modal session's segment count (bevel rounding or inset
-## rings). Shared by the _input claim and the forward path so both routes
-## agree on what a notch does.
+## Steps the modal session's segment count by a wheel notch.
 func step_modal_segments(delta: int) -> void:
 	if plugin.adjust.is_empty():
 		return
@@ -339,13 +321,7 @@ func step_modal_segments(delta: int) -> void:
 	plugin._on_adjust_param_changed("segments", clampi(int(values.segments) + delta, 1, 8))
 
 
-## Ends whatever gesture currently owns the mesh, a gizmo drag (element or
-## object) or a Ctrl+B modal session, the way Esc does: the gesture is
-## reverted. Returns false when there was nothing to end.
-##
-## Call this before an undo or redo: a live gesture holds its own
-## before-snapshot and has recorded nothing yet, so history moving underneath
-## it would leave that snapshot describing a mesh that is gone.
+## Reverts the gesture that owns the mesh. Returns false when there was none.
 func cancel_gesture() -> bool:
 	if _dragging:
 		_cancel_drag()
@@ -422,7 +398,7 @@ func _handle_insert_vert(camera: Camera3D, event: InputEvent) -> int:
 
 func _update_insert_point(camera: Camera3D, pos: Vector2) -> void:
 	var node = plugin.edited
-	insert_edge = UBPicking.pick_edge(node, camera, pos)
+	insert_edge = UBPicking.pick_edge(node, camera, pos, visible_only())
 	if insert_edge == UBPicking.NO_EDGE:
 		return
 	var data: UBMeshData = node.mesh_data
@@ -452,16 +428,7 @@ func _update_insert_point(camera: Camera3D, pos: Vector2) -> void:
 const INSERT_MARGIN := 0.01
 
 
-## Insert Vertex's split distance from the edge's first endpoint: `t` snapped
-## to `step` (0 = Snap off), then kept strictly INSIDE the edge, or -1 for an
-## edge too short to split. On an edge shorter than the grid step (a unit cube
-## at the default step of 1) snapping can only land on 0 or edge_len, and with
-## Snap off the closest point to the cursor ray clamps onto an endpoint
-## whenever the cursor is past one; either way a vertex spliced onto an
-## existing endpoint is a zero-length edge and a duplicate position that break
-## bevel and loop work downstream. The margin is a quarter step (capped at a
-## quarter edge) with Snap on, so the snap stays honest where it fits, and
-## INSERT_MARGIN of the edge with Snap off.
+## Insert Vertex's split distance from the edge's first endpoint.
 static func insert_distance(t: float, edge_len: float, step: float) -> float:
 	if not (edge_len > 1e-6):
 		return -1.0
@@ -707,8 +674,9 @@ func _handle_key(event: InputEventKey, sel: UBSelection) -> int:
 				clear_preselect()
 				return EditorPlugin.AFTER_GUI_INPUT_STOP
 		KEY_DELETE:
-			if sel.mode == UBSelection.Mode.FACE and not sel.faces.is_empty():
-				plugin.run_action("delete")
+
+			if sel.mode != UBSelection.Mode.OBJECT:
+				plugin.delete_selection()
 				return EditorPlugin.AFTER_GUI_INPUT_STOP
 
 		KEY_W:
@@ -883,15 +851,12 @@ func _apply_drag(camera: Camera3D, pos: Vector2, ctrl: bool, alt: bool) -> void:
 	plugin.update_overlays()
 
 
-## True while a transform drag with proportional weights is live. Gates the
-## plugin's global wheel claim, so the radius adjust does not also zoom.
+## True while a transform drag with proportional weights is live.
 func prop_drag_active() -> bool:
 	return _dragging and not _soft_weights.is_empty()
 
 
-## Mouse-wheel radius adjust mid-drag: scales the toolbar radius, recomputes
-## the weights against the drag's start positions and replays the latest
-## motion, so the mesh follows the new radius before the cursor moves again.
+## Mouse-wheel proportional radius adjust mid-drag.
 func adjust_prop_radius(factor: float) -> void:
 	if plugin.toolbar == null:
 		return
@@ -1031,13 +996,13 @@ func _handle_click(camera: Camera3D, event: InputEventMouseButton) -> void:
 	var additive: bool = event.shift_pressed
 	match sel.mode:
 		UBSelection.Mode.VERTEX:
-			var v := UBPicking.pick_vertex(node, camera, event.position)
+			var v := UBPicking.pick_vertex(node, camera, event.position, visible_only())
 			if v >= 0:
 				sel.click_key(v, additive)
 			elif not additive:
 				sel.clear_elements()
 		UBSelection.Mode.EDGE:
-			var e := UBPicking.pick_edge(node, camera, event.position)
+			var e := UBPicking.pick_edge(node, camera, event.position, visible_only())
 			if e != UBPicking.NO_EDGE:
 				sel.click_key(e, additive)
 			elif not additive:
@@ -1057,7 +1022,7 @@ func _handle_double_click(camera: Camera3D, event: InputEventMouseButton) -> voi
 	var additive: bool = event.shift_pressed
 	match sel.mode:
 		UBSelection.Mode.EDGE:
-			var e := UBPicking.pick_edge(node, camera, event.position)
+			var e := UBPicking.pick_edge(node, camera, event.position, visible_only())
 			if e == UBPicking.NO_EDGE:
 				return
 			var topo := UBTopology.build(data)

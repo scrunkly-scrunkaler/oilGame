@@ -1,23 +1,13 @@
 @tool
 class_name UBOpCutFace
 extends RefCounted
-## The Cut tool's op: the drawn polygon becomes its own sub-face and the
-## surrounding ring is stitched into one polygon per cut edge. Each polygon
-## absorbs the outer vertices that fall inside its angular span around the
-## cut's centroid, so aligned cuts give quads and the general case gives
-## trapezoid n-gons rather than a sliver-triangle fan. Reliable when the ring
-## is star-shaped from the cut centroid, which is always true for convex faces.
-## Points on the face's boundary are supported: points within EPS of an outer
-## vertex reuse it, points on an outer edge are spliced into the boundary
-## without T-junctions (neighbors included), and the ring becomes one region
-## per boundary arc between touch points. A cut edge lying on a boundary edge
-## yields no region there, which is how a cut splits a face in two. Invalid
-## boundary cuts (misordered touches, revisited vertices, no bridge for a
-## single-touch pinch) return with the mesh untouched.
+## Cuts a drawn polygon into a face as its own sub-face.
+
 
 const EPS := 1e-4
-## Region-planning token bases: tokens below TOK_EDGE are outer-loop
-## positions; TOK_EDGE+k and TOK_INT+k are cut point k (edge-split / interior).
+
+
+## Region-planning token base for cut points on an edge.
 const TOK_EDGE := 1000000
 const TOK_INT := 2000000
 

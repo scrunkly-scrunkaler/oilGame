@@ -1,11 +1,8 @@
 @tool
 class_name UBMoveGizmo
 extends RefCounted
-## Element-move gizmo, drawn as a 2D overlay at the selection pivot at constant pixel
-## size: three orientation-axis arrows plus a center square for view-plane moves.
-## Drags map the cursor back through ray-line or ray-plane intersection; snapping
-## quantizes the world-space delta. Axes come from `basis`: identity for global, or
-## the node/normal orientation the toolbar selects.
+## Element-move gizmo: three axis arrows plus a center square for view-plane moves.
+
 
 enum Handle { NONE, AXIS_X, AXIS_Y, AXIS_Z, VIEW }
 
@@ -19,8 +16,8 @@ const AXIS_COLORS: Array[Color] = [
 var basis := Basis.IDENTITY
 
 var active := Handle.NONE
-## Handle under the cursor, updated by viewport input on hover; drawn highlighted
-## so it is clear what a click will grab.
+
+## Handle under the cursor, updated by viewport input on hover.
 var hovered := Handle.NONE
 
 
@@ -38,15 +35,18 @@ func draw(overlay: Control, camera: Camera3D, pivot: Vector3) -> void:
 		return
 	var origin := camera.unproject_position(pivot)
 	for i in 3:
-		var sdir := _screen_dir(camera, pivot, _axis_dir(i))
-		if sdir == Vector2.ZERO:
+		var arm := _screen_arm(camera, pivot, _axis_dir(i))
+		if arm == Vector2.ZERO:
 			continue
+		var sdir := arm.normalized()
 		var handle := (Handle.AXIS_X + i) as Handle
 		var hot := hovered == handle or active == handle
 		var color := AXIS_COLORS[i].lightened(0.45) if hot else AXIS_COLORS[i]
+		if not hot:
+			color.a = UBGizmoMath.arm_alpha(arm, AXIS_LEN_PX)
 		var width := 3.5 if hot else 2.0
 		var head := 5.5 if hot else 4.5
-		var tip := origin + sdir * AXIS_LEN_PX
+		var tip := origin + arm
 		overlay.draw_line(origin, tip, color, width, true)
 		var n := sdir.orthogonal()
 		overlay.draw_colored_polygon(
@@ -69,11 +69,11 @@ func hit_test(camera: Camera3D, pivot: Vector3, pos: Vector2) -> Handle:
 	var best := Handle.NONE
 	var best_d := HIT_PX
 	for i in 3:
-		var sdir := _screen_dir(camera, pivot, _axis_dir(i))
-		if sdir == Vector2.ZERO:
+		var arm := _screen_arm(camera, pivot, _axis_dir(i))
+		if arm == Vector2.ZERO:
 			continue
 		var d := Geometry2D.get_closest_point_to_segment(
-			pos, origin, origin + sdir * AXIS_LEN_PX).distance_to(pos)
+			pos, origin, origin + arm).distance_to(pos)
 		if d < best_d:
 			best_d = d
 			best = (Handle.AXIS_X + i) as Handle
@@ -116,7 +116,6 @@ func update_drag(camera: Camera3D, pos: Vector2, snap_step: float) -> Vector3:
 
 
 ## World direction of the live axis drag, or zero for the view-plane handle.
-## Absolute snapping uses it to keep an axis move on its line.
 func drag_axis() -> Vector3:
 	return _axis if active >= Handle.AXIS_X else Vector3.ZERO
 
@@ -125,8 +124,8 @@ func end_drag() -> void:
 	active = Handle.NONE
 
 
-func _screen_dir(camera: Camera3D, pivot: Vector3, axis: Vector3) -> Vector2:
-	return UBGizmoMath.screen_dir(camera, pivot, axis)
+func _screen_arm(camera: Camera3D, pivot: Vector3, axis: Vector3) -> Vector2:
+	return UBGizmoMath.screen_arm(camera, pivot, axis, AXIS_LEN_PX)
 
 
 func _ray_line_t(camera: Camera3D, pos: Vector2) -> float:

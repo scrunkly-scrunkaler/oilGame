@@ -4,23 +4,16 @@ extends RefCounted
 ## Ear-clipping triangulation for planar n-gon faces.
 ## Orientation-agnostic: emitted triangles preserve the input winding order.
 
-## Corner tolerance for ear clipping, RELATIVE: it is scaled by the face's
-## squared radius, because the cross products it is compared against scale with
-## the face's size squared. An absolute 1e-8 meant nothing on a face a few
-## millimetres across, where the products themselves are that small.
+
+## Relative corner tolerance for ear clipping.
 const EPS := 1e-8
-## A face whose Newell normal (twice its area) is below this fraction of its
-## squared radius has no usable plane and is fanned. Relative for the same
-## reason: the old absolute test (|n|^2 <= 1e-8) fanned every face under about
-## 5e-5 area, so a small CONCAVE face triangulated outside its own outline.
+
+
+## Newell-normal fraction below which a face counts as degenerate.
 const DEGENERATE_REL := 1e-6
 
 
-## Newell's method; positive along the CCW right-handed normal, so a face wound
-## clockwise-from-front yields the negated front normal (see UBMeshData.face_normal).
-## Points are centered on their centroid first: Newell multiplies coordinate
-## differences by coordinate sums, and on a face far from the origin float32
-## rounding in the sums would tilt the result, worst on thin faces.
+## Newell's-method normal of a polygon (length is twice its area).
 static func newell_normal(points: PackedVector3Array) -> Vector3:
 	var n := Vector3.ZERO
 	var count := points.size()

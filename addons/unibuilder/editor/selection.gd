@@ -1,9 +1,8 @@
 @tool
 class_name UBSelection
 extends RefCounted
-## Editor-side selection state: the current edit mode plus the selected
-## element sets. Never serialized; the selection lives only for the session.
-## Element keys: vertices int, edges Vector2i(lo, hi), faces int.
+## Editor-side selection state: the edit mode plus the selected element sets.
+
 
 signal changed
 
@@ -26,10 +25,7 @@ var edges := {}
 var faces := {}
 
 
-## Mode switch that converts the selection instead of clearing it: the old
-## selection's vertex coverage maps into the new mode. Downward (face to edge
-## to vertex) keeps everything touched, upward keeps only fully covered
-## elements. Null data, or Object mode on either side, falls back to clearing.
+## Switches mode, converting the selection instead of clearing it.
 func change_mode(new_mode: int, data) -> void:
 	if mode == new_mode:
 		return
@@ -110,10 +106,7 @@ func count() -> int:
 	return current().size()
 
 
-## The vertex set the current selection moves: vertices directly, or every
-## vertex of the selected edges and faces. Out-of-range references are
-## skipped, since the selection can briefly outlive the mesh it points into
-## (undo/redo).
+## The vertex set the current selection moves.
 func gather_vertices(data) -> Dictionary:
 	var out := {}
 	var vn: int = data.positions.size()
@@ -135,10 +128,7 @@ func gather_vertices(data) -> Dictionary:
 	return out
 
 
-## Drop element references that point outside `data`. Undo/redo restores and
-## external edits can shrink the mesh under the live selection, and a stale
-## index must never be dereferenced. Surviving keys may name different
-## elements than the user picked; that is acceptable for session state.
+## Drops element references that point outside `data`.
 func prune_invalid(data) -> void:
 	var vn: int = data.positions.size()
 	var dropped := false

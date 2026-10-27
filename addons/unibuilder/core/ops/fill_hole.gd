@@ -1,10 +1,7 @@
 @tool
 class_name UBOpFillHole
 extends RefCounted
-## Close the boundary loop(s) touched by the selected edges with a single
-## n-gon each. Boundary directed edges (one face, directed as stored in that
-## face) are chained into a loop and the fill face winds the loop reversed,
-## which is the winding of the face that was deleted.
+## Closes each boundary loop touched by the selected edges with one face.
 
 
 static func apply(data, edge_set: Dictionary) -> void:

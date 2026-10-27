@@ -1,17 +1,10 @@
 @tool
 class_name UBSoftSelect
 extends RefCounted
-## Proportional editing (soft selection) weights: unselected vertices near the
-## selection follow a transform drag with a distance falloff, so a move shapes
-## a hill instead of tearing a cliff. Pure and headless. The editor computes
-## weights once at drag start (and again on a mid-drag radius change) and hands
-## them to UBTransformMath's weighted appliers.
+## Proportional editing weights: a distance falloff around the selection.
 
-## Falloff curves. All weigh 1 at the selection and, except CONSTANT, 0 at the
-## radius; they differ in how influence is spread between. CONSTANT is full
-## weight everywhere inside the radius and nothing outside. There is no RANDOM:
-## weights must be a pure function of their inputs, because a mid-drag radius
-## change recomputes them and replays the motion.
+
+## Falloff curves.
 enum Falloff { SMOOTH, SPHERE, ROOT, INVERSE_SQUARE, SHARP, LINEAR, CONSTANT }
 
 ## UI labels, indexed by Falloff.
@@ -21,8 +14,6 @@ const FALLOFF_NAMES: PackedStringArray = [
 
 
 ## Weight for a normalized distance t (0 at the selection, 1 at the radius).
-## Curves are written in x = 1 - t, the remaining-influence convention. SMOOTH
-## is smoothstep and the default.
 static func falloff_weight(t: float, falloff: int) -> float:
 	var x := clampf(1.0 - t, 0.0, 1.0)
 	match falloff:
@@ -42,12 +33,7 @@ static func falloff_weight(t: float, falloff: int) -> float:
 			return x * x * (3.0 - 2.0 * x)
 
 
-## Per-vertex drag weights: every selected vertex at exactly 1.0, every other
-## vertex within `radius` of its nearest selected vertex at the chosen
-## falloff. Vertices at or beyond the radius are omitted, so the result doubles
-## as the set of what moves (CONSTANT included). Distances are measured in
-## world space through `xf`; the radius is in world units and does not shrink
-## on a scaled node.
+## Per-vertex drag weights for a proportional drag.
 static func weights(positions: PackedVector3Array, selected: Dictionary,
 		radius: float, xf: Transform3D = Transform3D.IDENTITY,
 		falloff: int = Falloff.SMOOTH) -> Dictionary:

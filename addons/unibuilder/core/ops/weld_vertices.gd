@@ -1,8 +1,7 @@
 @tool
 class_name UBOpWeldVertices
 extends RefCounted
-## Merge selected vertices that lie within `threshold` of each other, each
-## cluster collapsing to its average position.
+## Merges selected vertices within `threshold` of each other into their averages.
 
 
 static func apply(data, vert_set: Dictionary, threshold := 0.001) -> void:

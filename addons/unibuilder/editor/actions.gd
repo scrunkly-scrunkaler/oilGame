@@ -1,18 +1,7 @@
 @tool
 class_name UBActions
 extends RefCounted
-## Action registry: every editing action's id, label, tooltip, valid mode, and
-## optional `params` schema. The toolbar builds its buttons from this list and
-## shows them per mode; plugin.run_action() implements the ids. Adding an
-## action takes one op file, one entry here, and one run_action branch.
-##
-## Params schema: {key, label, type: "float"|"int"|"bool", min, max, step,
-## default}. Bool params skip min/max/step and render as a checkbox. An
-## optional `requires` hides the row until the params it depends on are set
-## (grammar in UBAdjustPanel.param_visible). A parameterised action runs at
-## once with its current values, then the adjust panel lets the user tweak
-## them live. `default` is a literal, or "step" (the snap step) / "quarter"
-## (a quarter of it). Values the user sets persist with the grid settings.
+## Action registry: every editing action's id, label, tooltip, mode and params.
 
 
 static func list() -> Array[Dictionary]:

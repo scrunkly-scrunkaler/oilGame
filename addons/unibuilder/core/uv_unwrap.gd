@@ -1,11 +1,7 @@
 @tool
 class_name UBUVUnwrap
 extends RefCounted
-## Auto-UV: per-face planar projection onto the face's own plane, so texel
-## density is 1:1 everywhere. The dominant normal axis picks only the
-## reference U direction, which keeps the box-mapping look and leaves
-## axis-aligned faces identical to a pure axis projection. The face's
-## offset, rotation and scale apply in UV space.
+## Auto-UV: per-face planar projection onto the face's own plane.
 
 
 ## Returns one UV per corner. `corners` are local-space positions in face order;
@@ -32,13 +28,7 @@ static func face_uvs(corners: PackedVector3Array, normal: Vector3, face, world_t
 	return uvs
 
 
-## The [U, V] axes a face with this normal projects along: box-style and
-## sign-aware so opposite faces are not mirrored, but lying in the face's own
-## plane rather than the dominant axis plane. The dominant axis picks the
-## reference U, which is then orthogonalised against the real normal, and V
-## follows as U x N. This does not remove the seam between faces with
-## different normals; ops that create a band between two faces bake
-## continuous UVs instead (see UBOpBevelEdges).
+## The [U, V] axes a face with normal `n` projects along.
 static func projection_frame(n: Vector3) -> Array:
 	var a := n.abs()
 	var u0: Vector3

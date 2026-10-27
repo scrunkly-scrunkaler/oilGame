@@ -1,18 +1,14 @@
 @tool
 class_name UBPanelStyle
 extends RefCounted
-## Shared look for the dock panels (face, adjust, vertex, paint, palette):
-## an inspector-style header strip, a padded body with consistent spacing,
-## teal uppercase section labels, and aligned label plus control rows. The
-## brand teal is the only accent.
+## Shared look for the dock and floating panels.
+
 
 const TEAL := Color(0.369, 0.918, 0.831)
 const LABEL_MIN := 74.0
 
 
-## Style a panel as a floating viewport card: translucent dark rounded
-## background, dimmed-teal hairline border, and a drop shadow. The card keeps
-## the dark look on both editor themes.
+## Styles a panel as a floating viewport card.
 static func float_card(panel: PanelContainer) -> void:
 	var scale := EditorInterface.get_editor_scale()
 	var sb := StyleBoxFlat.new()
@@ -26,7 +22,7 @@ static func float_card(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", sb)
 
 
-## Give a PanelContainer a padded body VBox with breathing room between rows.
+## Gives a PanelContainer a padded body VBox and returns it.
 static func body(panel: PanelContainer) -> VBoxContainer:
 	var scale := EditorInterface.get_editor_scale()
 	var margin := MarginContainer.new()
@@ -40,8 +36,7 @@ static func body(panel: PanelContainer) -> VBoxContainer:
 	return box
 
 
-## Centered icon and bold title on a darker strip, matching the inspector's
-## category bars. Returns the Label so callers can retitle it.
+## Adds a header strip with a centered icon and bold title.
 static func header(box: Control, text: String, icon := "") -> Label:
 	var strip := PanelContainer.new()
 	var row := HBoxContainer.new()
@@ -59,10 +54,7 @@ static func header(box: Control, text: String, icon := "") -> Label:
 	return label
 
 
-## Dress a header strip (PanelContainer > HBox > icon TextureRect + title
-## Label, built by header() or authored in a panel scene): the darker rounded
-## strip, the editor's bold font, and the runtime-rasterized icon. The icon
-## rect hides when there is no icon or it fails to load.
+## Dresses a header strip with its style, font and icon.
 static func style_header(strip: PanelContainer, icon_rect: TextureRect, title: Label, icon: String) -> void:
 	var scale := EditorInterface.get_editor_scale()
 	var sb := StyleBoxFlat.new()
@@ -88,13 +80,7 @@ const SCALED_CONSTANTS: Array[StringName] = [
 ]
 
 
-## Bring a panel scene's sizes, authored at editor scale 1, to the live editor
-## scale, the way the code-built panels computed them: every spacing and margin
-## constant override, every font size override, and the minimum size of Labels
-## and bare Controls (row labels, spacers). Buttons and pickers keep their
-## authored minimum sizes, and so does the root (callers decide). Only nodes the
-## scene owns are touched, so rows a panel adds at run time, already built at
-## scale, are never scaled twice.
+## Scales a panel scene authored at editor scale 1 to the live editor scale.
 static func scale_layout(root: Node) -> void:
 	var scale := EditorInterface.get_editor_scale()
 	for node in root.find_children("*", "Control", true, true):
@@ -108,7 +94,7 @@ static func scale_layout(root: Node) -> void:
 			c.custom_minimum_size *= scale
 
 
-## Teal small-caps section label with a little air above it.
+## Adds a teal small-caps section label.
 static func section(box: Control, text: String) -> Label:
 	var scale := EditorInterface.get_editor_scale()
 	var spacer := Control.new()
@@ -122,7 +108,7 @@ static func section(box: Control, text: String) -> Label:
 	return label
 
 
-## Aligned property row: fixed-width label, expanding control.
+## Adds an aligned property row: fixed-width label, expanding control.
 static func row(box: Control, text: String, control: Control, label_min := LABEL_MIN) -> HBoxContainer:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", roundi(6.0 * EditorInterface.get_editor_scale()))

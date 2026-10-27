@@ -1,13 +1,7 @@
 @tool
 class_name UBOpConnectVertices
 extends RefCounted
-## Insert chords between selected vertices on each face. Two selected verts
-## split the face in two; more split repeatedly: each pass connects the first
-## consecutive-in-loop-order pair of selected verts that is not already an
-## edge, and the resulting sub-faces are re-examined, so k selected corners
-## fan a face into k parts (alternating corners of a hexagon yield three rim
-## faces and a center triangle). Every chord ends up shared by exactly two
-## faces.
+## Inserts edges between selected vertices on each face.
 
 
 static func apply(data, vert_set: Dictionary) -> void:

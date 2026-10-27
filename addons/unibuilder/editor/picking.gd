@@ -1,9 +1,8 @@
 @tool
 class_name UBPicking
 extends RefCounted
-## Screen-space element picking and marquee tests against UBMeshData. Rays
-## run against our own face data, not physics, so picking works without
-## collision shapes. Positions are tested in the node's local space.
+## Screen-space element picking and marquee tests against UBMeshData.
+
 
 const VERTEX_PX := 12.0
 const EDGE_PX := 9.0
@@ -12,22 +11,26 @@ const T_EPS := 1e-3
 const NO_EDGE := Vector2i(-1, -1)
 
 
-## Nearest face hit under the cursor, or -1.
+## Nearest visible face hit under the cursor, or -1.
 static func pick_face(node, camera: Camera3D, screen_pos: Vector2) -> int:
 	var data = node.mesh_data
 	var ray := _local_ray(node, camera, screen_pos)
-	return UBRayAccel.build_cached(data).nearest(ray[0], ray[1])[0]
+	return UBRayAccel.build_cached(data).nearest(ray[0], ray[1], culls_back(node))[0]
 
 
-## Nearest face hit under the cursor plus the local-space hit point:
-## [face_index, Vector3]. face_index is -1 on a miss.
+## Nearest visible face hit and local hit point: [face_index, Vector3], -1 on a miss.
 static func pick_face_point(node, camera: Camera3D, screen_pos: Vector2) -> Array:
 	var data = node.mesh_data
 	var ray := _local_ray(node, camera, screen_pos)
-	var hit: Array = UBRayAccel.build_cached(data).nearest(ray[0], ray[1])
+	var hit: Array = UBRayAccel.build_cached(data).nearest(ray[0], ray[1], culls_back(node))
 	if hit[0] < 0:
 		return [-1, Vector3.ZERO]
 	return [hit[0], ray[0] + ray[1] * hit[1]]
+
+
+## Whether picks on this node skip back-facing faces.
+static func culls_back(node) -> bool:
+	return not UBRayAccel.two_sided(node.material_override)
 
 
 ## Vertex within max_px of the cursor; prefers the screen-nearest candidate.
@@ -115,20 +118,26 @@ static func marquee_edges(node, camera: Camera3D, rect: Rect2, select_through: b
 	return out
 
 
-## A face is inside the marquee when its center is, so partially covered
-## faces count.
+## A face is inside the marquee when its center is.
 static func marquee_faces(node, camera: Camera3D, rect: Rect2, select_through: bool) -> Array:
 	var data = node.mesh_data
 	var out := []
+	var accel := UBRayAccel.build_cached(data)
+	var cull := culls_back(node)
+	var inv: Transform3D = node.global_transform.affine_inverse()
 	for fi in data.faces.size():
 		var center: Vector3 = data.face_center(data.faces[fi])
 		var wc: Vector3 = node.global_transform * center
 		if camera.is_position_behind(wc):
 			continue
-		if not rect.has_point(camera.unproject_position(wc)):
+		var sp := camera.unproject_position(wc)
+		if not rect.has_point(sp):
 			continue
-		if not select_through and _occluded(data, node, camera, center):
-			continue
+		if not select_through:
+			if cull and accel.back_facing(fi, (inv.basis * camera.project_ray_normal(sp)).normalized()):
+				continue
+			if _occluded(data, node, camera, center):
+				continue
 		out.append(fi)
 	return out
 
@@ -150,7 +159,8 @@ static func _occluded(data, node, camera: Camera3D, local_point: Vector3) -> boo
 	var dir := (inv.basis * camera.project_ray_normal(sp)).normalized()
 	var t_point := (local_point - origin).dot(dir)
 	var limit := t_point - maxf(T_EPS, t_point * T_EPS)
-	return UBRayAccel.build_cached(data).occluded_before(origin, dir, limit)
+
+	return UBRayAccel.build_cached(data).occluded_before(origin, dir, limit, culls_back(node))
 
 
 static func _edge_screen_distance(node, camera: Camera3D, data, key: Vector2i, screen_pos: Vector2) -> float:

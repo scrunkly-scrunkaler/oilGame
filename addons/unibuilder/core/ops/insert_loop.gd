@@ -1,11 +1,7 @@
 @tool
 class_name UBOpInsertLoop
 extends RefCounted
-## Insert `cuts` evenly spaced edge loops along the ring through `start_edge`:
-## every ring edge gets `cuts` points, ring quads bordered by two opposite ring
-## edges are cut into cuts+1 strips, and non-ring neighbors (caps, boundaries)
-## get the points inserted as collinear vertices so no T-junctions appear.
-## cuts=1 is the classic single midpoint loop.
+## Inserts `cuts` evenly spaced edge loops along the ring through `start_edge`.
 
 
 static func apply(data, start_edge: Vector2i, cuts := 1) -> void:

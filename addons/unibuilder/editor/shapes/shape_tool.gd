@@ -1,26 +1,22 @@
 @tool
 class_name UBShapeTool
 extends RefCounted
-## Interactive shape drawing on the active grid plane. Rect shapes: press and
-## drag the base, release, pull the height, click to commit. Poly Shape: click
-## points, close via the first point or Enter, pull the height, click to commit.
-## Esc cancels and Backspace removes the last poly point. The cursor and sizes
-## snap to the grid step. The live preview is an ownerless node under the edited
-## scene root, so the scene dock never shows it and it is never saved.
+## Interactive shape drawing on the active grid plane.
 
-## Append new kinds only: the value is stored in every saved shape_spec.
+
+## The shape kinds the tool can draw.
 enum Kind { CUBE, PLANE, CYLINDER, CONE, PRISM, STAIRS, ARCH, POLY, DOOR, SPHERE, TORUS, PIPE, CURVED_STAIRS, TRIM, TRIM_WALLS, WALL }
 enum Stage { IDLE, WAIT, DRAG_BASE, PLACE_POINTS, HEIGHT, PLACE_WALLS }
 
 const CLOSE_PX := 14.0
 const SIDES := 16
-## Trim profiles built from arcs (UBPrimitives.TrimProfile indices for Round,
-## Cove and Ogee). Arc Segs and Smooth apply only to these.
+
+
+## Trim profiles built from arcs.
 const CURVED_PROFILES := [2, 3, 4]
 
-## Adjust-panel schema of the post-commit parameters per shape kind. Kinds not
-## listed commit as-is. Defaults come from _default_params, since they depend
-## on the drawn size, not from this schema.
+
+## Adjust-panel schema of the post-commit parameters per shape kind.
 const SHAPE_PARAMS := {
 	Kind.PLANE: [
 		{"key": "div_u", "label": "Divisions U", "type": "int", "min": 1, "max": 32, "step": 1},
@@ -113,37 +109,28 @@ const SHAPE_PARAMS := {
 	],
 }
 
-## Kinds that place their own geometry against the drawing plane and move it
-## from the panel (a trim's Placement or Offset), so they skip the base lift
-## of _build and build_placed.
+
+## Kinds that place their own geometry against the drawing plane.
 const SELF_ANCHORED := [Kind.POLY, Kind.TRIM, Kind.TRIM_WALLS, Kind.WALL]
 
 ## Trim depth for a project that has never set one: a 5 cm skirting.
 const DEFAULT_TRIM_DEPTH := 0.05
 
-## Doorway for a project that has never drawn a door: a standard interior door
-## in world units, whatever the frame's size (the builder clamps it inside a
-## smaller frame). Later doors take the last door's values.
+
+## Doorway height for a project that has never drawn a door.
 const DEFAULT_DOOR_HEIGHT := 2.1
 const DEFAULT_DOOR_WIDTH := 0.9
 
-## Params the draw gesture decides, so the remembered values of the last shape
-## of that kind never override them (see _default_params): a staircase's step
-## count follows the remembered riser and the pulled height, a trim's height is
-## the drawn across extent and its orientation comes from the plane and anchor,
-## a torus's tube is the pull.
+
+## Params the draw gesture decides, per kind.
 const DRAW_DERIVED := {
 	Kind.STAIRS: ["steps"],
 	Kind.TRIM: ["height", "upright", "flip"],
 	Kind.TORUS: ["tube"],
 }
 
-## Default collision per shape kind, applied at commit: convex for solid convex
-## primitives, ramp for stairs (a turned layout lays the ramp out per flight
-## from its spec, see UBMeshInstance3D), trimesh for concave or hollow kinds
-## (arch, door, torus, pipe, poly, curved stairs, where a straight +Z ramp
-## wedge would be wrong) and for the flat plane, whose convex hull is
-## degenerate.
+
+## Default collision mode per shape kind, applied at commit.
 const SHAPE_COLLISION := {
 	Kind.CUBE: UBMeshInstance3D.CollisionMode.CONVEX,
 	Kind.PLANE: UBMeshInstance3D.CollisionMode.TRIMESH,
@@ -166,8 +153,8 @@ const SHAPE_COLLISION := {
 	Kind.WALL: UBMeshInstance3D.CollisionMode.TRIMESH,
 }
 
-## Grid cells each arm of the cursor's grid-line highlight spans (see
-## _draw_grid_highlight).
+
+## Grid cells each arm of the cursor's grid-line highlight spans.
 const GRID_HIGHLIGHT_STEPS := 8.0
 
 var plugin: EditorPlugin
@@ -237,10 +224,7 @@ func begin(new_kind: int) -> void:
 			plugin.adjust_panel.visible = true
 
 
-## Re-capture the drawing plane after the grid changed (axis, offset or step)
-## while the tool is armed but not mid-gesture, so clicks land where the grid
-## now shows. Once a gesture holds geometry (base drag, height pull, placed
-## poly points) the captured plane is kept, since that geometry lies on it.
+## Re-captures the drawing plane after the grid changed (axis, offset or step).
 func refresh_plane() -> void:
 	if stage == Stage.WAIT or (stage == Stage.PLACE_POINTS and _poly.is_empty()):
 		_setup_plane()
@@ -517,15 +501,11 @@ func _apply_axis_lock(locked: bool) -> void:
 		_cursor = constrain_to_axis(_poly.back(), _free_cursor, _u, _v)
 
 
-## Whether a click at `p` adds a corner: not on top of the last one (the
-## second press of a double click, or two clicks snapping to one grid point),
-## which would leave a zero-length edge and a zero-area side face.
 func _accepts_point(p: Vector3) -> bool:
 	return _poly.is_empty() or _poly.back().distance_to(p) > 1e-4
 
 
-## The point on whichever of the two in-plane axes through `from` lies
-## closest to `to` (ties go to u).
+## Returns the point on the in-plane axis through `from` that lies closest to `to`.
 static func constrain_to_axis(from: Vector3, to: Vector3, u: Vector3, v: Vector3) -> Vector3:
 	var delta := to - from
 	var du := delta.dot(u)
@@ -580,7 +560,8 @@ func _update_hover_surface(camera: Camera3D, pos: Vector2) -> void:
 		var ray := UBPicking._local_ray(node, camera, pos)
 		var data: UBMeshData = node.mesh_data
 
-		var hit: Array = UBRayAccel.build_cached(data).nearest(ray[0], ray[1])
+		var hit: Array = UBRayAccel.build_cached(data).nearest(
+			ray[0], ray[1], UBPicking.culls_back(node))
 		if hit[0] < 0:
 			continue
 		var world_hit: Vector3 = node.global_transform * (ray[0] + ray[1] * hit[1])
@@ -638,13 +619,7 @@ func _near_first_point(camera: Camera3D, pos: Vector2) -> bool:
 	return camera.unproject_position(wp).distance_to(pos) <= CLOSE_PX
 
 
-## Stairs ascent frame from an in-plane delta: the delta's dominant axis, with
-## its sign. During a draw the delta is the last cursor movement (see
-## _stairs_move_frame), so the top of the stairs follows the last drag; the
-## anchor to corner displacement is the fallback when no movement was recorded.
-## Returns the ascent direction, the node basis (right-handed, local +Z =
-## ascent, +Y = plane normal) and whether the draw dims must swap (ascent
-## along the u tangent instead of v).
+## Returns the stairs ascent frame for an in-plane delta.
 static func stairs_frame(u: Vector3, v: Vector3, n: Vector3, delta: Vector3) -> Dictionary:
 	var du := delta.dot(u)
 	var dv := delta.dot(v)
@@ -656,7 +631,7 @@ static func stairs_frame(u: Vector3, v: Vector3, n: Vector3, delta: Vector3) -> 
 	return {"dir": dir, "swap": swap, "basis": Basis(n.cross(dir), n, dir)}
 
 
-## Trim Walls: apply a parameter edited in the panel before the commit.
+## Trim Walls: applies a parameter edited in the panel before the commit.
 func set_wall_param(key: String, value: float) -> void:
 	if stage != Stage.PLACE_WALLS:
 		return
@@ -664,9 +639,7 @@ func set_wall_param(key: String, value: float) -> void:
 	_rebuild_preview()
 
 
-## Trim Walls: add a wall face to the selection, or remove it if it is already
-## there. Floors and ceilings (faces whose normal is mostly vertical) are
-## refused. Public so it can be driven without a mouse.
+## Trim Walls: adds a wall face to the selection, or removes it if already there.
 func toggle_wall(node: UBMeshInstance3D, face: int) -> void:
 	if node == null or node.mesh_data == null or face < 0 or face >= node.mesh_data.faces.size():
 		return
@@ -836,10 +809,7 @@ static func memory_key(shape_kind: int) -> String:
 	return "shape_" + str(Kind.keys()[shape_kind]).to_lower()
 
 
-## The plugin's preset slot for a kind. Trim and Trim Walls sweep the same
-## profiles, so they share one list (each applies the keys it has: a Trim
-## Walls preset's Placement/Offset mean nothing to a drawn strip). Last-used
-## memory stays per kind (memory_key).
+## The plugin's preset slot for a kind.
 static func preset_key(shape_kind: int) -> String:
 	if shape_kind == Kind.TRIM_WALLS:
 		return memory_key(Kind.TRIM)
@@ -917,9 +887,7 @@ func _base_params(dims: Dictionary) -> Dictionary:
 	return {}
 
 
-## Pure parametric builder shared by the draw preview and the post-commit
-## adjust session: kind + draw dims {su, sv, ah} + params -> UBMeshData.
-## Values are clamped so any panel input yields valid geometry.
+## Builds a shape from its kind, draw dims {su, sv, ah} and params.
 static func build_shape(shape_kind: int, dims: Dictionary, params := {}) -> UBMeshData:
 	var su: float = dims.get("su", 1.0)
 	var sv: float = dims.get("sv", 1.0)
@@ -1061,15 +1029,7 @@ static func build_shape(shape_kind: int, dims: Dictionary, params := {}) -> UBMe
 	return UBPrimitives.make_cube(Vector3(su, ah, sv))
 
 
-## A wall's corners split into runs that each sweep cleanly. A corner turning
-## back on itself has no usable mitre: at an exact retrace there is none at
-## all, and close to one the mitre spike reaches past the neighbouring corner
-## (its reach along the wall, `width` times the mitre's along-line component,
-## exceeds an adjacent segment), so the rings cross and the solid turns inside
-## out. The run is cut there instead, each side ending in a square cap, the
-## same answer UBTrimPath.chain gives a fold-back. Runs are open, {points,
-## normals}; a closed loop with a fold opens at its first one. A clean wall
-## comes back as the one run it was, closed or not.
+## Splits a wall's corners into runs that each sweep cleanly.
 static func wall_runs(pts: PackedVector3Array, normals: PackedVector3Array, closed: bool,
 		width: float) -> Array:
 	var n := pts.size()
@@ -1117,10 +1077,7 @@ static func wall_runs(pts: PackedVector3Array, normals: PackedVector3Array, clos
 	return runs
 
 
-## Keep Steps and Riser Height agreeing after one of them was edited: a riser
-## edit sets the count (as many risers of that height as fit the drawn rise),
-## a count edit reports the riser it gives. The typed riser is kept as typed,
-## not rounded back. The mesh is always built from Steps.
+## Keeps Steps and Riser Height agreeing after one of them was edited.
 static func derive_stairs_params(dims: Dictionary, values: Dictionary, changed_key: String) -> void:
 	var ah: float = dims.get("ah", 1.0)
 	if changed_key == "riser":
@@ -1130,8 +1087,7 @@ static func derive_stairs_params(dims: Dictionary, values: Dictionary, changed_k
 		values["riser"] = ah / maxf(float(values.get("steps", 1)), 1.0)
 
 
-## Lift a freshly built primitive so its lowest point sits at local y = 0.
-## Returns the old minimum y (the lift's negative), or 0 when nothing moved.
+## Lifts a freshly built primitive so its lowest point sits at local y = 0.
 static func stand_on_base(data: UBMeshData) -> float:
 	if data == null or data.positions.is_empty():
 		return 0.0
@@ -1144,8 +1100,7 @@ static func stand_on_base(data: UBMeshData) -> float:
 	return min_y
 
 
-## build_shape plus the base lift a committed shape carries (its spec's
-## "base"), so a rebuild lands where the mesh already is.
+## build_shape plus the base lift a committed shape carries.
 static func build_placed(shape_kind: int, dims: Dictionary, params: Dictionary, base: bool) -> UBMeshData:
 	var data := build_shape(shape_kind, dims, params)
 	if base:
@@ -1153,14 +1108,7 @@ static func build_placed(shape_kind: int, dims: Dictionary, params: Dictionary, 
 	return data
 
 
-## The mesh's shape_spec while its parameters are still live: the data was
-## drawn as a parametric shape and still matches what that spec builds.
-## Empty otherwise. Once the mesh has been edited (a vertex moved, a face
-## extruded or painted, the transform frozen into the vertices) a rebuild
-## would throw that work away, so the shape counts as baked. Material
-## assignment is the one exception; see UBMeshData.same_shape.
-##
-## Costs one primitive build per call, so do not run it per frame.
+## Returns the mesh's shape_spec while its parameters are still live, else empty.
 static func editable_spec(data: UBMeshData) -> Dictionary:
 	if data == null or data.shape_spec.is_empty():
 		return {}
@@ -1301,12 +1249,19 @@ func _clip_loop_to_camera(camera: Camera3D, loop: PackedVector3Array) -> PackedV
 	return out
 
 
+## Returns how far the view is from `point`, as a zoom measure.
+static func view_distance(camera: Camera3D, point: Vector3) -> float:
+	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		return camera.size * 0.5 / tan(deg_to_rad(maxf(camera.fov, 1.0) * 0.5))
+	return camera.global_position.distance_to(point)
+
+
 func _draw_grid_highlight(overlay: Control, camera: Camera3D) -> void:
 	var step := _snap_step()
 	if step <= 0.0:
 		return
 
-	var extent := maxf(step * GRID_HIGHLIGHT_STEPS, camera.global_position.distance_to(_cursor) * 0.3)
+	var extent := maxf(step * GRID_HIGHLIGHT_STEPS, view_distance(camera, _cursor) * 0.3)
 	var color := Color(0.369, 0.918, 0.831, 0.85)
 	for dir: Vector3 in [_u, -_u, _v, -_v]:
 		_draw_fading_ray(overlay, camera, _cursor, dir, extent, color)

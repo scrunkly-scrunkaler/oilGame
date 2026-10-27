@@ -32,7 +32,13 @@ void fragment() {
 	}
 	float minor = line_mask(p / grid_step);
 	float major = line_mask(p / (grid_step * 10.0));
-	float dist = distance(world_pos, CAMERA_POSITION_WORLD);
+
+	float dist;
+	if (PROJECTION_MATRIX[3][3] == 1.0) {
+		dist = (1.0 / PROJECTION_MATRIX[1][1]) / tan(radians(35.0));
+	} else {
+		dist = distance(world_pos, CAMERA_POSITION_WORLD);
+	}
 	float fade = clamp(1.0 - dist / fade_distance, 0.0, 1.0);
 	float a_minor = minor * minor_color.a;
 	float a_major = major * major_color.a;

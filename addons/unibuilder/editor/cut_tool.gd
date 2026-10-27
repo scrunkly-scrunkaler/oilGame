@@ -1,11 +1,8 @@
 @tool
 class_name UBCutTool
 extends RefCounted
-## Modal Cut tool: click a face of the edited mesh, click points onto it, then
-## close via the first point or Enter. The drawn polygon becomes a sub-face,
-## auto-selected for an immediate extrude or inset. Esc cancels, Backspace
-## removes the last point. Runs through the normal forwarding path, since
-## cutting always needs an edited node.
+## Modal Cut tool: draws a sub-face onto a face of the edited mesh.
+
 
 enum Stage { IDLE, PICK, DRAW }
 enum SnapKind { NONE, VERTEX, EDGE }
@@ -144,20 +141,49 @@ func _apply_snap(camera: Camera3D, pos: Vector2, invert: bool) -> void:
 	var data: UBMeshData = plugin.edited.mesh_data
 	if data == null or face >= data.faces.size():
 		return
-	if _snap_to_elements(camera, pos, data):
+	var step: float = maxf(tb.snap_step, 0.001)
+	if _snap_to_elements(camera, pos, plugin.edited.global_transform, data, step):
 		return
-	var n: Vector3 = _plane_local.normal
+	var frame := lattice_frame(_plane_local.normal, data.positions[data.faces[face].vertices[0]])
+	_cursor_local = snap_to_lattice(_cursor_local, frame, step)
+
+
+## The cut's 2D lattice frame in the face plane.
+static func lattice_frame(n: Vector3, anchor: Vector3) -> Dictionary:
 	var axis := Vector3.RIGHT if absf(n.x) < 0.9 else Vector3.UP
 	var u := (axis - n * axis.dot(n)).normalized()
-	var w := n.cross(u)
-	var anchor: Vector3 = data.positions[data.faces[face].vertices[0]]
-	var d: Vector3 = _cursor_local - anchor
-	var step: float = maxf(tb.snap_step, 0.001)
-	_cursor_local = anchor + u * snappedf(d.dot(u), step) + w * snappedf(d.dot(w), step)
+	return {"anchor": anchor, "u": u, "w": n.cross(u)}
 
 
-func _snap_to_elements(camera: Camera3D, pos: Vector2, data: UBMeshData) -> bool:
-	var xf: Transform3D = plugin.edited.global_transform
+## `p` snapped to the nearest lattice crossing (both in-plane coordinates).
+static func snap_to_lattice(p: Vector3, frame: Dictionary, step: float) -> Vector3:
+	var anchor: Vector3 = frame.anchor
+	var u: Vector3 = frame.u
+	var w: Vector3 = frame.w
+	var d := p - anchor
+	return anchor + u * snappedf(d.dot(u), step) + w * snappedf(d.dot(w), step)
+
+
+## The point of edge `a`->`b` nearest `p`, snapped along the edge onto the lattice.
+static func snap_on_edge(p: Vector3, a: Vector3, b: Vector3, frame: Dictionary, step: float) -> Vector3:
+	var e := b - a
+	var len_sq := e.length_squared()
+	if len_sq < 1e-12:
+		return a
+	var cp := Geometry3D.get_closest_point_to_segment(p, a, b)
+	if step <= 0.0:
+		return cp
+	var anchor: Vector3 = frame.anchor
+	var axis: Vector3 = frame.u if absf(e.dot(frame.u)) >= absf(e.dot(frame.w)) else frame.w
+	var ek := e.dot(axis)
+	if absf(ek) < 1e-9:
+		return cp
+	var target := snappedf((cp - anchor).dot(axis), step)
+	var t := (target - (a - anchor).dot(axis)) / ek
+	return a + e * clampf(t, 0.0, 1.0)
+
+
+func _snap_to_elements(camera: Camera3D, pos: Vector2, xf: Transform3D, data: UBMeshData, step: float) -> bool:
 	var verts: PackedInt32Array = data.faces[face].vertices
 	var best := ELEMENT_SNAP_PX
 	var best_local := Vector3.ZERO
@@ -172,6 +198,7 @@ func _snap_to_elements(camera: Camera3D, pos: Vector2, data: UBMeshData) -> bool
 			best_local = data.positions[vi]
 			kind = SnapKind.VERTEX
 	if kind == SnapKind.NONE:
+		var frame := lattice_frame(_plane_local.normal, data.positions[verts[0]])
 		for i in verts.size():
 			var a: Vector3 = data.positions[verts[i]]
 			var b: Vector3 = data.positions[verts[(i + 1) % verts.size()]]
@@ -182,8 +209,10 @@ func _snap_to_elements(camera: Camera3D, pos: Vector2, data: UBMeshData) -> bool
 			var d := camera.unproject_position(wp).distance_to(pos)
 			if d < best:
 				best = d
-				best_local = cp
+				best_local = snap_on_edge(_cursor_local, a, b, frame, step)
 				kind = SnapKind.EDGE
+				if best_local.is_equal_approx(a) or best_local.is_equal_approx(b):
+					kind = SnapKind.VERTEX
 	if kind == SnapKind.NONE:
 		return false
 	_cursor_local = best_local

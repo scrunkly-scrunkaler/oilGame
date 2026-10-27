@@ -1,11 +1,7 @@
 @tool
 class_name UBOpFlipFaceEdge
 extends RefCounted
-## Rotate each selected face's vertex loop by one. The polygon is unchanged,
-## but ear-clipping triangulation is seeded by loop order, so on a non-planar
-## quad this rotates the internal diagonal; apply twice to get the original
-## back. Parallel per-corner arrays rotate too, so manual UVs stay attached
-## to their corners.
+## Rotates each selected face's vertex loop by one, turning a quad's diagonal.
 
 
 static func apply(data, face_set: Dictionary) -> void:

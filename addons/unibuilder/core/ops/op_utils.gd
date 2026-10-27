@@ -1,17 +1,10 @@
 @tool
 class_name UBOpUtils
 extends RefCounted
-## Shared helpers for mesh ops. Ops are pure functions on UBMeshData with no
-## editor or UI knowledge and no signals; the caller owns undo and change
-## notification.
+## Shared helpers for mesh ops.
 
 
-## Give a face a loop that is not a re-indexing of its old corners (splits,
-## merges, chamfer strips) and drop the per-corner data that described the old
-## loop: manual UVs fall back to auto and paint to the flat face color. Equal
-## counts alone would let stale corner data land on the wrong corners. Ops
-## that only re-index the same corners (compaction remaps, reverse_face_loop,
-## triangulation) must not use this.
+## Gives a face a new loop and drops its per-corner UVs and colors.
 static func set_face_loop(face: UBFace, verts: PackedInt32Array) -> void:
 	face.vertices = verts
 	face.uv_manual = false
@@ -19,21 +12,14 @@ static func set_face_loop(face: UBFace, verts: PackedInt32Array) -> void:
 	face.color_corners = PackedColorArray()
 
 
-## Position-based color sampler over one painted face, captured before an op
-## rewrites its loop. Ops that carve a face into new loops (connect, insert
-## loop, cut) use it to give every new face the colors the paint had at those
-## positions: an original corner keeps its exact color, a point on an edge
-## gets the edge lerp, an interior point the barycentric blend of its
-## triangle. capture_colors returns null for an unpainted face.
+## Position-based color sampler over one painted face.
 class ColorField:
 	var pts: PackedVector3Array
 	var cols: PackedColorArray
 	var tris: PackedInt32Array
 	var by_id := {}
 
-	## Color at an arbitrary position: the triangle whose clamped barycentric
-	## coordinates fit best. Points slightly outside or off-plane clamp to the
-	## nearest boundary value instead of extrapolating.
+	## Color at an arbitrary position.
 	func color_at(p: Vector3) -> Color:
 		var best := -1.0e30
 		var best_col := Color.WHITE
@@ -67,8 +53,7 @@ class ColorField:
 					+ cols[tris[t + 2]] * w) / s
 		return best_col
 
-	## Per-corner colors for a new loop: exact at captured corners, sampled
-	## elsewhere (new vertices must already have positions in `data`).
+	## Per-corner colors for a new loop: exact at captured corners, sampled elsewhere.
 	func colors_for_loop(data, loop: PackedInt32Array) -> PackedColorArray:
 		var out := PackedColorArray()
 		for vi in loop:
@@ -76,8 +61,7 @@ class ColorField:
 		return out
 
 
-## ColorField factory: null when the face carries no per-corner paint, or is
-## too degenerate to triangulate.
+## ColorField for a face, or null when it carries no per-corner paint.
 static func capture_colors(data, face: UBFace) -> ColorField:
 	var n := face.vertices.size()
 	if face.color_corners.size() != n:
@@ -95,10 +79,7 @@ static func capture_colors(data, face: UBFace) -> ColorField:
 	return field
 
 
-## Selection sanitisers. The editor owns the selection handed to an op, and it
-## can name elements the mesh no longer has: an index that is in range can
-## still name a different element, and an edge key can have two real endpoints
-## that share no edge. Every op filters its selection through these first.
+## Face indices from `face_set` that exist in the mesh.
 static func valid_faces(data, face_set: Dictionary) -> Dictionary:
 	var out := {}
 	for fi in face_set:
@@ -115,9 +96,7 @@ static func valid_vertices(data, vert_set: Dictionary) -> Dictionary:
 	return out
 
 
-## Edge keys that are real edges of the mesh, per the topology cache. In-range
-## endpoints are not enough: two opposite corners of a cube form an in-range
-## key that no face connects.
+## Edge keys that are real edges of the mesh, per the topology cache.
 static func valid_edges(topo, edge_set: Dictionary) -> Dictionary:
 	var out := {}
 	for e in edge_set:
@@ -130,8 +109,7 @@ static func is_real_edge(topo, e: Vector2i) -> bool:
 	return topo.edge_faces.has(e)
 
 
-## Drops vertices referenced by no face and remaps every face index. Call after
-## any op that can orphan vertices; orphans violate validate().
+## Drops vertices referenced by no face and remaps every face index.
 static func remove_unused_vertices(data) -> void:
 	var used := {}
 	for f in data.faces:
@@ -156,11 +134,7 @@ static func remove_unused_vertices(data) -> void:
 		f.vertices = verts
 
 
-## Reverse a face's vertex loop (flipping its winding, and so its normal),
-## keeping manual UVs and paint colors attached to their vertices. Every op
-## that flips a winding must go through this; reversing `vertices` alone
-## scrambles per-corner data, since equal counts never trigger the compiler's
-## mismatch fallback.
+## Reverses a face's winding, keeping manual UVs and paint on their vertices.
 static func reverse_face_loop(face: UBFace) -> void:
 	var verts: PackedInt32Array = face.vertices
 	verts.reverse()
@@ -180,17 +154,7 @@ static func translate_vertices(data, vertex_set: Dictionary, offset: Vector3) ->
 		data.positions[vi] += offset
 
 
-## Rewrite every face through an index remap (remap[i] == i for untouched
-## vertices). Faces that degenerate (under 3 distinct vertices) are dropped;
-## unused vertices are compacted afterwards. Per-corner arrays follow their
-## kept corners. Shared tail of collapse and weld.
-##
-## A loop that comes back through a vertex it already visited (two non-adjacent
-## corners of one n-gon merged) is PINCHED, not degenerate: it is split at the
-## repeated vertex into sub-loops, and every sub-loop with 3+ corners and a
-## non-zero area survives as its own face (the first keeps the source face, the
-## rest are appended at the end of the face list). Dropping the whole loop, as
-## this used to, opened the mesh.
+## Rewrites every face through a vertex index remap.
 static func remap_faces(data, remap: PackedInt32Array) -> void:
 	var kept: Array[UBFace] = []
 	var extra: Array[UBFace] = []
@@ -229,9 +193,7 @@ static func remap_faces(data, remap: PackedInt32Array) -> void:
 	remove_unused_vertices(data)
 
 
-## One face loop through a remap, as remap_faces rewrites it: an Array of
-## [loop: PackedInt32Array, src: PackedInt32Array] pieces (src = the source
-## corner index of each entry), empty when the face degenerates. Pure.
+## One face loop through a remap, as remap_faces rewrites it.
 static func remap_loop(data, verts: PackedInt32Array, remap: PackedInt32Array) -> Array:
 	var out := PackedInt32Array()
 	var src := PackedInt32Array()
@@ -284,12 +246,7 @@ static func _loop_has_area(data, loop: PackedInt32Array) -> bool:
 	return UBTriangulate.newell_normal(pts).length() > 1e-9 * scale
 
 
-## True when rewriting the faces through `remap` (as remap_faces would) leaves
-## some edge shared by more than two faces that was not already over-shared:
-## the link condition an edge collapse must respect, or it fuses two surfaces
-## along an edge (a triangulated cone collapsed across one edge). Weld does
-## NOT check it: stitching two touching solids is a legitimate weld, and
-## mirror's closed-mesh contract relies on it. Pure: nothing is mutated.
+## True when `remap` would newly leave an edge shared by more than two faces.
 static func remap_overshares(data, remap: PackedInt32Array) -> bool:
 	var before := {}
 	for f in data.faces:
@@ -308,20 +265,14 @@ static func remap_overshares(data, remap: PackedInt32Array) -> bool:
 	return false
 
 
-## Planar 2D view of a vertex loop, for ops that need polygon geometry
-## (diagonals, kernels, layout checks). Coordinates are CENTRED on the loop's
-## centroid before projecting, for the precision reason UBTriangulate centres
-## (float32 cancellation on faces far from the origin). `orient` is the sign of
-## the loop's signed area in these coordinates, so "inside" tests are
-## winding-agnostic. Built by loop_plane; null when the loop has no area.
+## Planar 2D view of a vertex loop.
 class LoopPlane:
 	var origin: Vector3
 	var u: Vector3
 	var v: Vector3
 	var pts := PackedVector2Array()
 	var orient := 1.0
-	## Largest corner distance from the centroid: the length scale for
-	## tolerances.
+	## Largest corner distance from the centroid: the length scale for tolerances.
 	var scale := 0.0
 
 	func to_3d(p: Vector2) -> Vector3:
@@ -331,8 +282,7 @@ class LoopPlane:
 		var d := p - origin
 		return Vector2(d.dot(u), d.dot(v))
 
-	## True when some corner turns against the loop's winding (collinear
-	## corners count as convex).
+	## True when some corner turns against the loop's winding.
 	func is_concave() -> bool:
 		var n := pts.size()
 		var eps := 1e-9 * scale * scale
@@ -382,8 +332,7 @@ static func signed_area_2d(pts: PackedVector2Array) -> float:
 	return a * 0.5
 
 
-## Proper crossing only: shared endpoints and touching tips do not count.
-## `eps` is in cross-product units (length squared).
+## True when segments ab and cd properly cross.
 static func segments_cross(a: Vector2, b: Vector2, c: Vector2, d: Vector2, eps := 1e-9) -> bool:
 	var d1 := (b - a).cross(c - a)
 	var d2 := (b - a).cross(d - a)
@@ -393,11 +342,7 @@ static func segments_cross(a: Vector2, b: Vector2, c: Vector2, d: Vector2, eps :
 		and ((d3 > eps and d4 < -eps) or (d3 < -eps and d4 > eps))
 
 
-## True when corners i and j of the loop can be joined by a chord that runs
-## through the polygon's interior: it crosses no loop edge, passes through no
-## other corner (a collinear run, or a reflex corner on the line), and its
-## midpoint is inside. A chord between two corners of a CONCAVE face can leave
-## the polygon, and splitting along it yields inverted, overlapping faces.
+## True when corners i and j can be joined by a chord through the polygon's interior.
 static func chord_inside(lp: LoopPlane, i: int, j: int) -> bool:
 	var pts := lp.pts
 	var n := pts.size()
@@ -422,11 +367,7 @@ static func chord_inside(lp: LoopPlane, i: int, j: int) -> bool:
 	return Geometry2D.is_point_in_polygon((a + b) * 0.5, pts)
 
 
-## A point strictly inside the polygon's KERNEL (the region that sees every
-## corner and edge), or null when the kernel is empty or a sliver. A fan from
-## a kernel point to the boundary never folds, which is what subdivide's spokes
-## and inset's center-relative travel need; the vertex average a convex face
-## uses can sit ON a reflex corner of a concave one.
+## A point strictly inside the polygon's kernel, or null when it is empty or a sliver.
 static func kernel_point(lp: LoopPlane) -> Variant:
 	var r := lp.scale * 2.0 + 1.0
 	var poly := PackedVector2Array([Vector2(-r, -r), Vector2(r, -r), Vector2(r, r), Vector2(-r, r)])
@@ -464,11 +405,7 @@ static func kernel_point(lp: LoopPlane) -> Variant:
 	return c / (6.0 * area)
 
 
-## True when the 2D loops form a valid planar layout of one face's
-## replacement: every loop has the winding `orient` with a non-zero area, no
-## loop repeats a corner position, and no edge of any loop properly crosses an
-## edge of any loop. Ops that carve a concave face check their plan with it and
-## leave the face alone when it fails.
+## True when the 2D loops form a valid planar layout of one face's replacement.
 static func layout_ok(loops: Array, orient: float, scale: float) -> bool:
 	var area_eps := 1e-9 * scale * scale
 	var len_eps := 1e-6 * scale
@@ -492,11 +429,7 @@ static func layout_ok(loops: Array, orient: float, scale: float) -> bool:
 	return true
 
 
-## Per-corner interpolation weights of point p over a loop's corner points:
-## the clamped barycentric coordinates of the best-fitting triangle of the
-## loop's triangulation (ColorField.color_at's rule). Lets ops sample manual
-## UVs and paint at an interior point of a concave face, where the plain
-## corner average does not describe the point.
+## Per-corner interpolation weights of point p over a loop's corner points.
 static func loop_weights(pts: PackedVector3Array, p: Vector3) -> PackedFloat32Array:
 	var w := PackedFloat32Array()
 	w.resize(pts.size())
@@ -537,13 +470,7 @@ static func loop_weights(pts: PackedVector3Array, p: Vector3) -> PackedFloat32Ar
 	return w
 
 
-## Split edges by inserting already-created vertices into every face loop that
-## contains them, keeping neighbors T-junction-free. A value is either one
-## vertex index (midpoint split) or an ordered list running key.x -> key.y;
-## lists insert reversed in faces that traverse the edge y -> x. skip_faces are
-## left untouched, for callers about to rebuild those faces themselves.
-## Paint colors and manual UVs grow with the loop: each inserted point takes
-## the lerp of the edge's two corners at its position along the edge.
+## Splits edges by inserting already-created vertices into every face loop using them.
 static func insert_edge_points(data, edge_points: Dictionary, skip_faces := {}) -> void:
 	for fi in data.faces.size():
 		if skip_faces.has(fi):

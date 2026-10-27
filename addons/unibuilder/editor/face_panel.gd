@@ -1,10 +1,8 @@
 @tool
 class_name UBFacePanel
 extends PanelContainer
-## Face properties panel, shown at the viewport's right edge in Face mode:
-## material slots, auto-UV settings, face colour, smoothing group. Emits
-## requests; plugin.gd owns the undo-wrapped application. Widget values
-## reflect the first selected face; edits apply to the whole selection live.
+## Face properties panel, shown at the viewport's right edge in Face mode.
+
 
 ## Apply these properties to the selected faces.
 signal props_requested(props: Dictionary)
@@ -34,10 +32,7 @@ var _refreshing := false
 const SCENE := "res://addons/unibuilder/editor/face_panel.tscn"
 
 
-## The one way to make this control (plugin and tests both use it): the
-## layout lives in face_panel.tscn, and the editor-dependent dressing is
-## applied here rather than on instantiation, so opening the scene in the
-## editor and saving it never bakes run-time styling into the file.
+## Creates the panel from its scene.
 static func create() -> UBFacePanel:
 	var panel := (load(SCENE) as PackedScene).instantiate() as UBFacePanel
 	panel._dress()

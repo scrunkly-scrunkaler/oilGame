@@ -1,17 +1,13 @@
 @tool
 class_name UBPaintPanel
 extends PanelContainer
-## Palette for the vertex-paint mode: Brush/Fill choice, active colour, channel
-## mode (RGBA, RGB only, or Alpha only with a 0-1 slider), brush radius,
-## strength and softness, and eight swatches. Click a swatch to apply it,
-## Ctrl+click to store the current colour. Swatches, brush settings and the
-## Brush/Fill choice persist with the grid state. "New Blend Material" creates
-## the dual-texture workflow's material in one click; "Invert Alpha" flips a
-## painted blend mask so the two layers swap.
+## Palette panel for the vertex-paint mode.
+
 
 signal palette_changed
-## Brush/Fill switched. The viewport's paint feedback (reticle, or face
-## highlight plus wireframe) swaps at once rather than on the next mouse move.
+
+
+## Brush/Fill was switched.
 signal fill_changed
 signal blend_material_requested
 signal invert_alpha_requested
@@ -37,10 +33,7 @@ var _strength: HSlider
 var _softness: HSlider
 
 
-## The one way to make this control (plugin and tests both use it): the
-## layout lives in paint_panel.tscn, and the editor-dependent dressing is
-## applied here rather than on instantiation, so opening the scene in the
-## editor and saving it never bakes run-time styling into the file.
+## Creates the panel from its scene.
 static func create() -> UBPaintPanel:
 	var panel := (load(SCENE) as PackedScene).instantiate() as UBPaintPanel
 	panel._dress()
