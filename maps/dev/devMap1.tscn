@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://dof8j3d2nqbgx"]
 
+[ext_resource type="PackedScene" uid="uid://ci5sacg76savn" path="res://entities/players/player/player.tscn" id="1_5t2mu"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_k3k3p"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_fa11v"]
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_3bwdb"]
@@ -44294,11 +44295,14 @@ shape_spec = {
 "params": {
 "height": 0.125,
 "side": 0.0,
-"thickness": 0.09999999999999999
+"thickness": 0.1
 }
 }
 
 [node name="Origin" type="Node3D" unique_id=216392848]
+
+[node name="player" parent="." unique_id=909067725 instance=ExtResource("1_5t2mu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.741566, 0)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=696020547]
 environment = SubResource("Environment_fa11v")
@@ -44333,7 +44337,7 @@ transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 0, 0
 mesh = SubResource("ArrayMesh_ytwv4")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_n7rnb")
-collision_mode = 1
+collision_mode = 2
 
 [node name="UBCube" type="MeshInstance3D" parent="." unique_id=1059385424]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 24.99953, 0, -24.99953)
@@ -44438,7 +44442,7 @@ transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -10,
 mesh = SubResource("ArrayMesh_6ajp7")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_o66c0")
-collision_mode = 1
+collision_mode = 2
 
 [node name="UBCube8" type="MeshInstance3D" parent="." unique_id=1202408139]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 10, 0, -25)
@@ -44452,49 +44456,49 @@ transform = Transform3D(-1, 0, 0, 0, 1, 1.5071823e-14, 0, 1.5071823e-14, -1, 0, 
 mesh = SubResource("ArrayMesh_n7rnb")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_sl4ir")
-collision_mode = 3
+collision_mode = 2
 
 [node name="UBStairs2" type="MeshInstance3D" parent="." unique_id=1231953672]
 transform = Transform3D(-1, 0, 0, 0, 1, 1.5071823e-14, 0, 1.5071823e-14, -1, 1.25, 2.5, -30)
 mesh = SubResource("ArrayMesh_hmoki")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_kygv6")
-collision_mode = 3
+collision_mode = 2
 
 [node name="UBStairs3" type="MeshInstance3D" parent="." unique_id=1696847340]
 transform = Transform3D(-1, 0, 0, 0, 1, 1.5071823e-14, 0, 1.5071823e-14, -1, 0, 5, -35)
 mesh = SubResource("ArrayMesh_cb24c")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_py15d")
-collision_mode = 3
+collision_mode = 2
 
 [node name="UBStairs4" type="MeshInstance3D" parent="." unique_id=1723779432]
 transform = Transform3D(-1, 0, 0, 0, 1, 1.5071823e-14, 0, 1.5071823e-14, -1, 1.25, 7.5, -40)
 mesh = SubResource("ArrayMesh_i7pgc")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_3kjgo")
-collision_mode = 3
+collision_mode = 2
 
 [node name="UBCube9" type="MeshInstance3D" parent="." unique_id=520239645]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 0, 0, -45)
 mesh = SubResource("ArrayMesh_veiej")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_87aeu")
-collision_mode = 1
+collision_mode = 2
 
 [node name="UBCylinder12" type="MeshInstance3D" parent="." unique_id=101399800]
 transform = Transform3D(1, -4.769327e-06, 0, -4.769327e-06, -1, 7.2277224e-05, -3.447137e-10, -7.2277224e-05, -1, -18.124977, 4.749981, 18.125343)
 mesh = SubResource("ArrayMesh_ws1vp")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_bu4ma")
-collision_mode = 1
+collision_mode = 2
 
 [node name="UBCylinder13" type="MeshInstance3D" parent="." unique_id=1818687767]
 transform = Transform3D(-1, 4.7693334e-06, 8.742278e-08, -4.769327e-06, -1, 7.2277224e-05, 8.776749e-08, 7.2277224e-05, 1, 18.125002, 4.749981, -18.125)
 mesh = SubResource("ArrayMesh_4133k")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_litni")
-collision_mode = 1
+collision_mode = 2
 
 [node name="UBWall2" type="MeshInstance3D" parent="." unique_id=587043210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0875, 3.7020164e-13, -24.5625)
