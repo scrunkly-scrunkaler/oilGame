@@ -49,3 +49,13 @@ unique_name_in_owner = true
 
 [node name="headEyes" type="Camera3D" parent="headYaw/headPitch" unique_id=231676558]
 unique_name_in_owner = true
+
+[node name="movement" type="Node" parent="." unique_id=1193668198]
+
+[node name="mouselook" type="Node" parent="." unique_id=1869716447]
+
+[node name="interaction" type="Node" parent="." unique_id=187909095]
+
+[node name="cameffects" type="Node" parent="." unique_id=1586678827]
+
+[node name="assembly" type="Node" parent="." unique_id=2090526479]

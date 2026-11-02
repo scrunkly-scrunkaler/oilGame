@@ -13,10 +13,10 @@ var playerMass:float = 60					# (def: 60.0) the mass of the player's rigidbody (
 var playerCrouchHeightCoef:float = 0.70 	# (def: 0.70) the coefficient of the player's total height that the player shrinks to while crouching
 var playerCrouchSpeed:float = 8				# (def: 8.00) the rate at which the player transitions from standing to crouching, and vice-versa
 
-var playerHeadEyesHeightCoef:float = 0.94 	# (def: 0.94) the coefficient of the player's total height upon which the camera is positioned
+var playerHeadEyesHeightCoef:float = 0.94	# (def: 0.94) the coefficient of the player's total height upon which the camera is positioned
 var playerHeadOffsetX:float = 0.00			# (def: 0.00) the left/right offset from center upon which the camera is positioned (in meters)
-var playerHeadOffsetY:float =-0.25			# (def: 0.00) the up/down offset from center upon which the camera is positioned (in meters)
-var playerHeadOffsetZ:float = 2.00			# (def: 0.00) the forward/backward offset from center upon which the camera is positioned (in meters)
+var playerHeadOffsetY:float = 0.00			# (def: 0.00) the up/down offset from center upon which the camera is positioned (in meters)
+var playerHeadOffsetZ:float = 0.00			# (def: 0.00) the forward/backward offset from center upon which the camera is positioned (in meters)
 
 var playerTPPOffsetX:float = 0.00			# (def: 0.00) the left/right offset from center while in debug TPP mode (in meters)
 var playerTPPOffsetY:float = -0.25			# (def: -0.25) the up/down offset from center while in debug TPP mode (in meters)
@@ -71,20 +71,21 @@ var physSlopeRepelForce = 120				# (def: 10.0) the scaling force that pushes the
 @export_range(50,90,1) var cameraFOV:float = 74 # (def: 74) the player viewport's field of view (measured vertically, not horizontally)
 @export var autojump:bool = false # (def: false) auto-bhop while true
 
-### input gathering ###
+### inputs ###
 
 var inputMoveDirRaw:Vector3 = Vector3.ZERO	# the player's raw movement inputs
 var inputMoveDir2D:Vector3 = Vector3.ZERO	# the player's normalized movement inputs (4DoF, WASD only)
 var inputMoveDir3D:Vector3 = Vector3.ZERO	# the player's normalized movement inputs (6DoF, WASD+up/down)
+var inputCamX:Vector3 = Vector3.ZERO
+var inputCamY:Vector3 = Vector3.ZERO
+var inputCamZ:Vector3 = Vector3.ZERO
 var inputSprint:bool = false
 var inputCrouch:bool = false
 var inputWalk:bool = false
 var inputJump:bool = false
 var inputNoclip:bool = false
 var inputPerspectiveToggle:bool = false
-var inputCamX:Vector3 = Vector3.ZERO
-var inputCamY:Vector3 = Vector3.ZERO
-var inputCamZ:Vector3 = Vector3.ZERO
+var inputPause:bool = false
 
 #########################################################################################################################################
 ### ENGINE CALLBACKS ###
@@ -98,44 +99,18 @@ func _ready() -> void:
 	return
 
 func _unhandled_input(event:InputEvent) -> void:
+	# mouselook (this is probably temp)
 	_mouse_handler(event)
 	return
 
 func _process(delta:float) -> void:
+	_unbuffered_input_gatherer()
+	_buffered_input_gatherer()
+	_debug_tpp_transitioner(delta)
 	return
 
 func _physics_process(delta:float) -> void:
-	return
-
-#########################################################################################################################################
-### PHYSICS PROCESS ###
-#########################################################################################################################################
-
-
-
-#########################################################################################################################################
-### PROCESS ###
-#########################################################################################################################################
-
-
-
-#########################################################################################################################################
-### UNHANDLED INPUT ###
-#########################################################################################################################################
-
-func _mouse_handler(event:InputEvent) -> void:
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if event is InputEventMouseMotion:
-			%headYaw.rotation_degrees.y += (-event.relative.x * mouseSens)/45.457 # arbitrary number to force mouse sens figures to match source 1's
-			%headPitch.rotation_degrees.x += (-event.relative.y * mouseSens)/45.457 # arbitrary number to force mouse sens figures to match source 1's
-			%headPitch.rotation_degrees.x = clamp(%headPitch.rotation_degrees.x,-90,90)
-			
-		if event.is_action_pressed("Escape"):
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		if event is InputEventMouseButton and event.pressed:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_buffered_input_resetter()
 	return
 
 #########################################################################################################################################
@@ -203,3 +178,52 @@ func _player_assembly() -> void:
 	return
 
 ### HELPER FUNCTIONS ####################################################################################################################
+
+#########################################################################################################################################
+### UNHANDLED INPUT ###
+#########################################################################################################################################
+
+func _mouse_handler(event:InputEvent) -> void:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if event is InputEventMouseMotion:
+			%headYaw.rotation_degrees.y += (-event.relative.x * mouseSens)/45.457 # arbitrary number to force mouse sens figures to match source 1's
+			%headPitch.rotation_degrees.x += (-event.relative.y * mouseSens)/45.457 # arbitrary number to force mouse sens figures to match source 1's
+			%headPitch.rotation_degrees.x = clamp(%headPitch.rotation_degrees.x,-90,90)
+			
+		if inputPause:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if event is InputEventMouseButton and event.pressed:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	return
+
+#########################################################################################################################################
+### PROCESS ###
+#########################################################################################################################################
+
+func _unbuffered_input_gatherer() -> void:
+	if Input.is_action_just_pressed("DebugPerspectiveToggle"): inputPerspectiveToggle = not inputPerspectiveToggle
+	if Input.is_action_pressed("Pause"): inputPause = true
+	else:
+		inputPause = false
+	return
+
+func _buffered_input_gatherer() -> void:
+	# for inputs that need to run every physics tick.
+	return
+
+func _debug_tpp_transitioner(delta:float) -> void:
+	var playerTPPOffset:Vector3 = Vector3(playerTPPOffsetX,playerTPPOffsetY,playerTPPOffsetZ)
+	if inputPerspectiveToggle:
+		%headEyes.position = mathUtils.lerp_toward(%headEyes.position,playerTPPOffset,playerTPPTransitionSpeed,playerTPPOffset*0.9)
+	else:
+		%headEyes.position = mathUtils.lerp_toward(%headEyes.position,Vector3.ZERO,playerTPPTransitionSpeed,playerTPPOffset*0.1)
+	return
+
+#########################################################################################################################################
+### PHYSICS PROCESS ###
+#########################################################################################################################################
+
+func _buffered_input_resetter() -> void:
+	return
