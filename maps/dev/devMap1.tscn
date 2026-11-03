@@ -44302,7 +44302,7 @@ shape_spec = {
 [node name="Origin" type="Node3D" unique_id=216392848]
 
 [node name="player" parent="." unique_id=909067725 instance=ExtResource("1_5t2mu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.741566, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99811673, 0)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=696020547]
 environment = SubResource("Environment_fa11v")
