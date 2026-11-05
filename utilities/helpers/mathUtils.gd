@@ -15,7 +15,7 @@ static func lerp_toward(from, to, weight:float, threshold):
 		return to if abs(to - value) > abs(to - from) else value
 
 static func rangefinder(ray:RayCast3D) -> float:
-		return ((ray.global_position.distance_to(ray.get_collision_point()))/ray.target_position.length()) if ray.is_colliding() else 1
+		return ((ray.global_position.distance_to(ray.get_collision_point()))/ray.target_position.length()) if ray.is_colliding() else 1.0
 
 ## creates a custom [code]ConvexPolygonShape3D[/code] cylinder whose:[br]
 ## [br]

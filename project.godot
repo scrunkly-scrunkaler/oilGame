@@ -15,6 +15,12 @@ run/main_scene="uid://dof8j3d2nqbgx"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="uid://tff25xkynsht"
 
+[autoload]
+
+InputManager="*uid://pgswcaply1tt"
+action="*res://systems/input/actions.gd"
+setting="*uid://c2ssuwex8exig"
+
 [display]
 
 window/stretch/mode="canvas_items"
@@ -413,6 +419,13 @@ Forward={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 1,
+"axis_value": -1.0,
+"script": null
 )]
 }
 Backward={
@@ -433,6 +446,13 @@ Backward={
 "unicode": 115,
 "location": 0,
 "echo": false,
+"script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 1,
+"axis_value": 1.0,
 "script": null
 )]
 }
@@ -455,6 +475,13 @@ Left={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 0,
+"axis_value": -1.0,
+"script": null
 )]
 }
 Right={
@@ -476,6 +503,13 @@ Right={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 0,
+"axis_value": 1.0,
+"script": null
 )]
 }
 Jump={
@@ -496,6 +530,13 @@ Jump={
 "unicode": 32,
 "location": 0,
 "echo": false,
+"script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 2,
+"axis_value": -1.0,
 "script": null
 )]
 }
@@ -538,6 +579,13 @@ Crouch={
 "unicode": 0,
 "location": 0,
 "echo": false,
+"script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 2,
+"axis_value": 1.0,
 "script": null
 )]
 }
@@ -583,6 +631,27 @@ Noclip={
 "script": null
 )]
 }
+Interact={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 70,
+"key_label": 0,
+"unicode": 102,
+"location": 0,
+"echo": false,
+"script": null
+)]
+}
 Pause={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,
@@ -622,6 +691,50 @@ DebugPerspectiveToggle={
 "unicode": 99,
 "location": 0,
 "echo": false,
+"script": null
+)]
+}
+"Primary Fire"={
+"deadzone": 0.2,
+"events": [Object(InputEventMouseButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"button_mask": 1,
+"position": Vector2(95, 6),
+"global_position": Vector2(107, 66),
+"factor": 1.0,
+"button_index": 1,
+"canceled": false,
+"pressed": true,
+"double_click": false,
+"script": null
+)]
+}
+"Secondary Fire"={
+"deadzone": 0.2,
+"events": [Object(InputEventMouseButton,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"button_mask": 2,
+"position": Vector2(138, 25),
+"global_position": Vector2(150, 85),
+"factor": 1.0,
+"button_index": 2,
+"canceled": false,
+"pressed": true,
+"double_click": false,
 "script": null
 )]
 }
