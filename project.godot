@@ -19,7 +19,9 @@ config/icon="uid://tff25xkynsht"
 
 INPUTMANGER="*uid://pgswcaply1tt"
 ACTION="*res://systems/input/ACTIONS.gd"
+ACTIONS="*uid://cx1pug1sqgwd0"
 SETTING="*uid://c2ssuwex8exig"
+SETTINGS="*uid://c2ssuwex8exig"
 
 [display]
 
@@ -652,48 +654,6 @@ Interact={
 "script": null
 )]
 }
-Pause={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 4194305,
-"key_label": 0,
-"unicode": 0,
-"location": 0,
-"echo": false,
-"script": null
-)]
-}
-DebugPerspectiveToggle={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 67,
-"key_label": 0,
-"unicode": 99,
-"location": 0,
-"echo": false,
-"script": null
-)]
-}
 "Primary Fire"={
 "deadzone": 0.2,
 "events": [Object(InputEventMouseButton,
@@ -757,6 +717,69 @@ DebugPerspectiveToggle={
 "canceled": false,
 "pressed": true,
 "double_click": false,
+"script": null
+)]
+}
+Pause={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 4194305,
+"key_label": 0,
+"unicode": 0,
+"location": 0,
+"echo": false,
+"script": null
+)]
+}
+DebugPerspectiveToggle={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 67,
+"key_label": 0,
+"unicode": 99,
+"location": 0,
+"echo": false,
+"script": null
+)]
+}
+Console={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"window_id": 0,
+"alt_pressed": false,
+"shift_pressed": false,
+"ctrl_pressed": false,
+"meta_pressed": false,
+"pressed": false,
+"keycode": 0,
+"physical_keycode": 96,
+"key_label": 0,
+"unicode": 96,
+"location": 0,
+"echo": false,
 "script": null
 )]
 }

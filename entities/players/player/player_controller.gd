@@ -129,7 +129,6 @@ func _process(delta:float) -> void:
 	return
 
 func _physics_process(delta:float) -> void:
-	_input_gatherer()
 	_movement_handler(delta)
 	return
 
@@ -275,61 +274,6 @@ func _create_stepshape_array(
 		parent.add_child(stepShape)
 		stepShapes.append(stepShape)
 	return
-
-#########################################################################################################################################
-### INPUT ###
-#########################################################################################################################################
-
-func _input_gatherer() -> void:
-	# movement axes
-	inputForward = Input.get_action_strength("Forward")
-	inputBackward = Input.get_action_strength("Backward")
-	inputLeft = Input.get_action_strength("Left")
-	inputRight = Input.get_action_strength("Right")
-	inputUp = Input.get_action_strength("Jump")
-	inputDown = Input.get_action_strength("Crouch")
-	
-	var axisFWDBCK = inputForward - inputBackward
-	var axisLFTRGT = inputLeft - inputRight
-	var axisUPDOWN = inputUp - inputDown
-	
-	inputMoveDirRaw = Vector3(axisLFTRGT,axisUPDOWN,axisFWDBCK)
-	inputMoveDir2D = Vector3(axisLFTRGT,0,axisFWDBCK).normalized() # for when the player can only influence their direction in two dimensions (while grounded, aerial, etc)
-	inputMoveDir3D = Vector3(axisLFTRGT,axisUPDOWN,axisFWDBCK).normalized() # for when the player can freely travel in all three dimensions (noclip, swimming, etc)
-	
-	# jumps are always buffered regardless of whether autojump is active or not
-	if not autojump:
-		inputJump = Input.is_action_just_pressed("Jump")
-	else:
-		inputJump = Input.is_action_pressed("Jump") if not Input.is_action_just_pressed("Jump") else Input.is_action_just_pressed("Jump")
-	
-	# movement modifiers
-	if not toggleSprint:
-		inputSprint = Input.is_action_pressed("Sprint") if axisFWDBCK >= 0.70 and not Input.is_action_pressed("Walk") and not Input.is_action_pressed("Crouch") else false
-	else:
-		inputSprint = not inputSprint if Input.is_action_just_pressed("Sprint") else inputSprint
-		inputSprint = false if axisFWDBCK < 0.70 or Input.is_action_pressed("Walk") or Input.is_action_pressed("Crouch") else inputSprint
-	
-	if not toggleWalk:
-		inputWalk = Input.is_action_pressed("Walk")
-	else:
-		inputWalk = not inputWalk if Input.is_action_just_pressed("Walk") else inputWalk
-		inputWalk = false if Input.is_action_pressed("Sprint") or Input.is_action_pressed("Crouch") else inputWalk
-	
-	if not toggleCrouch:
-		inputCrouch = Input.is_action_pressed("Crouch")
-	else:
-		inputCrouch = not inputCrouch if Input.is_action_just_pressed("Crouch") else inputCrouch
-		inputCrouch = false if Input.is_action_pressed("Sprint") else inputCrouch
-	
-	inputNoclip = not inputNoclip if Input.is_action_just_pressed("Noclip") else inputNoclip
-	
-	# actions
-	inputPrimaryFire = Input.is_action_pressed("Primary Fire")
-	inputSecondaryFire = Input.is_action_pressed("Secondary Fire")
-	inputInteract = Input.is_action_just_pressed("Interact")
-	inputPerspectiveToggle = not inputPerspectiveToggle if Input.is_action_just_pressed("DebugPerspectiveToggle") else inputPerspectiveToggle
-	inputPause = Input.is_action_pressed("Pause")
 	
 #########################################################################################################################################
 ### MOUSELOOK ###

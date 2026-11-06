@@ -1,7 +1,12 @@
 extends Node
 
-enum INPUTSTATE { INGAME, INMENU, INMENU_CONTEXTUAL }
-var currentState:INPUTSTATE = INPUTSTATE.INGAME
+enum INPUTSTATE {INGAME, INMENU, INMENU_CONTEXTUAL, INPUTBLOCKED}
+var currentState:INPUTSTATE = INPUTSTATE.INPUTBLOCKED:
+	set(value):
+		if currentState == value:
+			return
+		ACTIONS.reset_all()
+		currentState = value
 
 func _ready() -> void:
 	process_physics_priority = -100 # Gathering and interpreting player input needs to be the very first thing that happens on every physics tick; Everything else can come later.
@@ -15,4 +20,6 @@ func _physics_process(_delta:float) -> void:
 			actionset_INMENU.input_gatherer()
 		INPUTSTATE.INMENU_CONTEXTUAL:
 			actionset_INMENU_CONTEXTUAL.input_gatherer()
+		INPUTSTATE.INPUTBLOCKED:
+			pass
 	return

@@ -1,25 +1,44 @@
 extends Node
 
-var sensitivity:float
-var toggleCrouch:bool
-var toggleSprint:bool
-var toggleWalk:bool
-var autojump:bool
+var DEFAULT_SETTINGS:Dictionary = {}
 
-const DEFAULT_SETTINGS:Dictionary = {
-	"mouse": {
-		"sensitivity": 2.1,
-	},
-	"gameplay": {
-		"toggleCrouch": false,
-		"toggleSprint": false,
-		"toggleWalk": false,
-		"autojump": false,
-	},
-}
+#########################################################################################################################################
+### ALL SETTINGS (except keybinds, which are generated separately) ###
+#########################################################################################################################################
+
+# ensure all settings have an @export tag and a corresponding @export_group.
+@export_group("mouse")
+@export var sensitivity:float = 2.1
+
+@export_group("gameplay")
+@export var toggleCrouch:bool = false
+@export var toggleSprint:bool = false
+@export var toggleWalk:bool = false
+@export var autojump:bool = false
+
+#########################################################################################################################################
+### ENGINE CALLBACKS ###
+#########################################################################################################################################
 
 func _ready() -> void:
+	_get_defaults()
 	load_preferences()
+
+### HELPER FUNCTIONS ###
+
+func _get_defaults() -> void:
+	var section:String = ""
+	for property:Dictionary in get_script().get_script_property_list():
+		# if the property is an export group, assign it as the active section until a new one shows up, and go to the next property.
+		if property["usage"] & PROPERTY_USAGE_GROUP:
+			section = property["name"]
+			continue
+		# if the property isn't an @export variable, skip it and go to the next property.
+		if not (property["usage"] & PROPERTY_USAGE_EDITOR):
+			continue
+		if not DEFAULT_SETTINGS.has(section):
+			DEFAULT_SETTINGS[section] = {}
+		DEFAULT_SETTINGS[section][property["name"]] = get(property["name"])
 
 #########################################################################################################################################
 ### SAVING & LOADING SETTINGS ###
