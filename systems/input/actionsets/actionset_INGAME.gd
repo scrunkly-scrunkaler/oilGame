@@ -2,41 +2,45 @@ extends Node
 class_name actionset_INGAME
 
 static func input_gatherer() -> void:
-	action.forward = Input.get_action_strength("Forward")
-	action.backward = Input.get_action_strength("Backward")
-	action.left = Input.get_action_strength("Left")
-	action.right = Input.get_action_strength("Right")
-	action.up = Input.get_action_strength("Jump")
-	action.down = Input.get_action_strength("Crouch")
-	
-	# jumps are always buffered regardless of whether autojump is active or not
-	if not setting.autojump:
-		action.jump = Input.is_action_just_pressed("Jump")
-	else:
-		action.Jump = Input.is_action_pressed("Jump") if not Input.is_action_just_pressed("Jump") else Input.is_action_just_pressed("Jump")
+	# basic movement
+	ACTION.forward = Input.get_action_strength("Forward")
+	ACTION.backward = Input.get_action_strength("Backward")
+	ACTION.left = Input.get_action_strength("Left")
+	ACTION.right = Input.get_action_strength("Right")
+	ACTION.up = Input.get_action_strength("Jump")
+	ACTION.down = Input.get_action_strength("Crouch")
 	
 	# movement modifiers
-	if not setting.toggleSprint:
-		action.sprint = Input.is_action_pressed("Sprint") if action.forward >= 0.70 and not Input.is_action_pressed("Walk") and not Input.is_action_pressed("Crouch") else false
+	if not SETTING.toggleSprint:
+		ACTION.sprint = Input.is_action_pressed("Sprint") if not Input.is_action_pressed("Walk") and not Input.is_action_pressed("Crouch") else false
 	else:
-		action.sprint = not action.sprint if Input.is_action_just_pressed("Sprint") else action.sprint
-		action.sprint = false if action.forward < 0.70 or Input.is_action_pressed("Walk") or Input.is_action_pressed("Crouch") else action.sprint
+		ACTION.sprint = not ACTION.sprint if Input.is_action_just_pressed("Sprint") else ACTION.sprint
+		ACTION.sprint = false if Input.is_action_pressed("Walk") or Input.is_action_pressed("Crouch") else ACTION.sprint
 	
-	if not setting.toggleWalk:
-		action.walk = Input.is_action_pressed("Walk")
+	if not SETTING.toggleWalk:
+		ACTION.walk = Input.is_action_pressed("Walk")
 	else:
-		action.walk = not action.walk if Input.is_action_just_pressed("Walk") else action.walk
-		action.walk = false if Input.is_action_pressed("Sprint") or Input.is_action_pressed("Crouch") else action.walk
+		ACTION.walk = not ACTION.walk if Input.is_action_just_pressed("Walk") else ACTION.walk
+		ACTION.walk = false if Input.is_action_pressed("Sprint") or Input.is_action_pressed("Crouch") else ACTION.walk
 	
-	if not setting.toggleCrouch:
-		action.crouch = Input.is_action_pressed("Crouch")
+	if not SETTING.toggleCrouch:
+		ACTION.crouch = Input.is_action_pressed("Crouch")
 	else:
-		action.crouch = not action.crouch if Input.is_action_just_pressed("Crouch") else action.crouch
-		action.crouch = false if Input.is_action_pressed("Sprint") else action.crouch
+		ACTION.crouch = not ACTION.crouch if Input.is_action_just_pressed("Crouch") else ACTION.crouch
+		ACTION.crouch = false if Input.is_action_pressed("Sprint") else ACTION.crouch
 	
-	action.noclip = not action.noclip if Input.is_action_just_pressed("Noclip") else action.noclip
+	ACTION.noclip = not ACTION.noclip if Input.is_action_just_pressed("Noclip") else ACTION.noclip
 	
-	# actions
-	action.PrimaryFire = Input.is_action_pressed("Primary Fire")
-	action.SecondaryFire = Input.is_action_pressed("Secondary Fire")
+	# the rest
+	ACTION.primaryfire = Input.is_action_pressed("Primary Fire")
+	ACTION.secondaryfire = Input.is_action_pressed("Secondary Fire")
+	ACTION.altfire = Input.is_action_pressed("Alt Fire")
+	ACTION.thirdperson = not ACTION.thirdperson if Input.is_action_just_pressed("DebugPerspectiveToggle") else ACTION.thirdperson
+	ACTION.pause = Input.is_action_just_pressed("Pause")
+	
+	# jumps are always buffered regardless of whether autojump is active or not
+	if not SETTING.autojump:
+		ACTION.jump = Input.is_action_just_pressed("Jump")
+	else:
+		ACTION.jump = Input.is_action_pressed("Jump") if not Input.is_action_just_pressed("Jump") else Input.is_action_just_pressed("Jump")
 	return
