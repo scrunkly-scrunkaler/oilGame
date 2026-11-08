@@ -1,7 +1,7 @@
 extends Node
 
 enum INPUTSTATE {INGAME, INMENU, INMENU_CONTEXTUAL, INPUTBLOCKED}
-var currentState:INPUTSTATE = INPUTSTATE.INPUTBLOCKED:
+var currentState:INPUTSTATE = INPUTSTATE.INGAME:
 	set(value):
 		if currentState == value:
 			return

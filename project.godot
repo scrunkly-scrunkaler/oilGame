@@ -18,9 +18,7 @@ config/icon="uid://tff25xkynsht"
 [autoload]
 
 INPUTMANGER="*uid://pgswcaply1tt"
-ACTION="*res://systems/input/ACTIONS.gd"
 ACTIONS="*uid://cx1pug1sqgwd0"
-SETTING="*uid://c2ssuwex8exig"
 SETTINGS="*uid://c2ssuwex8exig"
 
 [display]
@@ -791,6 +789,7 @@ joypads/ignore_joypad_on_unfocused_application=true
 [physics]
 
 3d/physics_engine="Jolt Physics"
+3d/default_gravity=15.72
 
 [rendering]
 

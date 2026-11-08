@@ -11,6 +11,7 @@ var DEFAULT_SETTINGS:Dictionary = {}
 @export var sensitivity:float = 2.1
 
 @export_group("gameplay")
+@export var cameraFOV:float = 74.0
 @export var toggleCrouch:bool = false
 @export var toggleSprint:bool = false
 @export var toggleWalk:bool = false
@@ -23,6 +24,7 @@ var DEFAULT_SETTINGS:Dictionary = {}
 func _ready() -> void:
 	_get_defaults()
 	load_preferences()
+	return
 
 ### HELPER FUNCTIONS ###
 
@@ -75,7 +77,7 @@ func load_preferences() -> void:
 			else:
 				var playerValue = playerPreferences.get_value(section, key)
 				# since we're pulling this value from the .cfg file, we need to verify that the preference is actually valid and not some bullshit the user wrote in themselves.
-				if not _preference_is_valid(section, key, playerValue, defaultValue):
+				if not _preference_is_valid(section, playerValue, defaultValue):
 					push_warning("The set value for %s is invalid! Replacing with default value..." % key)
 					playerPreferences.set_value(section, key, defaultValue)
 	
@@ -111,10 +113,11 @@ func save_preferences() -> void:
 	var preferenceSaveResult:Error = playerPreferences.save("user://preferences.cfg")
 	if preferenceSaveResult != OK:
 		push_warning("Could not save preferences.cfg. Error: %s" % preferenceSaveResult)
+	return
 
 ### HELPER FUNCTIONS ###
 
-func _preference_is_valid(section:String, key:String, value, defaultValue) -> bool:
+func _preference_is_valid(section:String, value, defaultValue) -> bool:
 	# compare the player's set preference against it's default value. If the player's preference isn't valid (in any of the many ways this is possible), return false.
 	match typeof(defaultValue):
 		TYPE_BOOL:

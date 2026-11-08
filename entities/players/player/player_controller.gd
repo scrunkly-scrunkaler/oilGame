@@ -1,4 +1,5 @@
 extends RigidBody3D
+class_name player
 
 ### player dimensions and other attributes ###
 
@@ -19,7 +20,7 @@ var playerHeadOffsetY:float = 0.00			# (def: 0.00) the up/down offset from cente
 var playerHeadOffsetZ:float = 0.00			# (def: 0.00) the forward/backward offset from center upon which the camera is positioned (in meters)
 
 var playerTPPOffsetX:float = 0.00			# (def: 0.00) the left/right offset from center while in debug TPP mode (in meters)
-var playerTPPOffsetY:float = -0.25			# (def: -0.25) the up/down offset from center while in debug TPP mode (in meters)
+var playerTPPOffsetY:float = -0.75			# (def: -0.25) the up/down offset from center while in debug TPP mode (in meters)
 var playerTPPOffsetZ:float = 2.00			# (def: 2.00) the forward/backward offset from center while in debug TPP mode (in meters)
 var playerTPPTransitionSpeed:float = 13.30	# (def: 13.30) the rate at which the camera transitions between perspectives
 
@@ -27,7 +28,7 @@ var playerStepHeightCoef:float = 0.30		# (def: 0.30) the coefficient of the play
 
 ### movement & physics ###
 
-var physBaseGravity:float = 0.1			# (def: 15.72) the world gravity for the scene
+var physBaseGravity:float = 15.72			# (def: 15.72) the world gravity for the scene
 
 var physBaseGroundSpeed:float = 5.72		# (def: 5.72) the base maximum speed the player will accelerate to under their own power while on the ground (in meters per second)
 var physBaseGroundAccelCoef:float = 10		# (def: 10.0) the base accelerative rate under which the player will aproach the target speed while on the ground. Must be greater than decel value.
@@ -57,13 +58,8 @@ var physSlowCrouchSpeedCoef:float = 0.25	# (def: 0.25) the coefficient of the pl
 
 ### stair & slope handling ###
 
-# this is the main bread and butter of this controller. the player handles irregularities in the terrain by using an array of shapecasts spread radially
-# beneath them. the shapecasts act as the player's "suspension", pushing them up when climbing terrain and pulling them down when descending.
-# the shapecasts are custom ConvexPolygonShape3Ds, so the array's combined footprint fully encompasses the entire area beneath the player.
 var physStepHeightPID = PID.new(150,0,15)	# (def: 150,0,15) the player's "hover" height is managed by a PID loop. Don't touch this unless you know what you're doing.
-var physStepShapeTravelCoef = 2.00			# (def: 2.00) a coefficient used to determine the length of the player's legRays. Don't touch this unless you know what you're doing.
-var physStepShapeRadiusTrim = 0.04			# (def: 0.04) how far to bring the stepshapes in from the edge of the player's collision shape.
-var physStepShapeHeight:float = 0.25 		# (def: 0.25) the thickness of each stepshape above its bottom face.
+var physStepRadiusTrim = -0.04				# (def: -0.04) how far to bring the stepshapes in from the edge of the player's collision shape.
 var physStepTargetHeightCoef = 0.50			# (def: 0.50) a coefficient of the legRays' total breadth which acts as the target height for physStepHeightPID
 var physStepTargetHeightTrim = 0.105		# (def: 0.105) an additional "trim" value meant to adjust for the unavoidable "slop" introduced by using a PID loop without an integral value. Added on top of physStepTargetHeightCoef.
 
@@ -71,43 +67,20 @@ var physSlopeRepelForce = 120				# (def: 10.0) the scaling force that pushes the
 var physSlopeSpeedupCoef:float = 1.00		# (def: 1.00) the maximum speedup the player will experience when descending a walkable slope.
 var physSlopeSlowdownCoef:float = 0.75		# (def: 0.75) the maximum slowdown the player will experience when ascending a walkable slope.
 
-### exports ###
-
-@export_range(0.10,6.00,0.01,"or_greater") var mouseSens:float = 1.8 # (def: 1.8) mouse sensitivity (equivalent to Source 1 w/ raw input)
-@export_range(50,90,1) var cameraFOV:float = 74 # (def: 74) the player viewport's field of view (measured vertically, not horizontally)
-@export var autojump:bool = false # (def: false) auto-bhop while true
-@export var toggleSprint:bool = false # (def: false)
-@export var toggleCrouch:bool = false # (def: false)
-@export var toggleWalk:bool = false # (def: false)
-
-### inputs ###
-
-var inputMoveDirRaw:Vector3 = Vector3.ZERO	# the player's raw movement inputs
-var inputMoveDir2D:Vector3 = Vector3.ZERO	# the player's normalized movement inputs (4DoF, WASD only)
-var inputMoveDir3D:Vector3 = Vector3.ZERO	# the player's normalized movement inputs (6DoF, WASD+up/down)
-var inputCamX:Vector3 = Vector3.ZERO
-var inputCamY:Vector3 = Vector3.ZERO
-var inputCamZ:Vector3 = Vector3.ZERO
-var inputForward:float = 0
-var inputBackward:float = 0
-var inputLeft:float = 0
-var inputRight:float = 0
-var inputUp:float = 0
-var inputDown:float = 0
-var inputSprint:bool = false
-var inputCrouch:bool = false
-var inputWalk:bool = false
-var inputJump:bool = false
-var inputNoclip:bool = false
-var inputPrimaryFire:bool = false
-var inputSecondaryFire:bool = false
-var inputInteract:bool = false
-var inputPerspectiveToggle:bool = false
-var inputPause:bool = false
-
 ### intermediaries ###
 
-var stepShapes:Array[ShapeCast3D] = []
+var legRays:Dictionary = {
+	"IDs":([]),
+	"lengths":([]),
+	"shortest ray":1,
+	"longest ray":0,
+	"average height":0,
+	"average normal":Vector3(0,0,0),
+	"virtual normal":Vector3(0,0,0)
+}
+enum MOVEMENT_STATE {GROUNDED, AERIAL, SWIMMING, TREADING, NOCLIP, NONE}
+enum CROUCH_STATE {CROUCHING, CROUCHED, UNCROUCHING, NONE}
+enum JUMP_STATE {JUMPING, LANDING, NONE}
 
 #########################################################################################################################################
 ### ENGINE CALLBACKS ###
@@ -129,7 +102,6 @@ func _process(delta:float) -> void:
 	return
 
 func _physics_process(delta:float) -> void:
-	_movement_handler(delta)
 	return
 
 #########################################################################################################################################
@@ -138,7 +110,7 @@ func _physics_process(delta:float) -> void:
 
 func _player_assembly() -> void:
 	self.mass = playerMass
-	%headEyes.fov = cameraFOV
+	%headEyes.fov = SETTINGS.cameraFOV
 	
 	# position the player's head and eyes.
 	%headYaw.position.x = 0
@@ -171,7 +143,7 @@ func _player_assembly() -> void:
 	%standHull.position.z = 0
 	%standHull.shape.margin = 0
 	
-	%crouchHull.disabled = false
+	%crouchHull.disabled = true
 	%crouchHull.shape = mathUtils.create_custom_gem_shape(
 		crouchHullHeight,
 		playerWidth / 2,
@@ -183,7 +155,7 @@ func _player_assembly() -> void:
 	%crouchHull.position.z = 0
 	%crouchHull.shape.margin = 0
 	
-	%uncrouchHull.enabled = true
+	%uncrouchHull.enabled = false
 	%uncrouchHull.shape = mathUtils.create_custom_gem_shape(
 		uncrouchHullHeight,
 		playerWidth / 2,
@@ -194,87 +166,66 @@ func _player_assembly() -> void:
 	%uncrouchHull.position.y = playerHeight - (uncrouchHullHeight / 2)
 	%uncrouchHull.position.z = 0
 	
-	# create, position, and organize the player's stepshapes into an array.
-	_create_stepshape_array(
-		"stepShape",
-		(playerHeight * playerStepHeightCoef) * physStepShapeTravelCoef,
+	_create_ray_ring(
+		"legRay",
 		%standHull,
+		(playerHeight * playerStepHeightCoef)*2,
 		standHullHeight,
 		playerWidth / 2,
 		playerSides,
 		playerTipAngle,
-		physStepShapeHeight,
-		physStepShapeRadiusTrim
+		physStepRadiusTrim
 	)
 	return
 
 ### HELPER FUNCTIONS ###
 
-func _create_stepshape_polygon(
-	sides:int,		# the number of sides of the player's collision hull
-	radius:float,	# the radius from the player's center to a hull corner
-	height:float,	# the height of the custom stepshape (this isn't particularly important, but it's good for visualization)
-	trim:float		# how far inward to trim the outer edge of the stepshape
-	) -> ConvexPolygonShape3D:
-	
-	var outerRadius:float = radius - trim
-	if sides < 3 or radius <= 0 or radius-trim <= 0 or height <= 0:
-		push_error("stepshapes require at least 3 sides and a positive radius and height.")
-		return null
-	
-	var shape := ConvexPolygonShape3D.new()
-	var points := PackedVector3Array()
-	var angle:float = TAU / sides
-	
-	for y:float in [0, height]: # create two identical triangles at differing heights.
-		points.append(Vector3(0, y, 0)) # point one at dead-center
-		points.append(Vector3(outerRadius, y, 0)) # point two at the outer edge parallel to the X-axis
-		points.append(Vector3(cos(angle) * outerRadius, y, sin(angle) * outerRadius)) # point three at the outer edge that's not
-	
-	shape.points = points
-	shape.margin = 0
-	return shape
-
-func _create_stepshape_array(
-	prefix:String,		# the naming convention the stepshapes will follow
-	length:float,		# the travel length of the stepshape array
-	parent:Node3D,		# the gem-shape the stepshapes will be children of
-	height:float,		# the height of the parent gem-shape
-	radius:float,		# the radius of the parent gem-shape
-	sides:int,			# the number of sides of the parent gem-shape
+func _create_ray_ring(
+	prefix:String, 	# the naming convention of the downward-facing raycasts
+	parent:Node3D, 	# the parent shape of the downward-facing raycasts
+	length:float, 	# the length of the downward-facing raycasts
+	height:float, 	# the height of the gem-shape
+	radius:float, 	# the radius of the gem-shape
+	sides:int, 		# the number of sides of the gem-shape
 	sharpness:float,	# the sharpness of the gem-shape
-	thickness:float,	# the thickness of each stepshape above its bottom face (largely unimportant; mainly for debug visualization)
-	trim:float			# how far inward to trim the stepshapes' outer edges
-	) -> void:
+	radius_trim:float = 0.0 # adjusts the ray ring's radius without changing its height
+) -> void:	
+	var ray_dict:Dictionary = get("%ss" % prefix)
 	
-	if parent == null or length <= 0:
-		push_error("the stepshape array requires a valid parent and a positive travel length.")
-		return
-	
-	var shape:ConvexPolygonShape3D = _create_stepshape_polygon(sides, radius, thickness, trim)
-	if shape == null:
-		push_error("the stepshape failed to generate. check _create_stepshape_polygon()!")
-		return
-	
-	# use the untrimmed hull radius to locate its lower ring, where the bottom tip begins.
 	var apothem:float = radius * cos(PI / sides)
 	var tip_height:float = tan(deg_to_rad(sharpness)) * apothem
 	var ring_height:float = (height / 2) - tip_height
+	var ring_radius:float = radius + radius_trim
 	
+	# first, we create the center ray, which is always IDs#0
+	var centerRay := RayCast3D.new()
+	centerRay.enabled = true
+	centerRay.hit_from_inside = false
+	centerRay.process_mode = Node.PROCESS_MODE_ALWAYS
+	centerRay.name = "%s%s" % [prefix, 0]
+	centerRay.position = Vector3(0, -ring_height, 0)
+	centerRay.target_position = Vector3(0, -length, 0)
+	parent.add_child(centerRay)
+	ray_dict["IDs"].append(centerRay)
+	
+	# now we create the ring
 	for i in sides:
-		var stepShape := ShapeCast3D.new()
-		stepShape.name = "%s%s" % [prefix, i+1]
-		stepShape.shape = shape
-		stepShape.position = Vector3(0, -ring_height, 0)
-		stepShape.rotation.y = -TAU * i / sides
-		stepShape.target_position = Vector3(0, -length, 0)
-		stepShape.collision_mask = self.collision_mask
-		stepShape.enabled = true
-		stepShape.add_exception(self)
-		parent.add_child(stepShape)
-		stepShapes.append(stepShape)
+		var angle:float = TAU * i / sides
+		var x:float = cos(angle) * ring_radius
+		var z:float = sin(angle) * ring_radius
+		
+		var ray := RayCast3D.new()
+		ray.enabled = true
+		ray.hit_from_inside = false
+		ray.process_mode = Node.PROCESS_MODE_ALWAYS
+		ray.name = "%s%s" % [prefix, i+1]
+		ray.position = Vector3(x, -ring_height, z)
+		ray.target_position = Vector3(0, -length, 0)
+		
+		parent.add_child(ray)
+		ray_dict["IDs"].append(ray)
 	return
-	
+
 #########################################################################################################################################
 ### MOUSELOOK ###
 #########################################################################################################################################
@@ -282,8 +233,8 @@ func _create_stepshape_array(
 func _mouse_handler(event:InputEvent) -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if event is InputEventMouseMotion:
-			%headYaw.rotation_degrees.y += (-event.relative.x * mouseSens)/45.457 # arbitrary number to force mouse sens figures to match source 1's
-			%headPitch.rotation_degrees.x += (-event.relative.y * mouseSens)/45.457 # arbitrary number to force mouse sens figures to match source 1's
+			%headYaw.rotation_degrees.y += (-event.relative.x * SETTINGS.sensitivity)/45.457 # arbitrary number to force mouse sens figures to match source 1's
+			%headPitch.rotation_degrees.x += (-event.relative.y * SETTINGS.sensitivity)/45.457 # arbitrary number to force mouse sens figures to match source 1's
 			%headPitch.rotation_degrees.x = clamp(%headPitch.rotation_degrees.x,-90,90)
 			
 		if Input.is_action_just_pressed("Pause"):
@@ -306,7 +257,7 @@ func _mouse_handler(event:InputEvent) -> void:
 
 func _debug_tpp_transitioner(delta:float) -> void:
 	var playerTPPOffset:Vector3 = Vector3(playerTPPOffsetX,playerTPPOffsetY,playerTPPOffsetZ)
-	if inputPerspectiveToggle:
+	if ACTIONS.thirdperson:
 		%headEyes.position = mathUtils.lerp_toward(%headEyes.position,playerTPPOffset,playerTPPTransitionSpeed*delta,playerTPPOffset*0.9)
 	else:
 		%headEyes.position = mathUtils.lerp_toward(%headEyes.position,Vector3.ZERO,playerTPPTransitionSpeed*delta,playerTPPOffset*0.1)
@@ -316,13 +267,86 @@ func _debug_tpp_transitioner(delta:float) -> void:
 ### MOVEMENT ###
 #########################################################################################################################################
 
-func _movement_handler(delta:float) -> void:
+#### GROUNDED ###########################################################################################################################
+#### AERIAL #############################################################################################################################
+#### SWIMMING ###########################################################################################################################
+#### TREADING ###########################################################################################################################
+#### NOCLIP #############################################################################################################################
+### HELPER FUNCTIONS ###
+func _update_rays() -> void:
+	## update all data concerning legRays
+	var height:float = 0
+	var minHeight:float = 1
+	var maxHeight:float = 0
+	var avgHeight:float = 0
+	var avgNormal:Vector3 = Vector3(0,0,0)
+	var validRays:float = 0
+	for legRay in legRays["IDs"]:
+		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
+		if legRay.is_colliding() and normal <= physMaxFloorAng: # do not consider rays that aren't colliding or valid.
+			validRays += 1
+			height = mathUtils.rangefinder(legRay)
+			legRays["lengths"].append(height)
+			minHeight = min(height,minHeight)
+			maxHeight = max(height,maxHeight)
+			avgHeight = avgHeight + height
+			avgNormal = avgNormal + legRay.get_collision_normal()
+	avgHeight = avgHeight / validRays if validRays > 0 else 1.0
+	avgNormal = avgNormal / validRays if validRays > 0 else Vector3(0,1,0)
+	legRays["shortest ray"] = minHeight
+	legRays["longest ray"] = maxHeight
+	legRays["average height"] = avgHeight
+	legRays["average normal"] = avgNormal
+	legRays["virtual normal"] = _get_virtual_normal()
 	return
 
-### HELPER FUNCTIONS ###
-
-func _player_is_on_floor() -> bool:
-	return true
-
-func _player_is_in_water() -> bool:
-	return true
+func _get_virtual_normal() -> Vector3:
+	## the "virtual normal" is the approximated slope beneath the player calculated using data gathered from the collisions
+	## captured by the player's ring of "legRay" raycasts. this is useful because it means uneven or otherwise non-planar surfaces
+	## can be still treated as planar. this means things like stairs can now be automatically treated like a ramp, as though you
+	## manually placed an invisible ramp there in the map editor.
+	
+	# first, gather each valid collision point into a new array
+	var points:Array[Vector3] = []
+	for legRay:RayCast3D in legRays["IDs"]:
+		if legRay.is_colliding():
+			points.append(to_local(legRay.get_collision_point()))
+	if points.size() < 3: # if there aren't enough valid points, return the next best thing instead.
+		return legRays["average normal"]
+	
+	# then, find the center of all the valid collision points
+	var avg:Vector3 = Vector3(0,0,0)
+	for point:Vector3 in points:
+		avg += point
+	avg /= points.size()
+	
+	# next, use least-squares to approximate the plane beneath the player using the collision points and the average we calculated.
+	var xx:float = 0
+	var xz:float = 0
+	var zz:float = 0
+	var xy:float = 0
+	var zy:float = 0
+	for point in points:
+		var x:float = point.x - avg.x
+		var y:float = point.y - avg.y
+		var z:float = point.z - avg.z
+		xx += x * x
+		xz += x * z
+		zz += z * z
+		xy += x * y
+		zy += z * y
+	
+	var determinant:float = (xx * zz) - (xz * xz)
+	# if the points we ran calculations on are all, somehow, very nearly co-linear with respect to the slope they're on,
+	# the normal we've calculated from them will be useless. In these cases, return average normal instead.
+	if absf(determinant) < 0.000001:
+		return legRays["average normal"]
+	
+	var a:float = ((xy * zz) - (zy * xz)) / determinant
+	var b:float = ((zy * xx) - (xy * xz)) / determinant
+	
+	# arrange the results into a normal local to the player
+	var localNormal:Vector3 = Vector3(-a, 1, -b).normalized()
+	
+	# convert the normal back to world space
+	return (global_basis * localNormal).normalized()

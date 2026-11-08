@@ -6,11 +6,11 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ns05f"]
 radius = 0.25
-height = 1.75
+height = 1.2248535
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1am2m"]
 radius = 0.25
-height = 1.225
+height = 0.6995605
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_ghobn"]
 height = 0.525
@@ -20,18 +20,19 @@ radius = 0.25
 axis_lock_angular_x = true
 axis_lock_angular_y = true
 axis_lock_angular_z = true
+mass = 60.0
 physics_material_override = SubResource("PhysicsMaterial_ns05f")
 can_sleep = false
 script = ExtResource("1_ns05f")
 
 [node name="standHull" type="CollisionShape3D" parent="." unique_id=1496056107]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1375732, 0)
 shape = SubResource("CapsuleShape3D_ns05f")
 
 [node name="crouchHull" type="CollisionShape3D" parent="." unique_id=2098291631]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.613, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8757198, 0)
 shape = SubResource("CapsuleShape3D_1am2m")
 
 [node name="uncrouchHull" type="ShapeCast3D" parent="." unique_id=1476317885]
