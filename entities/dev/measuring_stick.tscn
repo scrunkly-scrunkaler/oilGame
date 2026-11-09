@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://cimpmp4f2dckl"]
-
-[node name="1_75m" type="CSGCylinder3D" unique_id=1641835312]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
-height = 1.75
-smooth_faces = false
