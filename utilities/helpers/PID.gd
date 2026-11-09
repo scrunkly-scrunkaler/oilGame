@@ -20,3 +20,8 @@ func update(to:float, from:float, delta:float) -> float:
 	previous_error = error
 	
 	return (proportional * error) + (integral * error_time) + (derivative * error_rate)
+
+func reset() -> void:
+	error_time = 0
+	previous_error = 0
+	return

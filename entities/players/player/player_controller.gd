@@ -13,6 +13,7 @@ var playerMass:float = 60					# (def: 60.0) the mass of the player's rigidbody (
 
 var playerCrouchHeightCoef:float = 0.70 	# (def: 0.70) the coefficient of the player's total height that the player shrinks to while crouching
 var playerCrouchSpeed:float = 8				# (def: 8.00) the rate at which the player transitions from standing to crouching, and vice-versa
+var playerLowCrouchHeightCoef:float = 0.55	# (def: 0.55) the coefficient of the player's total height that the player shrinks to while low-crouching
 
 var playerHeadEyesHeightCoef:float = 0.94	# (def: 0.94) the coefficient of the player's total height upon which the camera is positioned
 var playerHeadOffsetX:float = 0.00			# (def: 0.00) the left/right offset from center upon which the camera is positioned (in meters)
@@ -46,10 +47,10 @@ var physBaseNoclipDecelCoef:float = 6		# (def: 6.00) the base decelerative rate 
 var physGroundMinDecelSpeed:float = 1.91	# (def: 1.91) the minimum speed at which the player can travel before decelerative forces become stronger than usual. Think of this as the player "catching their stepShapeing" as they slide to a stop. (in meters per second).
 
 var physBaseJumpImpulse:float = 5.39		# (def: 5.39) the base impulse force applied to the player during a jump (in meters per second)
-var physJumpCooldownTime:float = 0.15		# (def: 0.15) how long after initiating a jump before the player is able to initiate another (in seconds)
-var physJumpRecoverTime:float = 0.10		# (def: 0.10) how long after landing from a jump before the player is able to initiate another (in seconds)
+var physJumpCooldownTime:float = 0.20		# (def: 0.15) how long after initiating a jump before the player is able to initiate another (in seconds)
+var physJumpRecoverTime:float = 0.15		# (def: 0.10) how long after landing from a jump before the player is able to initiate another (in seconds)
 
-var physMaxFloorAng:float = 47.5			# (def: 47.5) the maximum slope angle the player is able to walk on (in degrees)
+var physMaxFloorAng:float = 80				# (def: 47.5) the maximum slope angle the player is able to walk on (in degrees)
 
 var physSprintSpeedCoef:float = 1.40		# (def: 1.40) the coefficient of the player's base movespeed applied while the player is sprinting
 var physCrouchSpeedCoef:float = 0.40		# (def: 0.40) the coefficient of the player's base movespeed applied while the player is crouching
@@ -63,7 +64,7 @@ var physStepRadiusTrim = -0.04				# (def: -0.04) how far to bring the stepshapes
 var physStepTargetHeightCoef = 0.50			# (def: 0.50) a coefficient of the legRays' total breadth which acts as the target height for physStepHeightPID
 var physStepTargetHeightTrim = 0.105		# (def: 0.105) an additional "trim" value meant to adjust for the unavoidable "slop" introduced by using a PID loop without an integral value. Added on top of physStepTargetHeightCoef.
 
-var physSlopeRepelForce = 120				# (def: 10.0) the scaling force that pushes the player away from surfaces that exceed the player's physMaxFloorAng. 
+var physSlopeRepelForce = 10.0				# (def: 10.0) the scaling force that pushes the player away from surfaces that exceed the player's physMaxFloorAng. 
 var physSlopeSpeedupCoef:float = 1.00		# (def: 1.00) the maximum speedup the player will experience when descending a walkable slope.
 var physSlopeSlowdownCoef:float = 0.75		# (def: 0.75) the maximum slowdown the player will experience when ascending a walkable slope.
 
@@ -72,6 +73,7 @@ var physSlopeSlowdownCoef:float = 0.75		# (def: 0.75) the maximum slowdown the p
 var legRays:Dictionary = {
 	"IDs":([]),
 	"lengths":([]),
+	"valid rays":0,
 	"shortest ray":1,
 	"longest ray":0,
 	"average height":0,
@@ -79,8 +81,29 @@ var legRays:Dictionary = {
 	"virtual normal":Vector3(0,0,0)
 }
 enum MOVEMENT_STATE {GROUNDED, AERIAL, SWIMMING, TREADING, NOCLIP, NONE}
-enum CROUCH_STATE {CROUCHING, CROUCHED, UNCROUCHING, NONE}
+enum CROUCH_STATE {CROUCHING, UNCROUCHING, CROUCHED, NONE}
 enum JUMP_STATE {JUMPING, LANDING, NONE}
+var moveState:MOVEMENT_STATE = MOVEMENT_STATE.NONE:
+	set(newState):
+		if moveState != newState:
+			var oldState := moveState
+			moveState = newState
+			_on_movestate_transition(oldState, newState)
+var crouchState:CROUCH_STATE = CROUCH_STATE.NONE:
+	set(newState):
+		if crouchState != newState:
+			var oldState := crouchState
+			crouchState = newState
+			_on_crouchstate_transition(oldState, newState)
+var jumpState:JUMP_STATE = JUMP_STATE.NONE:
+	set(newState):
+		if jumpState != newState:
+			var oldState := jumpState
+			jumpState = newState
+			_on_jumpstate_transition(oldState, newState)
+
+var jumpLockout:float = 0
+var camCrouchProgressCoef:float = 0
 
 #########################################################################################################################################
 ### ENGINE CALLBACKS ###
@@ -99,9 +122,21 @@ func _unhandled_input(event:InputEvent) -> void:
 
 func _process(delta:float) -> void:
 	_debug_tpp_transitioner(delta)
+	_stance_cam_transitioner(delta)
 	return
 
 func _physics_process(delta:float) -> void:
+	_update_rays()
+	_stance_manager(delta)
+	match moveState:
+		MOVEMENT_STATE.GROUNDED:
+			_grounded_movement_handler(delta)
+		MOVEMENT_STATE.AERIAL:
+			_aerial_movement_handler(delta)
+		MOVEMENT_STATE.SWIMMING:
+			_swimming_movement_handler(delta)
+		MOVEMENT_STATE.NOCLIP:
+			_noclip_movement_handler(delta)
 	return
 
 #########################################################################################################################################
@@ -246,12 +281,6 @@ func _mouse_handler(event:InputEvent) -> void:
 	return
 
 #########################################################################################################################################
-### INTERACTION ###
-#########################################################################################################################################
-
-
-
-#########################################################################################################################################
 ### CAMEFFECTS ###
 #########################################################################################################################################
 
@@ -263,19 +292,482 @@ func _debug_tpp_transitioner(delta:float) -> void:
 		%headEyes.position = mathUtils.lerp_toward(%headEyes.position,Vector3.ZERO,playerTPPTransitionSpeed*delta,playerTPPOffset*0.1)
 	return
 
+func _stance_cam_transitioner(delta:float) -> void:
+	var camStandingHeight = playerHeight * playerHeadEyesHeightCoef
+	var camCrouchAdjust = playerHeight - (playerHeight * playerCrouchHeightCoef)
+	var camCrouchingHeight = camStandingHeight - camCrouchAdjust
+	if crouchState in [CROUCH_STATE.CROUCHING, CROUCH_STATE.CROUCHED]:
+		%headYaw.position.y = mathUtils.lerp_toward(%headYaw.position.y,camCrouchingHeight,playerCrouchSpeed*delta,camCrouchingHeight+(camCrouchAdjust*0.10))
+	else:
+		%headYaw.position.y = mathUtils.lerp_toward(%headYaw.position.y,camStandingHeight,playerCrouchSpeed*delta,camStandingHeight-(camCrouchAdjust*0.10))
+	camCrouchProgressCoef = snapped(inverse_lerp(camStandingHeight,camCrouchingHeight,%headYaw.position.y),0.01)
+	return
+
 #########################################################################################################################################
 ### MOVEMENT ###
 #########################################################################################################################################
 
+func _grounded_movement_handler(delta:float) -> void:
+	_grounded_locomotion(delta)
+	_grounded_slope_repel()
+	_grounded_jump()
+	return
+
+func _aerial_movement_handler(delta:float) -> void:
+	_aerial_locomotion(delta)
+	return
+
+func _swimming_movement_handler(delta:float) -> void:
+	_swimming_locomotion(delta)
+	return
+
+func _treading_movement_handler(delta:float) -> void:
+	return
+
+func _noclip_movement_handler(delta:float) -> void:
+	_noclip_locomotion(delta)
+	return
+
+func _on_movestate_transition(oldState:MOVEMENT_STATE, newState:MOVEMENT_STATE) -> void:
+	# noclip resetters
+	if newState == MOVEMENT_STATE.NOCLIP:
+		jumpState = JUMP_STATE.NONE
+		crouchState = CROUCH_STATE.NONE
+		%standHull.disabled = true
+		%crouchHull.disabled = true
+		%uncrouchHull.enabled = false
+		for legRay in legRays["IDs"]:
+			legRay.enabled = false
+	if oldState == MOVEMENT_STATE.NOCLIP:
+		%standHull.disabled = false
+		%crouchHull.disabled = true
+		%uncrouchHull.enabled = true
+		for legRay in legRays["IDs"]:
+			legRay.enabled = true
+	# jumping
+	if oldState == MOVEMENT_STATE.AERIAL and newState == MOVEMENT_STATE.GROUNDED:
+		jumpState = JUMP_STATE.LANDING
+	return
+
+func _on_jumpstate_transition(oldState:JUMP_STATE, newState:JUMP_STATE) -> void:
+	if moveState == MOVEMENT_STATE.NOCLIP:
+		return
+	if newState == JUMP_STATE.JUMPING:
+		jumpLockout = physJumpCooldownTime
+	if newState == JUMP_STATE.LANDING:
+		jumpLockout = physJumpRecoverTime
+	return
+
+func _on_crouchstate_transition(oldState:CROUCH_STATE, newState:CROUCH_STATE) -> void:
+	if moveState == MOVEMENT_STATE.NOCLIP:
+		return
+	if newState == CROUCH_STATE.CROUCHED:
+		%standHull.disabled = true
+		%crouchHull.disabled = false
+		%uncrouchHull.enabled = true
+	else:
+		%standHull.disabled = false
+		%crouchHull.disabled = true
+		%uncrouchHull.enabled = false
+	return
+
+func _stance_manager(delta:float) -> void:
+	# movement states
+	if ACTIONS.noclip:
+		moveState = MOVEMENT_STATE.NOCLIP
+	elif _is_in_water():
+		moveState = MOVEMENT_STATE.SWIMMING
+	elif _is_on_floor():
+		moveState = MOVEMENT_STATE.GROUNDED
+	else:
+		moveState = MOVEMENT_STATE.AERIAL
+	
+	# jumping
+	if jumpLockout > 0.0:
+		jumpLockout = max(jumpLockout - delta,0.0)
+	if not jumpLockout:
+		jumpState = JUMP_STATE.NONE
+	
+	# crouching
+	if ACTIONS.crouch and _can_crouch() and camCrouchProgressCoef < 1:
+		crouchState = CROUCH_STATE.CROUCHING
+	elif not ACTIONS.crouch and _can_stand() and camCrouchProgressCoef > 0:
+		crouchState = CROUCH_STATE.UNCROUCHING
+	elif camCrouchProgressCoef == 1 and _can_crouch():
+		crouchState = CROUCH_STATE.CROUCHED
+	else:
+		crouchState = CROUCH_STATE.NONE
+	
+	# low-crouching
+	if ACTIONS.crouch and ACTIONS.walk:
+		for legRay in legRays["IDs"]:
+			var length = 2 * ((playerHeight * playerStepHeightCoef) - (playerHeight * (playerCrouchHeightCoef - playerLowCrouchHeightCoef)))
+			legRay.target_position = Vector3 (0,-length,0)
+	else:
+		for legRay in legRays["IDs"]:
+			var length = 2 * (playerHeight * playerStepHeightCoef)
+			legRay.target_position = Vector3 (0,-length,0)
+	return
+
 #### GROUNDED ###########################################################################################################################
+
+func _grounded_locomotion(delta:float) -> void:
+	## general non-specialized grounded locomotion (with integrated hover suspension)
+	
+	# first, we determine the raw horizontal direction the player is attempting to move
+	var inputDir = Vector3(-ACTIONS.axisLFTRGT,0,-ACTIONS.axisFWDBCK).normalized()
+	var targetDir:Vector3
+	targetDir.x = (inputDir.z * -%headEyes.global_basis.x.z) + (inputDir.x * %headEyes.global_basis.x.x)
+	targetDir.y = 0
+	targetDir.z = (inputDir.z * %headEyes.global_basis.x.x) + (inputDir.x * %headEyes.global_basis.x.z)
+	
+	# then, we align that horizontal vector along the slope of the ground beneath the player, so they will naturally rise when climbing slopes and fall when descending.
+	if legRays["virtual normal"].y > 0.0:
+		targetDir.y = -targetDir.dot(legRays["virtual normal"]) / legRays["virtual normal"].y
+		targetDir = targetDir.normalized()
+	
+	# next, we determine the speed the player wants to move at
+	var targetMoveSpeedCoef:float
+	if ACTIONS.sprint and not crouchState in [CROUCH_STATE.CROUCHING, CROUCH_STATE.CROUCHED]:
+		targetMoveSpeedCoef = physSprintSpeedCoef
+	elif ACTIONS.walk and crouchState in [CROUCH_STATE.CROUCHING,CROUCH_STATE.CROUCHED]:
+		targetMoveSpeedCoef = physSlowCrouchSpeedCoef
+	elif crouchState in [CROUCH_STATE.CROUCHING,CROUCH_STATE.CROUCHED]:
+		targetMoveSpeedCoef = physCrouchSpeedCoef
+	elif ACTIONS.walk:
+		targetMoveSpeedCoef = physWalkSpeedCoef
+	else:
+		targetMoveSpeedCoef = 1.0
+	
+	# now, we need to account for slopes, which (usually) slow the player down when ascending, and speed them up while descending
+	var slopeSpeedCoef:float = 1.0
+	var slopeAng:float = rad_to_deg(legRays["virtual normal"].angle_to(Vector3(0,1,0))) # get the angle of the slope in degrees
+	var slopeAngCoef:float = clamp(slopeAng / physMaxFloorAng, 0, 1) # create a coefficient comparing the slope angle against the player's physMaxFloorAng
+	if targetDir != Vector3(0,0,0) and slopeAngCoef > 0: # don't touch the player's slope coef if they're not moving on a slope.
+		var downhillDir:Vector3 = Vector3(0,-1,0).slide(legRays["virtual normal"]) # ]
+		downhillDir.y = 0                                                          # ]--- establish, horizontally, which direction is considered downhill
+		downhillDir = downhillDir.normalized()                                     # ]
+		var relativeDir:float = targetDir.dot(downhillDir) # compare the player's target direction against the direction of the slope.
+		if relativeDir > 0: # if traveling downhill
+			slopeSpeedCoef = lerp(1.0, physSlopeSpeedupCoef, relativeDir * slopeAngCoef)
+		elif relativeDir < 0: # if traveling uphill
+			slopeSpeedCoef = lerp(1.0, physSlopeSlowdownCoef, abs(relativeDir) * slopeAngCoef)
+	
+	# combine all the speed modifiers together to get a final target speed the player wants to move at
+	var targetSpd:float
+	targetSpd = targetMoveSpeedCoef * slopeSpeedCoef * physBaseGroundSpeed
+	
+	# next, we handle acceleration (locomotion) and deceleration (friction)
+	var currentVelocity:Vector3
+	currentVelocity.x = self.linear_velocity.x
+	currentVelocity.y = self.linear_velocity.y
+	currentVelocity.z = self.linear_velocity.z
+	
+	var currentSpd:float
+	currentSpd = currentVelocity.length()
+		
+	var targetVelocity:Vector3
+	targetVelocity = currentVelocity
+	
+	# friction
+	if currentSpd > 0 and physBaseGroundDecelCoef > 0: # only apply friction if the player is moving and friction is set
+		var decelDelta:float = max(currentSpd, physGroundMinDecelSpeed) * physBaseGroundDecelCoef * delta # determine how much the player's speed could change from deceleration this frame.
+		var newSpd:float = max(currentSpd - decelDelta, 0.0) # calculate the player's new speed after applying the delta to their current speed.
+		var newSpdCoef:float = newSpd/currentSpd # convert the new speed to a coefficient to skip needing to figure out the player's current heading.
+		targetVelocity.x = targetVelocity.x * newSpdCoef # ]
+		targetVelocity.y = targetVelocity.y * newSpdCoef # ]--- apply the new speed to the player's target velocity
+		targetVelocity.z = targetVelocity.z * newSpdCoef # ]
+	
+	# locomotion
+	if targetDir != Vector3(0,0,0) and physBaseGroundAccelCoef > 0: # only apply acceleration if the player is trying to move and can move.
+		var relativeSpd:float = targetVelocity.dot(targetDir) # determine the player's current speed in relation to their desired heading
+		var requiredSpd:float = targetSpd - relativeSpd # determine how much speed would be required to reach the target speed this frame
+		if requiredSpd > 0 and currentSpd < targetSpd: # only try to apply an accelerative force to the player if they're not already moving at or faster than their target speed.
+			var baseAccelDelta:float = physBaseGroundSpeed * physBaseGroundAccelCoef * min(targetMoveSpeedCoef,1.0) * delta # determine how much the player's speed could change from acceleration this frame
+			var accelDelta:float = min(baseAccelDelta, requiredSpd) # cap the delta if it would cause the player to exceed their target speed
+			targetVelocity.x = targetVelocity.x + (targetDir.x * accelDelta) # ] 
+			targetVelocity.y = targetVelocity.y + (targetDir.y * accelDelta) # ]--- apply the new speed to the player's target velocity
+			targetVelocity.z = targetVelocity.z + (targetDir.z * accelDelta) # ]
+
+	# lastly, we handle the player's hover/stair-handling
+	var speedLimit:float = max(targetSpd,targetVelocity.length())
+	var hoverAccel:float = physStepHeightPID.update(physStepTargetHeightCoef+physStepTargetHeightTrim,legRays["shortest ray"],delta)
+	targetVelocity.y += (hoverAccel - physBaseGravity) * delta # include gravity here so the limited hover force will always be able to at least support the player's own weight
+	targetVelocity = targetVelocity.limit_length(speedLimit) # integrate hover acceleration into the final target vector such that it doesn't add additional speed if the player is already travelling at their maximum velocity
+	
+	# finally, we apply everything we calculated onto the player.
+	var force:Vector3
+	force.x = (targetVelocity.x - currentVelocity.x) / delta # ]
+	force.y = ((targetVelocity.y - currentVelocity.y) / delta) + physBaseGravity
+	force.z = (targetVelocity.z - currentVelocity.z) / delta # ]
+	self.apply_force(force * self.mass) # apply the force, accounting for the mass of the player's body.
+	return
+
+func _grounded_jump() -> void:
+	if ACTIONS.jump and jumpState == JUMP_STATE.NONE:
+		jumpState = JUMP_STATE.JUMPING
+		var desiredNormal:Vector3
+		desiredNormal = (legRays["virtual normal"] + Vector3(0,1,0)).normalized()
+		var targetVelocity:Vector3
+		targetVelocity.x = self.linear_velocity.x + (desiredNormal.x * physBaseJumpImpulse)
+		targetVelocity.y = max(self.linear_velocity.y,0) + (desiredNormal.y * physBaseJumpImpulse) 
+		targetVelocity.z = self.linear_velocity.z + (desiredNormal.z * physBaseJumpImpulse)
+		var force:Vector3
+		force = targetVelocity - self.linear_velocity
+		self.apply_impulse(force * self.mass)
+	return
+
+func _grounded_slope_repel() -> void:
+	## repels the player away from steep surfaces that their legRays are intersecting (otherwise you can stand mostly over top of steep uphill slope transitions, which looks weird)
+	var force:Vector3 = Vector3(0,0,0)
+	for legRay:RayCast3D in legRays["IDs"]:
+		if legRay.is_colliding():
+			var normal:Vector3 = legRay.get_collision_normal()
+			var slopeAngle:float = rad_to_deg(normal.angle_to(Vector3(0,1,0)))
+			if slopeAngle > physMaxFloorAng and normal.y > 0: # only repel non-traversible floor surfaces
+				var repelDir:Vector3 = Vector3(normal.x, 0, normal.z).normalized() # only repel the player away horizontally
+				var contactToPlayer:Vector3 = self.global_position - legRay.get_collision_point()
+				contactToPlayer.y = 0
+				contactToPlayer = contactToPlayer.normalized()
+				var alignment:float = max(repelDir.dot(contactToPlayer), 0) # only repel uphill surfaces (downhill are ignored)
+				var steepness:float = clamp((slopeAngle - physMaxFloorAng) / (90.0 - physMaxFloorAng),0.0,1.0)
+				var steepnessCoef:float = lerp(0.5,1.0,steepness) # stronger repel force for steeper surfaces
+				force += repelDir * alignment * steepnessCoef * (physSlopeRepelForce/legRays["IDs"].size()) # each ray touching a valid surface adds its' own force
+	self.apply_force(force * self.mass)
+	return
+
 #### AERIAL #############################################################################################################################
+
+func _aerial_locomotion(delta:float) -> void:
+	## general non-specialized aerial locomotion ("air-strafing")
+	
+	# first, determine the direction the player is attempting to move
+	var inputDir = Vector3(-ACTIONS.axisLFTRGT,0,-ACTIONS.axisFWDBCK).normalized()
+	var targetDir:Vector3
+	targetDir.x = (inputDir.z * -%headEyes.global_basis.x.z) + (inputDir.x * %headEyes.global_basis.x.x)
+	targetDir.y = 0
+	targetDir.z = (inputDir.z * %headEyes.global_basis.x.x) + (inputDir.x * %headEyes.global_basis.x.z)
+	
+	# then, determine the speed the player wants to move at (ignoring sprint, since the player cannot sprint in the air)
+	var targetMoveSpeedCoef:float
+	if ACTIONS.walk and crouchState in [CROUCH_STATE.CROUCHING,CROUCH_STATE.CROUCHED]:
+		targetMoveSpeedCoef = physSlowCrouchSpeedCoef
+	elif crouchState in [CROUCH_STATE.CROUCHING,CROUCH_STATE.CROUCHED]:
+		targetMoveSpeedCoef = physCrouchSpeedCoef
+	elif ACTIONS.walk:
+		targetMoveSpeedCoef = physWalkSpeedCoef
+	else:
+		targetMoveSpeedCoef = 1.0
+	
+	var targetSpd:float
+	targetSpd = targetMoveSpeedCoef * physBaseAirSpeed
+	
+	# next, we handle acceleration (locomotion) and deceleration (friction)
+	var currentVelocity:Vector3
+	currentVelocity.x = self.linear_velocity.x
+	currentVelocity.y = 0
+	currentVelocity.z = self.linear_velocity.z
+	
+	var currentSpd:float
+	currentSpd = currentVelocity.length()
+		
+	var targetVelocity:Vector3
+	targetVelocity = currentVelocity
+	
+	# friction (will be skipped if physBaseAirDecelCoef = 0)
+	if currentSpd > 0 and physBaseAirDecelCoef > 0: # only apply friction if the player is moving and friction is set
+		var decelDelta:float = currentSpd * physBaseAirDecelCoef * delta # determine how much the player's speed could change from deceleration this frame.
+		var newSpd:float = max(currentSpd - decelDelta, 0.0) # calculate the player's new speed after applying the delta to their current speed.
+		var newSpdCoef:float = newSpd/currentSpd # convert the new speed to a coefficient to skip needing to figure out the player's current heading.
+		targetVelocity.x = targetVelocity.x * newSpdCoef # ]
+		targetVelocity.z = targetVelocity.z * newSpdCoef # ]--- apply the new speed to the player's target velocity
+	
+	# locomotion
+	if targetDir != Vector3(0,0,0) and physBaseAirAccelCoef > 0: # only apply acceleration if the player is trying to move and can move.
+		var relativeSpd:float = targetVelocity.dot(targetDir) # determine the player's current speed in relation to their desired heading
+		var requiredSpd:float = targetSpd - relativeSpd # determine how much speed would be required to reach the target speed this frame
+		if requiredSpd > 0: # only try to apply an accerlative force to the player if they're not already moving at or faster than their target speed.
+			var baseAccelDelta:float = physBaseGroundSpeed * physBaseAirAccelCoef * min(targetMoveSpeedCoef,1.0) * delta # determine how much the player's speed could change from acceleration this frame
+			var accelDelta:float = min(baseAccelDelta, requiredSpd) # cap the delta if it would cause the player to exceed their target speed
+			targetVelocity.x = targetVelocity.x + (targetDir.x * accelDelta) # ]
+			targetVelocity.z = targetVelocity.z + (targetDir.z * accelDelta) # ]--- apply the new speed to the player's target velocity
+	
+	# finally, we apply everything we calculated onto the player.
+	var force:Vector3
+	force.x = (targetVelocity.x - currentVelocity.x) / delta # ]
+	force.y = 0                                              # ]--- determine how much force is required to reach the target velocity from the player's current velocity this frame.
+	force.z = (targetVelocity.z - currentVelocity.z) / delta # ]
+	self.apply_force(force * self.mass) # apply the force, accounting for the mass of the player's body.
+	return
+
 #### SWIMMING ###########################################################################################################################
+
+func _swimming_locomotion(delta:float) -> void:
+	## general non-specialized waterbourne locomotion
+	
+	# first, determine the direction the player is attempting to move
+	var inputDir = Vector3(ACTIONS.axisLFTRGT,ACTIONS.axisUPDOWN,ACTIONS.axisFWDBCK).normalized()
+	var targetDir:Vector3
+	targetDir.x = (inputDir.z * -%headEyes.global_basis.z.x) + (inputDir.x * -%headEyes.global_basis.x.x) + (inputDir.y * %headEyes.global_basis.y.x)
+	targetDir.y = (inputDir.z * -%headEyes.global_basis.z.y) + (inputDir.x * -%headEyes.global_basis.x.y) + (inputDir.y * %headEyes.global_basis.y.y)
+	targetDir.z = (inputDir.z * -%headEyes.global_basis.z.z) + (inputDir.x * -%headEyes.global_basis.x.z) + (inputDir.y * %headEyes.global_basis.y.z)
+	
+	# then, determine the speed the player wants to move at (no crouch because that's how you descend while swimming)
+	var targetMoveSpeedCoef:float
+	if ACTIONS.sprint:
+		targetMoveSpeedCoef = physSprintSpeedCoef
+	elif ACTIONS.walk:
+		targetMoveSpeedCoef = physWalkSpeedCoef
+	else:
+		targetMoveSpeedCoef = 1.0
+	
+	var targetSpd:float
+	targetSpd = targetMoveSpeedCoef * physBaseSwimSpeed
+	
+	# next, we handle acceleration (locomotion) and deceleration (friction)
+	var currentVelocity:Vector3
+	currentVelocity.x = self.linear_velocity.x
+	currentVelocity.y = self.linear_velocity.y
+	currentVelocity.z = self.linear_velocity.z
+	
+	var currentSpd:float
+	currentSpd = currentVelocity.length()
+		
+	var targetVelocity:Vector3
+	targetVelocity = currentVelocity
+	
+	# friction
+	if currentSpd > 0 and physBaseSwimDecelCoef > 0: # only apply friction if the player is moving and friction is set
+		var decelDelta:float = currentSpd * physBaseSwimDecelCoef * delta # determine how much the player's speed could change from deceleration this frame.
+		var newSpd:float = max(currentSpd - decelDelta, 0.0) # calculate the player's new speed after applying the delta to their current speed.
+		var newSpdCoef:float = newSpd/currentSpd # convert the new speed to a coefficient to skip needing to figure out the player's current heading.
+		targetVelocity.x = targetVelocity.x * newSpdCoef # ]
+		targetVelocity.y = targetVelocity.y * newSpdCoef # ]
+		targetVelocity.z = targetVelocity.z * newSpdCoef # ]--- apply the new speed to the player's target velocity
+	
+	# locomotion
+	if targetDir != Vector3(0,0,0) and physBaseSwimAccelCoef > 0: # only apply acceleration if the player is trying to move and can move.
+		var relativeSpd:float = targetVelocity.dot(targetDir) # determine the player's current speed in relation to their desired heading
+		var requiredSpd:float = targetSpd - relativeSpd # determine how much speed would be required to reach the target speed this frame
+		if requiredSpd > 0: # only try to apply an accerlative force to the player if they're not already moving at or faster than their target speed.
+			var baseAccelDelta:float = physBaseSwimSpeed * physBaseSwimAccelCoef * min(targetMoveSpeedCoef,1.0) * delta # determine how much the player's speed could change from acceleration this frame
+			var accelDelta:float = min(baseAccelDelta, requiredSpd) # cap the delta if it would cause the player to exceed their target speed
+			targetVelocity.x = targetVelocity.x + (targetDir.x * accelDelta) # ]
+			targetVelocity.y = targetVelocity.y + (targetDir.y * accelDelta) # ]
+			targetVelocity.z = targetVelocity.z + (targetDir.z * accelDelta) # ]--- apply the new speed to the player's target velocity
+	
+	# since we're swimming, we want the player to sink if they're not actively moving.
+	var stoppedDownforce:float
+	if currentSpd < physBaseSwimSpeed * physSlowCrouchSpeedCoef:
+		stoppedDownforce = 0.7
+	else:
+		stoppedDownforce = 1.0
+	
+	# finally, we apply everything we calculated onto the player.
+	var force:Vector3
+	force.x = (targetVelocity.x - currentVelocity.x) / delta
+	force.y = ((targetVelocity.y - currentVelocity.y) / delta) + (physBaseGravity * stoppedDownforce)
+	force.z = (targetVelocity.z - currentVelocity.z) / delta
+	self.apply_force(force * self.mass) # apply the force, accounting for the mass of the player's body.
+	return
+
 #### TREADING ###########################################################################################################################
+
+
+
 #### NOCLIP #############################################################################################################################
+
+func _noclip_locomotion(delta:float) -> void:
+	## general non-specialized noclip locomotion
+	
+	# first, determine the direction the player is attempting to move
+	var inputDir = Vector3(ACTIONS.axisLFTRGT,ACTIONS.axisUPDOWN,ACTIONS.axisFWDBCK).normalized()
+	var targetDir:Vector3
+	targetDir.x = (inputDir.z * -%headEyes.global_basis.z.x) + (inputDir.x * -%headEyes.global_basis.x.x) + (inputDir.y * %headEyes.global_basis.y.x)
+	targetDir.y = (inputDir.z * -%headEyes.global_basis.z.y) + (inputDir.x * -%headEyes.global_basis.x.y) + (inputDir.y * %headEyes.global_basis.y.y)
+	targetDir.z = (inputDir.z * -%headEyes.global_basis.z.z) + (inputDir.x * -%headEyes.global_basis.x.z) + (inputDir.y * %headEyes.global_basis.y.z)
+	
+	# then, determine the speed the player wants to move at (no crouch because that's how you descend in noclip)
+	var targetMoveSpeedCoef:float
+	if ACTIONS.sprint:
+		targetMoveSpeedCoef = physSprintSpeedCoef
+	elif ACTIONS.walk:
+		targetMoveSpeedCoef = physSlowCrouchSpeedCoef
+	else:
+		targetMoveSpeedCoef = 1.0
+	
+	var targetSpd:float
+	targetSpd = targetMoveSpeedCoef * physBaseNoclipSpeed
+	
+	# next, we handle acceleration (locomotion) and deceleration (friction)
+	var currentVelocity:Vector3
+	currentVelocity.x = self.linear_velocity.x
+	currentVelocity.y = self.linear_velocity.y
+	currentVelocity.z = self.linear_velocity.z
+	
+	var currentSpd:float
+	currentSpd = currentVelocity.length()
+		
+	var targetVelocity:Vector3
+	targetVelocity = currentVelocity
+	
+	# friction (may be skipped if physBaseNoclipDecelCoef = 0)
+	if currentSpd > 0 and physBaseNoclipDecelCoef > 0: # only apply friction if the player is moving and friction is set
+		var decelDelta:float = currentSpd * physBaseNoclipDecelCoef * delta # determine how much the player's speed could change from deceleration this frame.
+		var newSpd:float = max(currentSpd - decelDelta, 0.0) # calculate the player's new speed after applying the delta to their current speed.
+		var newSpdCoef:float = newSpd/currentSpd # convert the new speed to a coefficient to skip needing to figure out the player's current heading.
+		targetVelocity.x = targetVelocity.x * newSpdCoef # ]
+		targetVelocity.y = targetVelocity.y * newSpdCoef # ]--- apply the new speed to the player's target velocity
+		targetVelocity.z = targetVelocity.z * newSpdCoef # ]
+	
+	# locomotion
+	if targetDir != Vector3(0,0,0) and physBaseNoclipAccelCoef > 0: # only apply acceleration if the player is trying to move and can move.
+		var relativeSpd:float = targetVelocity.dot(targetDir) # determine the player's current speed in relation to their desired heading
+		var requiredSpd:float = targetSpd - relativeSpd # determine how much speed would be required to reach the target speed this frame
+		if requiredSpd > 0: # only try to apply an accerlative force to the player if they're not already moving at or faster than their target speed.
+			var baseAccelDelta:float = physBaseNoclipSpeed * physBaseNoclipAccelCoef * min(targetMoveSpeedCoef,1.0) * delta # determine how much the player's speed could change from acceleration this frame
+			var accelDelta:float = min(baseAccelDelta, requiredSpd) # cap the delta if it would cause the player to exceed their target speed
+			targetVelocity.x = targetVelocity.x + (targetDir.x * accelDelta) # ]
+			targetVelocity.y = targetVelocity.y + (targetDir.y * accelDelta) # ]--- apply the new speed to the player's target velocity
+			targetVelocity.z = targetVelocity.z + (targetDir.z * accelDelta) # ]
+	
+	# finally, we apply everything we calculated onto the player.
+	var force:Vector3
+	force.x = (targetVelocity.x - currentVelocity.x) / delta                     # ]
+	force.y = ((targetVelocity.y - currentVelocity.y) / delta) + physBaseGravity # ]--- determine how much force is required to reach the target velocity from the player's current velocity this frame.
+	force.z = (targetVelocity.z - currentVelocity.z) / delta                     # ]
+	self.apply_force(force * self.mass) # apply the force, accounting for the mass of the player's body.
+	return
+
 ### HELPER FUNCTIONS ###
+
+func _can_stand() -> bool:
+	return not %uncrouchHull.is_colliding()
+
+func _can_crouch() -> bool:
+	if moveState == MOVEMENT_STATE.NOCLIP:
+		return false
+	if moveState == MOVEMENT_STATE.SWIMMING and not _is_on_floor():
+		return false
+	return true
+
+func _is_on_floor() -> bool:
+	if jumpState == JUMP_STATE.JUMPING:
+		return false
+	for legRay in legRays["IDs"]:
+		var floorNormal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
+		if legRay.is_colliding() and floorNormal <= physMaxFloorAng:
+			if moveState == MOVEMENT_STATE.AERIAL and legRays["shortest ray"] >= (physStepTargetHeightCoef+physStepTargetHeightTrim):
+				return false
+			else:
+				return true
+	return false
+
+func _is_in_water() -> bool:
+	return false
+
 func _update_rays() -> void:
 	## update all data concerning legRays
-	var height:float = 0
 	var minHeight:float = 1
 	var maxHeight:float = 0
 	var avgHeight:float = 0
@@ -283,16 +775,17 @@ func _update_rays() -> void:
 	var validRays:float = 0
 	for legRay in legRays["IDs"]:
 		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
-		if legRay.is_colliding() and normal <= physMaxFloorAng: # do not consider rays that aren't colliding or valid.
+		if legRay.is_colliding() and normal <= physMaxFloorAng: # do not consider rays that aren't colliding or aren't valid.
 			validRays += 1
+			var height:float = 0
 			height = mathUtils.rangefinder(legRay)
-			legRays["lengths"].append(height)
 			minHeight = min(height,minHeight)
 			maxHeight = max(height,maxHeight)
 			avgHeight = avgHeight + height
 			avgNormal = avgNormal + legRay.get_collision_normal()
 	avgHeight = avgHeight / validRays if validRays > 0 else 1.0
 	avgNormal = avgNormal / validRays if validRays > 0 else Vector3(0,1,0)
+	legRays["valid rays"] = validRays
 	legRays["shortest ray"] = minHeight
 	legRays["longest ray"] = maxHeight
 	legRays["average height"] = avgHeight
@@ -309,7 +802,8 @@ func _get_virtual_normal() -> Vector3:
 	# first, gather each valid collision point into a new array
 	var points:Array[Vector3] = []
 	for legRay:RayCast3D in legRays["IDs"]:
-		if legRay.is_colliding():
+		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
+		if legRay.is_colliding() and normal <= physMaxFloorAng:
 			points.append(to_local(legRay.get_collision_point()))
 	if points.size() < 3: # if there aren't enough valid points, return the next best thing instead.
 		return legRays["average normal"]
@@ -339,7 +833,7 @@ func _get_virtual_normal() -> Vector3:
 	var determinant:float = (xx * zz) - (xz * xz)
 	# if the points we ran calculations on are all, somehow, very nearly co-linear with respect to the slope they're on,
 	# the normal we've calculated from them will be useless. In these cases, return average normal instead.
-	if absf(determinant) < 0.000001:
+	if abs(determinant) < 0.000001:
 		return legRays["average normal"]
 	
 	var a:float = ((xy * zz) - (zy * xz)) / determinant
@@ -350,3 +844,7 @@ func _get_virtual_normal() -> Vector3:
 	
 	# convert the normal back to world space
 	return (global_basis * localNormal).normalized()
+
+#########################################################################################################################################
+### INTERACTION ###
+#########################################################################################################################################

@@ -6,12 +6,9 @@ var DEFAULT_ACTION_STATES:Dictionary = {}
 ### ALL ACTIONS ###
 #########################################################################################################################################
 
-@export var forward:float = 0.0
-@export var backward:float = 0.0
-@export var left:float = 0.0
-@export var right:float = 0.0
-@export var up:float = 0.0
-@export var down:float = 0.0
+@export var axisFWDBCK:float = 0.0
+@export var axisLFTRGT:float = 0.0
+@export var axisUPDOWN:float = 0.0
 @export var jump:bool = false
 @export var crouch:bool = false
 @export var sprint:bool = false
@@ -29,6 +26,7 @@ var DEFAULT_ACTION_STATES:Dictionary = {}
 @export var ui_left:bool = false
 @export var ui_right:bool = false
 @export var ui_select:bool = false
+@export var ui_back:bool = false
 @export var ui_tableft:bool = false
 @export var ui_tabright:bool = false
 

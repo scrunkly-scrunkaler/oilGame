@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dhoprn0mdfop8" path="res://entities/players/player/player_controller.gd" id="1_ns05f"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ns05f"]
+friction = 0.0
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ns05f"]
 radius = 0.25

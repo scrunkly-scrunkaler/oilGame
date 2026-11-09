@@ -7,13 +7,18 @@ class_name mathUtils
 ## [br]
 ## useful for preserving [code]lerp()[/code]'s smooth approach while avoiding its asymptotic behavior as it closes in on the target value.
 static func lerp_toward(from, to, weight:float, threshold):
+	weight = clamp(weight,0,1)
+	# lerp()
 	if abs(to - from) > abs(to - threshold):
 		var value = from + (to - from) * weight
 		return value
+	# move_toward()
 	else:
 		var value = from + (to - threshold) * weight
 		return to if abs(to - value) > abs(to - from) else value
-
+		
+## emulates how rangefinders work in Garry's Mod. returns a raycast's collision point as a coefficient of it's total breadth. [br]
+## so a raycast colliding with an object at the very end of it's tip will return ~1.0, while a collision at it's base will return ~0.0
 static func rangefinder(ray:RayCast3D) -> float:
 		return ((ray.global_position.distance_to(ray.get_collision_point()))/ray.target_position.length()) if ray.is_colliding() else 1.0
 
