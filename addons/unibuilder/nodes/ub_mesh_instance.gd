@@ -49,6 +49,12 @@ func _validate_property(property: Dictionary) -> void:
 		collision_mode = value
 		refresh_collision()
 
+## Physics material for the generated solid collision body. Does not apply to triggers.
+@export var physics_material_override: PhysicsMaterial:
+	set(value):
+		physics_material_override = value
+		_apply_collision_material(get_node_or_null(NodePath(COLLISION_BODY_NAME)))
+
 ## Physics layers the auto collision body sits on (its collision_layer).
 @export_flags_3d_physics var collision_layer := 1:
 	set(value):
@@ -264,6 +270,7 @@ func refresh_collision() -> void:
 		body.add_child(cs)
 		add_child(body)
 	_apply_collision_layers(body)
+	_apply_collision_material(body)
 	_sync_collision_shapes(body, _collision_shapes(mode, want_area))
 
 
@@ -272,6 +279,11 @@ func _apply_collision_layers(body: Node) -> void:
 	if co != null:
 		co.collision_layer = collision_layer
 		co.collision_mask = collision_mask
+
+
+func _apply_collision_material(body: Node) -> void:
+	if body is StaticBody3D:
+		body.physics_material_override = physics_material_override
 
 
 func _sync_collision_shapes(body: Node3D, shapes: Array[Shape3D]) -> void:
@@ -332,6 +344,7 @@ func build_collision_body() -> Node3D:
 	var body: Node3D = Area3D.new() if want_area else StaticBody3D.new()
 	body.name = COLLISION_BODY_NAME
 	_apply_collision_layers(body)
+	_apply_collision_material(body)
 	_sync_collision_shapes(body, _collision_shapes(mode, want_area))
 	return body
 
@@ -412,7 +425,7 @@ func make_baked(lightmap_texel := 0.0) -> MeshInstance3D:
 	var skip := {
 		"script": true, "mesh": true, "mesh_data": true, "collision_mode": true,
 		"entity_type": true, "material_override": true, "visible": true,
-		"collision_layer": true, "collision_mask": true,
+		"collision_layer": true, "collision_mask": true, "physics_material_override": true,
 	}
 	if _plugin_lock or has_meta(PLUGIN_LOCK_META):
 		skip["metadata/" + str(EDIT_LOCK_META)] = true

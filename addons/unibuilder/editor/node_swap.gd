@@ -7,6 +7,12 @@ extends RefCounted
 ## Swaps `from` for `to` at the same tree position.
 func swap(from: Node3D, to: Node3D, root: Node, select := true) -> void:
 
+	# Recover the material before replacing a baked mesh's generated collision body.
+	if to is UBMeshInstance3D and not (from is UBMeshInstance3D):
+		var source_body := from.get_node_or_null(NodePath(UBMeshInstance3D.COLLISION_BODY_NAME)) as StaticBody3D
+		if source_body != null:
+			(to as UBMeshInstance3D).physics_material_override = source_body.physics_material_override
+
 	drop_managed_collision(from)
 	drop_managed_collision(to)
 	if from is UBMeshInstance3D and not (to is UBMeshInstance3D):

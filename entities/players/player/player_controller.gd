@@ -74,6 +74,7 @@ var legRays:Dictionary = {
 	"shortest ray":1,
 	"average normal":Vector3(0,0,0),
 	"virtual normal":Vector3(0,0,0),
+	"contacts":{},
 	"surface velocity":Vector3(0,0,0)
 }
 enum MOVEMENT_STATE {GROUNDED, AERIAL, SWIMMING, TREADING, NOCLIP, NONE}
@@ -307,9 +308,9 @@ func _stance_cam_transitioner(delta:float) -> void:
 #########################################################################################################################################
 
 func _grounded_movement_handler(delta:float) -> void:
+	_grounded_locomotion(delta)
 	_grounded_slope_repel()
 	_grounded_jump()
-	_grounded_locomotion(delta)
 	return
 
 func _aerial_movement_handler(delta:float) -> void:
@@ -465,9 +466,11 @@ func _grounded_locomotion(delta:float) -> void:
 	var targetVelocity:Vector3
 	targetVelocity = currentVelocity
 	
+	var physGroundFrictionCoef = _get_ground_friction_coef(legRays["contacts"])
+	
 	# friction
 	if currentSpd > 0 and physBaseGroundDecelCoef > 0: # only apply friction if the player is moving and friction is set
-		var decelDelta:float = max(currentSpd, physGroundMinDecelSpeed) * physBaseGroundDecelCoef * delta # determine how much the player's speed could change from deceleration this frame.
+		var decelDelta:float = max(currentSpd, physGroundMinDecelSpeed) * physBaseGroundDecelCoef * physGroundFrictionCoef * delta # determine how much the player's speed could change from deceleration this frame.
 		var newSpd:float = max(currentSpd - decelDelta, 0.0) # calculate the player's new speed after applying the delta to their current speed.
 		var newSpdCoef:float = newSpd/currentSpd # convert the new speed to a coefficient to skip needing to figure out the player's current heading.
 		targetVelocity = targetVelocity * newSpdCoef # apply the new speed to the player's target velocity
@@ -477,7 +480,7 @@ func _grounded_locomotion(delta:float) -> void:
 		var relativeSpd:float = targetVelocity.dot(targetDir) # determine the player's current speed in relation to their desired heading
 		var requiredSpd:float = targetSpd - relativeSpd # determine how much speed would be required to reach the target speed this frame
 		if requiredSpd > 0 and currentSpd < targetSpd: # only try to apply an accelerative force to the player if they're not already moving at or faster than their target speed.
-			var baseAccelDelta:float = physBaseGroundSpeed * physBaseGroundAccelCoef * min(targetMoveSpeedCoef,1.0) * delta # determine how much the player's speed could change from acceleration this frame
+			var baseAccelDelta:float = physBaseGroundSpeed * physBaseGroundAccelCoef * physGroundFrictionCoef * min(targetMoveSpeedCoef,1.0) * delta # determine how much the player's speed could change from acceleration this frame
 			var accelDelta:float = min(baseAccelDelta, requiredSpd) # cap the delta if it would cause the player to exceed their target speed
 			targetVelocity = targetVelocity + (targetDir * accelDelta) # apply the new speed to the player's target velocity
 
@@ -491,6 +494,9 @@ func _grounded_locomotion(delta:float) -> void:
 	var force:Vector3
 	force = ((targetVelocity + legRays["surface velocity"]) - self.linear_velocity) / delta # determine how much force is required to reach the target velocity from the player's current velocity this frame.
 	self.apply_force(force * self.mass) # apply the force, accounting for the mass of the player's body.
+	
+	#... also we apply an equal and opposite force to the props under the player's legRays.
+	_newtons_third_law(force * self.mass, legRays["contacts"], false)
 	return
 
 func _grounded_jump() -> void:
@@ -504,7 +510,9 @@ func _grounded_jump() -> void:
 		targetVelocity.z = self.linear_velocity.z + (desiredNormal.z * physBaseJumpImpulse)
 		var force:Vector3
 		force = targetVelocity - self.linear_velocity
+		
 		self.apply_impulse(force * self.mass)
+		_newtons_third_law(force * self.mass, legRays["contacts"], true)
 	return
 
 func _grounded_slope_repel() -> void:
@@ -706,9 +714,7 @@ func _noclip_locomotion(delta:float) -> void:
 		var decelDelta:float = currentSpd * physBaseNoclipDecelCoef * delta # determine how much the player's speed could change from deceleration this frame.
 		var newSpd:float = max(currentSpd - decelDelta, 0.0) # calculate the player's new speed after applying the delta to their current speed.
 		var newSpdCoef:float = newSpd/currentSpd # convert the new speed to a coefficient to skip needing to figure out the player's current heading.
-		targetVelocity.x = targetVelocity.x * newSpdCoef # ]
-		targetVelocity.y = targetVelocity.y * newSpdCoef # ]--- apply the new speed to the player's target velocity
-		targetVelocity.z = targetVelocity.z * newSpdCoef # ]
+		targetVelocity = targetVelocity * newSpdCoef # apply the new speed to the player's target velocity
 	
 	# locomotion
 	if targetDir != Vector3(0,0,0) and physBaseNoclipAccelCoef > 0: # only apply acceleration if the player is trying to move and can move.
@@ -717,15 +723,11 @@ func _noclip_locomotion(delta:float) -> void:
 		if requiredSpd > 0: # only try to apply an accerlative force to the player if they're not already moving at or faster than their target speed.
 			var baseAccelDelta:float = physBaseNoclipSpeed * physBaseNoclipAccelCoef * min(targetMoveSpeedCoef,1.0) * delta # determine how much the player's speed could change from acceleration this frame
 			var accelDelta:float = min(baseAccelDelta, requiredSpd) # cap the delta if it would cause the player to exceed their target speed
-			targetVelocity.x = targetVelocity.x + (targetDir.x * accelDelta) # ]
-			targetVelocity.y = targetVelocity.y + (targetDir.y * accelDelta) # ]--- apply the new speed to the player's target velocity
-			targetVelocity.z = targetVelocity.z + (targetDir.z * accelDelta) # ]
+			targetVelocity = targetVelocity + (targetDir * accelDelta) # apply the new speed to the player's target velocity
 	
 	# finally, we apply everything we calculated onto the player.
 	var force:Vector3
-	force.x = (targetVelocity.x - currentVelocity.x) / delta                     # ]
-	force.y = ((targetVelocity.y - currentVelocity.y) / delta) + physBaseGravity # ]--- determine how much force is required to reach the target velocity from the player's current velocity this frame.
-	force.z = (targetVelocity.z - currentVelocity.z) / delta                     # ]
+	force = ((targetVelocity - currentVelocity) / delta) - get_gravity() # determine how much force is required to reach the target velocity from the player's current velocity this frame.
 	self.apply_force(force * self.mass) # apply the force, accounting for the mass of the player's body.
 	return
 
@@ -760,10 +762,8 @@ func _update_rays() -> void:
 	## update all data concerning legRays
 	var minHeight:float = 1 # the shortest valid legRay
 	var avgNormal:Vector3 = Vector3(0,0,0) # the averaged collision normal between all valid legRays
+	var contacts:Dictionary = {} # the contact point of each valid legRay in worldspace, and it's corresponding collider
 	var surfaceVelocity:Vector3 = Vector3(0,0,0) # the velocity of the surface beneath the player, averaged between all valid legRays
-	
-	var bodyCount:Dictionary = {} # the number of valid legRays colliding with each unique body
-	var bodyRay:Dictionary = {} # one specific valid legRay assigned to "represent" each unique body
 	var validRays:float = 0 # the number of legRays colliding with a valid, walkable surface.
 	for legRay in legRays["IDs"]:
 		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
@@ -774,21 +774,15 @@ func _update_rays() -> void:
 			height = mathUtils.rangefinder(legRay)
 			minHeight = min(height,minHeight)
 			
-			var collisionBody = legRay.get_collider()
-			bodyCount[collisionBody] = bodyCount.get(collisionBody,0) + 1
-			if not bodyRay.has(collisionBody):
-				bodyRay[collisionBody] = legRay
-			
-			avgNormal = avgNormal + legRay.get_collision_normal()
+			contacts[legRay.get_collision_point()] = legRay.get_collider()
+			surfaceVelocity += _get_surface_velocity(legRay)
+			avgNormal += legRay.get_collision_normal()
 	avgNormal = avgNormal / validRays if validRays > 0 else Vector3(0,1,0)
-	for body in bodyCount:
-		var bodyVelocity:Vector3 = _get_surface_velocity(bodyRay[body])
-		surfaceVelocity += bodyVelocity * bodyCount[body]
-	if validRays > 0:
-		surfaceVelocity /= validRays
+	surfaceVelocity = surfaceVelocity / validRays if validRays > 0 else Vector3(0,0,0)
 	legRays["shortest ray"] = minHeight
 	legRays["average normal"] = avgNormal
 	legRays["virtual normal"] = _get_virtual_normal()
+	legRays["contacts"] = contacts
 	legRays["surface velocity"] = surfaceVelocity
 	return
 
@@ -847,7 +841,7 @@ func _get_virtual_normal() -> Vector3:
 func _get_surface_velocity(legRay:RayCast3D) -> Vector3:
 	## the "surface velocity" is the velocity of the legRay's collision point in relation to worldspace.
 	## this figure is useful because, for example, a platform rotating along one it's axes technically has a velocity of zero, but any particular
-	## (off-axis) point on that platform does indeed have a velocity, which is important when you're trying to have the player inherit that velocity.
+	## (off-axis) point on that platform still has a velocity, which is important when you're trying to have the player inherit that velocity.
 	if legRay == null or not legRay.is_colliding():
 		return Vector3.ZERO
 	
@@ -857,7 +851,30 @@ func _get_surface_velocity(legRay:RayCast3D) -> Vector3:
 	
 	var contactOffset:Vector3 = legRay.get_collision_point() - bodyState.transform.origin
 	return bodyState.get_velocity_at_local_position(contactOffset)
-	
+
+func _newtons_third_law(force:Vector3, contacts:Dictionary, is_impulse:bool = false) -> void:
+	## ...produces an equal and opposite reaction
+	var contactForce:Vector3 = -force / contacts.size() if not contacts.is_empty() else Vector3(0,0,0)
+	for contact:Vector3 in contacts:
+		var body = contacts[contact]
+		if body is RigidBody3D:
+			var contactOffset:Vector3 = contact - body.global_position
+			if is_impulse:
+				body.apply_impulse(contactForce, contactOffset)
+			else:
+				body.apply_force(contactForce, contactOffset)
+	return
+
+func _get_ground_friction_coef(contacts:Dictionary) -> float:
+	var frictionCoef:float = 0.0
+	for body in contacts.values():
+		var this_bodys_friction:float = 1.0
+		if body is RigidBody3D or body is StaticBody3D:
+			if body.physics_material_override != null: 
+				this_bodys_friction = body.physics_material_override.friction
+		frictionCoef += this_bodys_friction
+	return frictionCoef / contacts.size() if contacts.size() > 0 else 1.0
+
 #########################################################################################################################################
 ### INTERACTION ###
 #########################################################################################################################################

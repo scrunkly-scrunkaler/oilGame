@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bvnbshqcagjpi"]
+
+[ext_resource type="Material" path="res://assets/materials/dev/matte/Purple/texture_06.tres" id="1_6g8c4"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_juvbw"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h24p7"]
+
+[node name="PhysicsCrate" type="RigidBody3D" unique_id=120512742]
+mass = 60.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1577946878]
+material_override = ExtResource("1_6g8c4")
+mesh = SubResource("BoxMesh_juvbw")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1721565297]
+shape = SubResource("BoxShape3D_h24p7")
