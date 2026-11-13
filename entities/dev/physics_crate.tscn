@@ -7,7 +7,7 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_h24p7"]
 
 [node name="PhysicsCrate" type="RigidBody3D" unique_id=120512742]
-mass = 60.0
+mass = 100.0
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1577946878]
 material_override = ExtResource("1_6g8c4")

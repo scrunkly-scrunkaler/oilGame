@@ -8,13 +8,15 @@ var DEFAULT_SETTINGS:Dictionary = {}
 
 # ensure all settings have an @export tag and a corresponding @export_group.
 @export_group("mouse")
-@export var sensitivity:float = 2.1
+@export var sensitivity:float = 2.5
 
 @export_group("gameplay")
-@export var cameraFOV:float = 74.0
-@export var toggleCrouch:bool = false
-@export var toggleSprint:bool = false
-@export var toggleWalk:bool = false
+@export var player_fov:float = 74.0
+@export var toggle_aim:bool = false
+@export var toggle_crouch:bool = false
+@export var toggle_sprint:bool = false
+@export var toggle_walk:bool = false
+@export var cycle_zoom:bool = false
 @export var autojump:bool = false
 
 #########################################################################################################################################

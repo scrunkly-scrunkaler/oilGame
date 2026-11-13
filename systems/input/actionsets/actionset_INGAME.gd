@@ -8,19 +8,19 @@ static func input_gatherer() -> void:
 	ACTIONS.axisUPDOWN = Input.get_action_strength("Jump") - Input.get_action_strength("Crouch")
 	
 	# movement modifiers
-	if not SETTINGS.toggleSprint:
+	if not SETTINGS.toggle_sprint:
 		ACTIONS.sprint = Input.is_action_pressed("Sprint") if not Input.is_action_pressed("Walk") and not Input.is_action_pressed("Crouch") else false
 	else:
 		ACTIONS.sprint = not ACTIONS.sprint if Input.is_action_just_pressed("Sprint") else ACTIONS.sprint
 		ACTIONS.sprint = false if Input.is_action_pressed("Walk") or Input.is_action_pressed("Crouch") else ACTIONS.sprint
 	
-	if not SETTINGS.toggleWalk:
+	if not SETTINGS.toggle_walk:
 		ACTIONS.walk = Input.is_action_pressed("Walk")
 	else:
 		ACTIONS.walk = not ACTIONS.walk if Input.is_action_just_pressed("Walk") else ACTIONS.walk
 		ACTIONS.walk = false if Input.is_action_pressed("Sprint") or Input.is_action_pressed("Crouch") else ACTIONS.walk
 	
-	if not SETTINGS.toggleCrouch:
+	if not SETTINGS.toggle_crouch:
 		ACTIONS.crouch = Input.is_action_pressed("Crouch")
 	else:
 		ACTIONS.crouch = not ACTIONS.crouch if Input.is_action_just_pressed("Crouch") else ACTIONS.crouch
@@ -30,8 +30,15 @@ static func input_gatherer() -> void:
 	
 	# the rest
 	ACTIONS.primaryfire = Input.is_action_pressed("Primary Fire")
-	ACTIONS.secondaryfire = Input.is_action_pressed("Secondary Fire")
+	
+	if not SETTINGS.toggle_aim:
+		ACTIONS.secondaryfire = Input.is_action_pressed("Secondary Fire")
+	else:
+		ACTIONS.secondaryfire = not ACTIONS.secondaryfire if Input.is_action_just_pressed("Secondary Fire") else ACTIONS.secondaryfire
+	
 	ACTIONS.altfire = Input.is_action_pressed("Alt Fire")
+	ACTIONS.zoomin = Input.is_action_just_pressed("Zoom In")
+	ACTIONS.zoomout = Input.is_action_just_pressed("Zoom Out")
 	ACTIONS.thirdperson = not ACTIONS.thirdperson if Input.is_action_just_pressed("DebugPerspectiveToggle") else ACTIONS.thirdperson
 	ACTIONS.pause = Input.is_action_just_pressed("Pause")
 	

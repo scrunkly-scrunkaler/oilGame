@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ci5sacg76savn"]
 
 [ext_resource type="Script" uid="uid://dhoprn0mdfop8" path="res://entities/players/player/player_controller.gd" id="1_ns05f"]
+[ext_resource type="PackedScene" uid="uid://dvse1kjbiej43" path="res://ui/HUD/hud.tscn" id="2_1am2m"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ns05f"]
 friction = 0.0
@@ -26,6 +27,9 @@ physics_material_override = SubResource("PhysicsMaterial_ns05f")
 can_sleep = false
 script = ExtResource("1_ns05f")
 
+[node name="HUD" parent="." unique_id=1690177178 node_paths=PackedStringArray("controller") instance=ExtResource("2_1am2m")]
+controller = NodePath("..")
+
 [node name="standHull" type="CollisionShape3D" parent="." unique_id=1496056107]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1375732, 0)
@@ -42,12 +46,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.488, 0)
 shape = SubResource("CylinderShape3D_ghobn")
 target_position = Vector3(0, 0, 0)
 
-[node name="headYaw" type="Node3D" parent="." unique_id=188658230]
+[node name="headNeck" type="Node3D" parent="." unique_id=188658230]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.628, 0)
 
-[node name="headPitch" type="Node3D" parent="headYaw" unique_id=195146723]
-unique_name_in_owner = true
-
-[node name="headEyes" type="Camera3D" parent="headYaw/headPitch" unique_id=231676558]
+[node name="headEyes" type="Camera3D" parent="headNeck" unique_id=231676558]
 unique_name_in_owner = true

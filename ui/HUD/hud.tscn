@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://dvse1kjbiej43"]
+
+[ext_resource type="Texture2D" uid="uid://bryalo4mgfhqn" path="res://assets/textures/ui/crosshair.png" id="1_1e5it"]
+[ext_resource type="Script" uid="uid://1skdb1vrvgj6" path="res://ui/HUD/zoom_readout.gd" id="2_4mj14"]
+[ext_resource type="Script" uid="uid://dd4kkbxt6tj8b" path="res://ui/HUD/state_readout.gd" id="2_67cnd"]
+
+[sub_resource type="SystemFont" id="SystemFont_6nkom"]
+font_names = PackedStringArray("Consolas")
+
+[sub_resource type="SystemFont" id="SystemFont_vexbp"]
+font_names = PackedStringArray("Consolas")
+subpixel_positioning = 0
+
+[node name="HUD" type="CanvasLayer" unique_id=1690177178]
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1749896681]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="Crosshair" type="TextureRect" parent="CenterContainer" unique_id=2127013769]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("1_1e5it")
+
+[node name="Zoom Readout" type="Label" parent="CenterContainer" unique_id=584159655]
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position_ratio = Vector2(0, 5)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = SubResource("SystemFont_6nkom")
+text = "ZOOM:"
+horizontal_alignment = 1
+script = ExtResource("2_4mj14")
+metadata/_edit_use_anchors_ = true
+
+[node name="State Readout" type="Label" parent="." unique_id=536747259]
+offset_left = 6.0
+offset_top = 2.0
+offset_right = 109.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = SubResource("SystemFont_vexbp")
+theme_override_font_sizes/font_size = 30
+text = "STATE: "
+script = ExtResource("2_67cnd")

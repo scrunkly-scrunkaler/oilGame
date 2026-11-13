@@ -17,6 +17,8 @@ var DEFAULT_ACTION_STATES:Dictionary = {}
 @export var primaryfire:bool = false
 @export var secondaryfire:bool = false
 @export var altfire:bool = false
+@export var zoomin:bool = false
+@export var zoomout:bool = false
 @export var thirdperson:bool = false
 @export var pause:bool = false
 
