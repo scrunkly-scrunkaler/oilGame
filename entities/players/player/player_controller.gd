@@ -12,6 +12,7 @@ var playerTipAngle:float = 25				# (def: 25.0) the angle of the tips of the play
 var playerMass:float = 60					# (def: 60.0) the mass of the player's rigidbody (in kilograms)
 
 var playerCrouchHeightCoef:float = 0.70 	# (def: 0.70) the coefficient of the player's total height that the player shrinks to while crouching
+var playerLowCrouchHeightCoef:float = 0.60	# (def: 0.60) the coefficient of the player's total height that the player shrinks to while low-crouching
 var playerCrouchSpeed:float = 8				# (def: 8.00) the rate at which the player transitions from standing to crouching, and vice-versa
 
 var playerSwimHeightCoef:float = 0.80		# (def: 0.80) the coefficient of the player's total height that acts as the threshold for when the player is considered swimming.
@@ -48,7 +49,7 @@ var physBaseNoclipAccelCoef:float = 10		# (def: 10.0) the base accelerative rate
 var physBaseNoclipDecelCoef:float = 6		# (def: 6.00) the base decelerative rate under which the player will stop moving while noclipping.
 
 var physGroundMinDecelSpeed:float = 1.91	# (def: 1.91) the minimum speed at which the player can travel before decelerative forces become stronger than usual. Think of this as the player "catching their footing" as they slide to a stop. (in meters per second).
-var physGroundWaterSlowCoef:float = 0.20	# (def: 0.50) the coefficient of the player's current speed that the player slows to when walking in water. This is a scaling value based on how far up the water reaches on the player's body.
+var physGroundWaterSlowCoef:float = 0.10	# (def: 0.10) the coefficient of the player's current speed that the player slows to when walking in water. This is a scaling value based on how far up the water reaches on the player's body.
 
 var physBaseJumpImpulse:float = 5.39		# (def: 5.39) the base impulse force applied to the player during a jump (in meters per second)
 var physJumpCooldownTime:float = 0.25		# (def: 0.15) how long after initiating a jump before the player is able to initiate another (in seconds)
@@ -59,7 +60,7 @@ var physMaxFloorAng:float = 47.5			# (def: 47.5) the maximum slope angle the pla
 var physSprintSpeedCoef:float = 1.40		# (def: 1.40) the coefficient of the player's base movespeed applied while the player is sprinting
 var physCrouchSpeedCoef:float = 0.40		# (def: 0.40) the coefficient of the player's base movespeed applied while the player is crouching
 var physWalkSpeedCoef:float = 0.50			# (def: 0.50) the coefficient of the player's base movespeed applied while the player is walking
-var physSlowCrouchSpeedCoef:float = 0.25	# (def: 0.25) the coefficient of the player's base movespeed applied while the player is slow-crouching
+var physLowCrouchSpeedCoef:float = 0.25		# (def: 0.25) the coefficient of the player's base movespeed applied while the player is low-crouching
 
 ### stair & slope handling ###
 
@@ -96,7 +97,7 @@ var legRays:Dictionary = {
 	"surface velocity":Vector3(0,0,0)
 }
 enum MOVEMENT_STATE {GROUNDED, AERIAL, SWIMMING, TREADING, NOCLIP, NONE}
-enum CROUCH_STATE {CROUCHING, UNCROUCHING, CROUCHED, NONE}
+enum STANCE_STATE {CROUCHED, LOWCROUCHED, NONE}
 enum JUMP_STATE {JUMPING, LANDING, NONE}
 enum ZOOM_STATE {ZOOMED, UNZOOMING, NONE}
 var moveState:MOVEMENT_STATE = MOVEMENT_STATE.NONE:
@@ -105,12 +106,13 @@ var moveState:MOVEMENT_STATE = MOVEMENT_STATE.NONE:
 			var oldState := moveState
 			moveState = newState
 			SIGNALS.player_on_movestate_transition.emit(oldState, newState)
-var crouchState:CROUCH_STATE = CROUCH_STATE.NONE:
+var targetStanceState:STANCE_STATE = STANCE_STATE.NONE
+var stanceState:STANCE_STATE = STANCE_STATE.NONE:
 	set(newState):
-		if crouchState != newState:
-			var oldState := crouchState
-			crouchState = newState
-			SIGNALS.player_on_crouchstate_transition.emit(oldState, newState)
+		if stanceState != newState:
+			var oldState := stanceState
+			stanceState = newState
+			SIGNALS.player_on_stancestate_transition.emit(oldState, newState)
 var jumpState:JUMP_STATE = JUMP_STATE.NONE:
 	set(newState):
 		if jumpState != newState:
@@ -126,6 +128,7 @@ var zoomState:ZOOM_STATE = ZOOM_STATE.NONE:
 
 var jumpLockout:float = 0
 var camCrouchProgressCoef:float = 0
+var camLowCrouchProgressCoef:float = 0
 var zoomFactor:float = 1.0
 var zoomStep:int = 0
 var hoverImpulse:float = 0.0
@@ -151,13 +154,11 @@ func _unhandled_input(event:InputEvent) -> void:
 
 func _physics_process(delta:float) -> void:
 	# cam effects
-	_debug_tpp_transitioner(delta)
-	_stance_cam_transitioner(delta)
-	_zoom_cam_transitioner(delta)
+	_cameffects_handler(delta)
 	
 	# movement
 	_update_rays()
-	_stance_manager(delta)
+	_state_manager(delta)
 	match moveState:
 		MOVEMENT_STATE.GROUNDED:
 			_grounded_movement_handler(delta)
@@ -180,7 +181,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 func _signal_connector() -> void:
 	SIGNALS.player_on_movestate_transition.connect(_on_movestate_transition)
 	SIGNALS.player_on_jumpstate_transition.connect(_on_jumpstate_transition)
-	SIGNALS.player_on_crouchstate_transition.connect(_on_crouchstate_transition)
+	SIGNALS.player_on_stancestate_transition.connect(_on_stancestate_transition)
 	return
 
 #########################################################################################################################################
@@ -205,7 +206,9 @@ func _player_assembly() -> void:
 	var tip_height:float = tan(deg_to_rad(playerTipAngle)) * apothem
 	var standHullHeight = playerHeight - (playerHeight * playerStepHeightCoef) + tip_height
 	var crouchHullHeight = (playerHeight * playerCrouchHeightCoef) - (playerHeight * playerStepHeightCoef) + tip_height
-	var uncrouchShapeHeight =  (tip_height * 2)
+	var lowcrouchHullHeight = (playerHeight * playerLowCrouchHeightCoef) - (playerHeight * playerStepHeightCoef) + tip_height
+	var justTheTipsHeight =  (tip_height * 2)
+	
 	%standHull.disabled = false
 	%standHull.shape = mathUtils.create_custom_gem_shape(
 		standHullHeight,
@@ -230,10 +233,22 @@ func _player_assembly() -> void:
 	%crouchHull.position.z = 0
 	%crouchHull.shape.margin = 0
 	
+	%lowcrouchHull.disabled = true
+	%lowcrouchHull.shape = mathUtils.create_custom_gem_shape(
+		lowcrouchHullHeight,
+		playerWidth / 2,
+		playerSides,
+		playerTipAngle
+	)
+	%lowcrouchHull.position.x = 0
+	%lowcrouchHull.position.y = (playerHeight * playerStepHeightCoef) + (lowcrouchHullHeight / 2) - tip_height
+	%lowcrouchHull.position.z = 0
+	%lowcrouchHull.shape.margin = 0
+	
 	%uncrouchShape.enabled = false
 	%uncrouchShape.add_exception(self)
 	%uncrouchShape.shape = mathUtils.create_custom_gem_shape(
-		uncrouchShapeHeight,
+		justTheTipsHeight,
 		playerWidth / 2,
 		playerSides,
 		playerTipAngle
@@ -244,6 +259,21 @@ func _player_assembly() -> void:
 	%uncrouchShape.target_position.x = 0
 	%uncrouchShape.target_position.y = standHullHeight - crouchHullHeight
 	%uncrouchShape.target_position.z = 0
+	
+	%unlowcrouchShape.enabled = false
+	%unlowcrouchShape.add_exception(self)
+	%unlowcrouchShape.shape = mathUtils.create_custom_gem_shape(
+		justTheTipsHeight,
+		playerWidth / 2,
+		playerSides,
+		playerTipAngle
+	)
+	%unlowcrouchShape.position.x = 0
+	%unlowcrouchShape.position.y = (playerHeight * playerStepHeightCoef) + lowcrouchHullHeight - (tip_height * 2)
+	%unlowcrouchShape.position.z = 0
+	%unlowcrouchShape.target_position.x = 0
+	%unlowcrouchShape.target_position.y = crouchHullHeight - lowcrouchHullHeight
+	%unlowcrouchShape.target_position.z = 0
 	
 	_create_ray_ring(
 		"legRay",
@@ -357,6 +387,13 @@ func _mouse_handler(event:InputEvent) -> void:
 ### CAMEFFECTS ###
 #########################################################################################################################################
 
+func _cameffects_handler(delta:float) -> void:
+	_debug_tpp_transitioner(delta)
+	_stance_cam_transitioner(delta)
+	_zoom_cam_transitioner(delta)
+	_view_roll(delta)
+	return
+
 func _debug_tpp_transitioner(delta:float) -> void:
 	var playerTPPOffset:Vector3 = Vector3(playerTPPOffsetX,playerTPPOffsetY,playerTPPOffsetZ)
 	if ACTIONS.thirdperson:
@@ -368,12 +405,18 @@ func _debug_tpp_transitioner(delta:float) -> void:
 func _stance_cam_transitioner(delta:float) -> void:
 	var camStandingHeight = playerHeight * playerHeadEyesHeightCoef
 	var camCrouchAdjust = playerHeight - (playerHeight * playerCrouchHeightCoef)
+	var camLowCrouchAdjust = playerHeight - (playerHeight * playerLowCrouchHeightCoef)
 	var camCrouchingHeight = camStandingHeight - camCrouchAdjust
-	if crouchState in [CROUCH_STATE.CROUCHING, CROUCH_STATE.CROUCHED]:
+	var camLowCrouchingHeight = camStandingHeight - camLowCrouchAdjust
+	
+	if targetStanceState in [STANCE_STATE.CROUCHED]:
 		%headNeck.position.y = mathUtils.lerp_toward(%headNeck.position.y,camCrouchingHeight,playerCrouchSpeed*delta,camCrouchingHeight+(camCrouchAdjust*0.10))
+	elif targetStanceState in [STANCE_STATE.LOWCROUCHED]:
+		%headNeck.position.y = mathUtils.lerp_toward(%headNeck.position.y,camLowCrouchingHeight,playerCrouchSpeed*delta,camLowCrouchingHeight+(camLowCrouchAdjust*0.10))
 	else:
 		%headNeck.position.y = mathUtils.lerp_toward(%headNeck.position.y,camStandingHeight,playerCrouchSpeed*delta,camStandingHeight-(camCrouchAdjust*0.10))
-	camCrouchProgressCoef = snapped(inverse_lerp(camStandingHeight,camCrouchingHeight,%headNeck.position.y),0.01)
+	camCrouchProgressCoef = clamp(snapped(inverse_lerp(camStandingHeight,camCrouchingHeight,%headNeck.position.y),0.01),0.0,1.0)
+	camLowCrouchProgressCoef = clamp(snapped(inverse_lerp(camCrouchingHeight,camLowCrouchingHeight,%headNeck.position.y),0.01),0.0,1.0)
 	return
 
 func _zoom_cam_transitioner(delta:float) -> void:
@@ -400,6 +443,9 @@ func _zoom_cam_transitioner(delta:float) -> void:
 		else:
 			zoomState = ZOOM_STATE.NONE
 	zoomFactor = snapped(noZoom / %headEyes.fov,0.1)
+	return
+
+func _view_roll(delta:float) -> void:
 	return
 
 ### HELPER FUNCTIONS ###
@@ -439,20 +485,22 @@ func _noclip_movement_handler(delta:float) -> void:
 func _on_movestate_transition(oldState:MOVEMENT_STATE, newState:MOVEMENT_STATE) -> void:
 	# noclip resetters
 	if newState == MOVEMENT_STATE.NOCLIP:
-		jumpState = JUMP_STATE.NONE
-		crouchState = CROUCH_STATE.NONE
+		stanceState = STANCE_STATE.NONE
 		%standHull.disabled = true
 		%crouchHull.disabled = true
+		%lowcrouchHull.disabled = true
 		%uncrouchShape.enabled = false
+		%unlowcrouchShape.enabled = false
 		for legRay in legRays["IDs"]:
 			legRay.enabled = false
 		%waterRay.enabled = false
 	if oldState == MOVEMENT_STATE.NOCLIP:
+		stanceState = STANCE_STATE.NONE
 		%standHull.disabled = false
-		%crouchHull.disabled = true
 		for legRay in legRays["IDs"]:
 			legRay.enabled = true
 		%waterRay.enabled = true
+	
 	# jumping
 	if oldState == MOVEMENT_STATE.AERIAL and newState == MOVEMENT_STATE.GROUNDED:
 		jumpState = JUMP_STATE.LANDING
@@ -471,18 +519,28 @@ func _on_jumpstate_transition(oldState:JUMP_STATE, newState:JUMP_STATE) -> void:
 		jumpLockout = physJumpRecoverTime
 	return
 
-func _on_crouchstate_transition(oldState:CROUCH_STATE, newState:CROUCH_STATE) -> void:
-	if newState == CROUCH_STATE.CROUCHED:
-		%standHull.disabled = true
-		%crouchHull.disabled = false
-		%uncrouchShape.enabled = true
-	else:
+func _on_stancestate_transition(oldState:STANCE_STATE, newState:STANCE_STATE) -> void:
+	if newState in [STANCE_STATE.NONE]:
 		%standHull.disabled = false
 		%crouchHull.disabled = true
+		%lowcrouchHull.disabled = true
 		%uncrouchShape.enabled = false
+		%unlowcrouchShape.enabled = false
+	if newState in [STANCE_STATE.CROUCHED]:
+		%standHull.disabled = true
+		%crouchHull.disabled = false
+		%lowcrouchHull.disabled = true
+		%uncrouchShape.enabled = true
+		%unlowcrouchShape.enabled = false
+	if newState in [STANCE_STATE.LOWCROUCHED]:
+		%standHull.disabled = true
+		%crouchHull.disabled = true
+		%lowcrouchHull.disabled = false
+		%uncrouchShape.enabled = true
+		%unlowcrouchShape.enabled = true
 	return
 
-func _stance_manager(delta:float) -> void:
+func _state_manager(delta:float) -> void:
 	# movement states
 	if ACTIONS.noclip:
 		moveState = MOVEMENT_STATE.NOCLIP
@@ -503,15 +561,52 @@ func _stance_manager(delta:float) -> void:
 	if clamberLockout > 0:
 		clamberLockout = max(clamberLockout - delta,0)
 	
-	# crouching
-	if ACTIONS.crouch and _can_crouch() and camCrouchProgressCoef < 1:
-		crouchState = CROUCH_STATE.CROUCHING
-	elif not ACTIONS.crouch and _can_stand() and camCrouchProgressCoef > 0:
-		crouchState = CROUCH_STATE.UNCROUCHING
-	elif camCrouchProgressCoef == 1 and _can_crouch():
-		crouchState = CROUCH_STATE.CROUCHED
+	# crouching, low-crouching
+	if not moveState in [MOVEMENT_STATE.NOCLIP]:
+		# target state handler
+		if stanceState in [STANCE_STATE.LOWCROUCHED]:
+			# up
+			if not ACTIONS.walk and _can_crouch():
+				if not ACTIONS.crouch and _can_stand():
+					targetStanceState = STANCE_STATE.NONE
+				else:
+					targetStanceState = STANCE_STATE.CROUCHED
+		if stanceState in [STANCE_STATE.CROUCHED]:
+			# up
+			if not ACTIONS.crouch and _can_stand():
+				targetStanceState = STANCE_STATE.NONE
+			# down
+			if ACTIONS.walk:
+				targetStanceState = STANCE_STATE.LOWCROUCHED
+		if stanceState in [STANCE_STATE.NONE]:
+			# down
+			if ACTIONS.crouch:
+				if ACTIONS.walk:
+					targetStanceState = STANCE_STATE.LOWCROUCHED
+				else:
+					targetStanceState = STANCE_STATE.CROUCHED
+		
+		# stance state handler
+		if targetStanceState in [STANCE_STATE.NONE]:
+			# up
+			if stanceState in [STANCE_STATE.CROUCHED] and _can_stand():
+				stanceState = STANCE_STATE.NONE
+			if stanceState in [STANCE_STATE.LOWCROUCHED] and _can_crouch():
+				stanceState = STANCE_STATE.CROUCHED
+		if targetStanceState in [STANCE_STATE.CROUCHED]:
+			# up
+			if stanceState in [STANCE_STATE.LOWCROUCHED] and _can_crouch():
+				stanceState = STANCE_STATE.CROUCHED
+			# down
+			if stanceState in [STANCE_STATE.NONE] and camCrouchProgressCoef == 1:
+				stanceState = STANCE_STATE.CROUCHED
+		if targetStanceState in [STANCE_STATE.LOWCROUCHED]:
+			# down
+			if stanceState in [STANCE_STATE.CROUCHED,STANCE_STATE.NONE] and camLowCrouchProgressCoef == 1:
+				stanceState = STANCE_STATE.LOWCROUCHED
 	else:
-		crouchState = CROUCH_STATE.NONE
+		stanceState = STANCE_STATE.NONE
+		targetStanceState = STANCE_STATE.NONE
 	
 	return
 
@@ -539,16 +634,17 @@ func _grounded_locomotion(delta:float) -> void:
 	
 	# next, we determine the speed the player wants to move at
 	var targetMoveSpeedCoef:float
-	if ACTIONS.sprint and not crouchState in [CROUCH_STATE.CROUCHING, CROUCH_STATE.CROUCHED]:
-		targetMoveSpeedCoef = physSprintSpeedCoef
-	elif ACTIONS.walk and crouchState in [CROUCH_STATE.CROUCHING,CROUCH_STATE.CROUCHED]:
-		targetMoveSpeedCoef = physSlowCrouchSpeedCoef
-	elif crouchState in [CROUCH_STATE.CROUCHING,CROUCH_STATE.CROUCHED]:
+	if targetStanceState in [STANCE_STATE.NONE]:
+		if ACTIONS.sprint:
+			targetMoveSpeedCoef = physSprintSpeedCoef
+		elif ACTIONS.walk:
+			targetMoveSpeedCoef = physWalkSpeedCoef
+		else:
+			targetMoveSpeedCoef = 1.0
+	if targetStanceState in [STANCE_STATE.CROUCHED]:
 		targetMoveSpeedCoef = physCrouchSpeedCoef
-	elif ACTIONS.walk:
-		targetMoveSpeedCoef = physWalkSpeedCoef
-	else:
-		targetMoveSpeedCoef = 1.0
+	if targetStanceState in [STANCE_STATE.LOWCROUCHED]:
+		targetMoveSpeedCoef = physLowCrouchSpeedCoef
 	
 	# now, we need to account for slopes, which (usually) slow the player down when ascending, and speed them up while descending
 	var slopeSpeedCoef:float = 1.0
@@ -658,14 +754,15 @@ func _aerial_locomotion(delta:float) -> void:
 	
 	# next, we determine the speed the player wants to move at (ignoring sprint, since the player cannot sprint in the air)
 	var targetMoveSpeedCoef:float
-	if ACTIONS.walk and crouchState in [CROUCH_STATE.CROUCHING,CROUCH_STATE.CROUCHED]:
-		targetMoveSpeedCoef = physSlowCrouchSpeedCoef
-	elif crouchState in [CROUCH_STATE.CROUCHING,CROUCH_STATE.CROUCHED]:
+	if targetStanceState in [STANCE_STATE.NONE]:
+		if ACTIONS.walk:
+			targetMoveSpeedCoef = physWalkSpeedCoef
+		else:
+			targetMoveSpeedCoef = 1.0
+	if targetStanceState in [STANCE_STATE.CROUCHED]:
 		targetMoveSpeedCoef = physCrouchSpeedCoef
-	elif ACTIONS.walk:
-		targetMoveSpeedCoef = physWalkSpeedCoef
-	else:
-		targetMoveSpeedCoef = 1.0
+	if targetStanceState in [STANCE_STATE.LOWCROUCHED]:
+		targetMoveSpeedCoef = physLowCrouchSpeedCoef
 	
 	# calculate the final target speed
 	var targetSpd:float = targetMoveSpeedCoef * physBaseAirSpeed
@@ -751,7 +848,7 @@ func _swimming_locomotion(delta:float) -> void:
 
 	# since the player is swimming, we want them to sink if they're not actively moving.
 	var stoppedDownforce:float
-	if currentSpd < physBaseSwimSpeed * physSlowCrouchSpeedCoef:
+	if currentSpd < physBaseSwimSpeed * physLowCrouchSpeedCoef:
 		stoppedDownforce = 0.7
 	else:
 		stoppedDownforce = 1.0
@@ -766,7 +863,7 @@ func _swimming_surface_cling(delta:float) -> void:
 	## the player will attempt to keep their head above water while they are swimming.
 	## from a technical perspective, this is when the player's waterProbe is underwater, but the waterRay (and thus the camera) isn't.
 	## the force responsible for this can be easily overpowered by simply swimming down, but also by crouching.
-	if %waterRay.is_colliding() and crouchState == CROUCH_STATE.NONE:
+	if %waterRay.is_colliding() and stanceState == STANCE_STATE.NONE:
 		var midpoint:float = (%waterRay.position.y - (playerHeight * playerSwimHeightCoef)) / %waterRay.target_position.length()
 		var clingAccel:float = physSwimClingHeightPID.update(midpoint,mathUtils.rangefinder(%waterRay),delta)
 		var force:Vector3
@@ -779,7 +876,7 @@ func _swimming_ledge_clamber(delta:float) -> void:
 		if _is_clamberable_ledge():
 			clamberLockout = physSwimClamberCooldown
 			var force:Vector3
-			force.y = physSwimClamberStrength if not crouchState == CROUCH_STATE.CROUCHED else physSwimClamberStrength * playerCrouchHeightCoef
+			force.y = physSwimClamberStrength if not stanceState == STANCE_STATE.CROUCHED else physSwimClamberStrength * playerCrouchHeightCoef
 			self.apply_impulse(force * self.mass)
 	just_entered_water = false
 	return
@@ -806,7 +903,7 @@ func _noclip_locomotion(delta:float) -> void:
 	if ACTIONS.sprint:
 		targetMoveSpeedCoef = physSprintSpeedCoef
 	elif ACTIONS.walk:
-		targetMoveSpeedCoef = physSlowCrouchSpeedCoef
+		targetMoveSpeedCoef = physLowCrouchSpeedCoef
 	else:
 		targetMoveSpeedCoef = 1.0
 	
@@ -842,14 +939,12 @@ func _noclip_locomotion(delta:float) -> void:
 ### HELPER FUNCTIONS ####################################################################################################################
 
 func _can_stand() -> bool:
-	if moveState == MOVEMENT_STATE.NOCLIP:
-		return false
 	if %uncrouchShape.is_colliding():
 		return false
 	return true
 
 func _can_crouch() -> bool:
-	if moveState == MOVEMENT_STATE.NOCLIP:
+	if %unlowcrouchShape.is_colliding():
 		return false
 	return true
 
@@ -860,7 +955,7 @@ func _is_on_floor() -> bool:
 		if moveState == MOVEMENT_STATE.AERIAL: # if the player is aerial, and...
 			if legRays["shortest ray"] >= (physStepTargetHeightCoef+(get_gravity().length()/physStepHeightPID.proportional)): # ...none of their legRays aren't at their midpoint, or...
 				return false
-			if linear_velocity.y - legRays["surface velocity"].y >= 0: # ...if they aren't moving downwards relative to the surface they're touching (to prevent the player from "schlooping" to the ground when jumping up from a lower surface)
+			if linear_velocity.y - legRays["surface velocity"].y >= 0.05: # ...if they aren't moving downwards relative to the surface they're touching (to prevent the player from "schlooping" to the ground when jumping up from a lower surface)
 				return false
 			return true
 		elif moveState == MOVEMENT_STATE.SWIMMING and legRays["shortest ray"] >= physStepTargetHeightCoef: # swimming hover only applies upward acceleration, so anything past 50% needs to be ignored.
@@ -1000,7 +1095,7 @@ func _get_water_slowdown_coef() -> float:
 
 func _is_clamberable_ledge() -> bool:
 	var forward:Vector3 = Vector3.UP.cross(%headPivot.global_basis.x).normalized() * playerWidth
-	var lift:Vector3 = Vector3.UP * playerHeight * 0.75 if not crouchState == CROUCH_STATE.CROUCHED else Vector3.UP * playerHeight * playerCrouchHeightCoef * 0.75
+	var lift:Vector3 = Vector3.UP * playerHeight * 0.75 if not stanceState == STANCE_STATE.CROUCHED else Vector3.UP * playerHeight * playerCrouchHeightCoef * 0.75
 	var body:RID = get_rid()
 	var test := PhysicsTestMotionParameters3D.new()
 	var result := PhysicsTestMotionResult3D.new()
@@ -1032,3 +1127,8 @@ func _is_clamberable_ledge() -> bool:
 #########################################################################################################################################
 ### INTERACTION ###
 #########################################################################################################################################
+
+func _try_interact() -> void:
+	if ACTIONS.interact and (%interactRay.is_colliding() or %interactShape.is_colliding()):
+		pass
+	return

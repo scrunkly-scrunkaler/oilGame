@@ -1,6 +1,7 @@
 extends Node
 
 var DEFAULT_SETTINGS:Dictionary = {}
+var _preference_range_hints:Dictionary = {}
 
 #########################################################################################################################################
 ### ALL SETTINGS (except keybinds, which are generated separately) ###
@@ -8,10 +9,13 @@ var DEFAULT_SETTINGS:Dictionary = {}
 
 # ensure all settings have an @export tag and a corresponding @export_group.
 @export_group("mouse")
-@export var sensitivity:float = 2.5
+@export_range(0.0,6.0,0.01,"or_greater") var sensitivity:float = 2.50
+
+@export_group("visual")
+@export_range(50.0,90.0,0.1) var player_fov:float = 74.0
+@export_range(0.0,2.0,0.1) var view_roll_intensity:float = 1.0
 
 @export_group("gameplay")
-@export var player_fov:float = 74.0
 @export var toggle_aim:bool = false
 @export var toggle_crouch:bool = false
 @export var toggle_sprint:bool = false
@@ -43,6 +47,10 @@ func _get_defaults() -> void:
 		if not DEFAULT_SETTINGS.has(section):
 			DEFAULT_SETTINGS[section] = {}
 		DEFAULT_SETTINGS[section][property["name"]] = get(property["name"])
+		if property["hint"] == PROPERTY_HINT_RANGE:
+			if not _preference_range_hints.has(section):
+				_preference_range_hints[section] = {}
+			_preference_range_hints[section][property["name"]] = property["hint_string"]
 
 #########################################################################################################################################
 ### SAVING & LOADING SETTINGS ###
@@ -79,7 +87,7 @@ func load_preferences() -> void:
 			else:
 				var playerValue = playerPreferences.get_value(section, key)
 				# since we're pulling this value from the .cfg file, we need to verify that the preference is actually valid and not some bullshit the user wrote in themselves.
-				if not _preference_is_valid(section, playerValue, defaultValue):
+				if not _preference_is_valid(section, key, playerValue, defaultValue):
 					push_warning("The set value for %s is invalid! Replacing with default value..." % key)
 					playerPreferences.set_value(section, key, defaultValue)
 	
@@ -119,13 +127,13 @@ func save_preferences() -> void:
 
 ### HELPER FUNCTIONS ###
 
-func _preference_is_valid(section:String, value, defaultValue) -> bool:
+func _preference_is_valid(section:String, key:String, value, defaultValue) -> bool:
 	# compare the player's set preference against it's default value. If the player's preference isn't valid (in any of the many ways this is possible), return false.
 	match typeof(defaultValue):
 		TYPE_BOOL:
 			return value is bool
 		TYPE_INT:
-			return value is int
+			return value is int and _preference_is_in_range(section, key, value)
 		TYPE_FLOAT:
 			if not (value is float or value is int):
 				return false
@@ -133,7 +141,7 @@ func _preference_is_valid(section:String, value, defaultValue) -> bool:
 				return false
 			if section == "deadzones":
 				return value >= 0.0 and value <= 1.0
-			return true
+			return _preference_is_in_range(section, key, value)
 		TYPE_ARRAY:
 			if not (value is Array):
 				return false
@@ -145,3 +153,19 @@ func _preference_is_valid(section:String, value, defaultValue) -> bool:
 						return false
 			return true
 	return false
+
+func _preference_is_in_range(section:String, key:String, value:float) -> bool:
+	var section_hints:Dictionary = _preference_range_hints.get(section, {})
+	if not section_hints.has(key):
+		return true
+
+	var hint_string:String = section_hints[key]
+	var range_parts:PackedStringArray = hint_string.split(",")
+	var lower_bound:float = range_parts[0].to_float()
+	var upper_bound:float = range_parts[1].to_float()
+	var options:PackedStringArray = range_parts.slice(2)
+	if "radians_as_degrees" in options:
+		lower_bound = deg_to_rad(lower_bound)
+		upper_bound = deg_to_rad(upper_bound)
+
+	return (value >= lower_bound or "or_less" in options) and (value <= upper_bound or "or_greater" in options)
