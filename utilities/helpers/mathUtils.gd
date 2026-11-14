@@ -15,7 +15,9 @@ static func lerp_toward(from, to, weight:float, threshold):
 	# move_toward()
 	else:
 		var value = from + (to - threshold) * weight
-		return to if abs(to - value) > abs(to - from) else value
+		if typeof(value) in [TYPE_VECTOR2, TYPE_VECTOR3, TYPE_VECTOR4]:
+			return value.clamp(from.min(to), from.max(to)) # prevent overshoots by clamping the output
+		return clamp(value, min(from, to), max(from, to)) # prevent overshoots by clamping the output
 		
 ## emulates how rangefinders work in Garry's Mod. returns a raycast's collision point as a coefficient of it's total breadth. [br]
 ## so a raycast colliding with an object at the very end of it's tip will return ~1.0, while a collision at it's base will return ~0.0

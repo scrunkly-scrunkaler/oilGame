@@ -3,8 +3,16 @@ class_name actionset_INGAME
 
 static func input_gatherer() -> void:
 	# basic movement
-	ACTIONS.axisFWDBCK = Input.get_action_strength("Forward") - Input.get_action_strength("Backward")
-	ACTIONS.axisLFTRGT = Input.get_action_strength("Left") - Input.get_action_strength("Right")
+	ACTIONS.forward = Input.get_action_strength("Move Forward")
+	ACTIONS.backward = Input.get_action_strength("Move Backward")
+	ACTIONS.left = Input.get_action_strength("Move Left")
+	ACTIONS.right = Input.get_action_strength("Move Right")
+	ACTIONS.up = Input.get_action_strength("Jump")
+	ACTIONS.down = Input.get_action_strength("Crouch")
+	
+	
+	ACTIONS.axisFWDBCK = Input.get_action_strength("Move Forward") - Input.get_action_strength("Move Backward")
+	ACTIONS.axisLFTRGT = Input.get_action_strength("Move Left") - Input.get_action_strength("Move Right")
 	ACTIONS.axisUPDOWN = Input.get_action_strength("Jump") - Input.get_action_strength("Crouch")
 	
 	# movement modifiers

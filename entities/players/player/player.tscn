@@ -19,6 +19,7 @@ height = 0.525
 radius = 0.25
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_1am2m"]
+resource_local_to_scene = true
 height = 0.1
 radius = 0.05
 
@@ -43,7 +44,7 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8757198, 0)
 shape = SubResource("CapsuleShape3D_1am2m")
 
-[node name="uncrouchHull" type="ShapeCast3D" parent="." unique_id=1476317885]
+[node name="uncrouchShape" type="ShapeCast3D" parent="." unique_id=1476317885]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.488, 0)
 shape = SubResource("CylinderShape3D_ghobn")

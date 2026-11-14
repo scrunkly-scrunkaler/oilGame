@@ -12,7 +12,7 @@ func _ready() -> void:
 	process_physics_priority = -100 # Gathering and interpreting player input needs to be the very first thing that happens on every physics tick; Everything else can come later.
 	return
 
-func _process(_delta:float) -> void:
+func _physics_process(_delta:float) -> void:
 	match currentState:
 		INPUTSTATE.INGAME:
 			actionset_INGAME.input_gatherer()

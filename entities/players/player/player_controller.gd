@@ -81,7 +81,9 @@ var zoomSpeed:float = 10.0					# (def: 10.0) the rate at which the player transi
 var interactReach:float = 1.9			# (def: 1.9) the maximum distance from which the player can interact with an interactable (in meters)
 var interactAssistCoef:float = 0.028	# (def: 0.028) the coeffiecient that dictates the size of the player's shapecast interaction assister
 
-var physSwimHeightPID = PID.new(50,0,1) # (def: 0,0,0) the player clings to the surface of the water while they're swimming via a PID loop. Dont touch this unless you know what you're doing.
+var physSwimClingHeightPID = PID.new(50,0,1) # (def: 0,0,0) the player clings to the surface of the water while they're swimming via a PID loop. Dont touch this unless you know what you're doing.
+var physSwimClamberStrength:float = 10	# (def: 10.0) the upward impulse applied when the player attempts to clamber out of the water (in meters per second)
+var physSwimClamberCooldown:float = 2.0	# (def: 2.0) the cooldown period before another clamber can be attempted (in seconds)
 
 ### intermediaries ###
 
@@ -127,6 +129,8 @@ var camCrouchProgressCoef:float = 0
 var zoomFactor:float = 1.0
 var zoomStep:int = 0
 var hoverImpulse:float = 0.0
+var clamberLockout:float = 0
+var just_entered_water:bool = false
 
 #########################################################################################################################################
 ### ENGINE CALLBACKS ###
@@ -145,13 +149,13 @@ func _unhandled_input(event:InputEvent) -> void:
 	_mouse_handler(event)
 	return
 
-func _process(delta:float) -> void:
+func _physics_process(delta:float) -> void:
+	# cam effects
 	_debug_tpp_transitioner(delta)
 	_stance_cam_transitioner(delta)
 	_zoom_cam_transitioner(delta)
-	return
-
-func _physics_process(delta:float) -> void:
+	
+	# movement
 	_update_rays()
 	_stance_manager(delta)
 	match moveState:
@@ -201,7 +205,7 @@ func _player_assembly() -> void:
 	var tip_height:float = tan(deg_to_rad(playerTipAngle)) * apothem
 	var standHullHeight = playerHeight - (playerHeight * playerStepHeightCoef) + tip_height
 	var crouchHullHeight = (playerHeight * playerCrouchHeightCoef) - (playerHeight * playerStepHeightCoef) + tip_height
-	var uncrouchHullHeight =  (tip_height * 2)
+	var uncrouchShapeHeight =  (tip_height * 2)
 	%standHull.disabled = false
 	%standHull.shape = mathUtils.create_custom_gem_shape(
 		standHullHeight,
@@ -226,19 +230,20 @@ func _player_assembly() -> void:
 	%crouchHull.position.z = 0
 	%crouchHull.shape.margin = 0
 	
-	%uncrouchHull.enabled = false
-	%uncrouchHull.shape = mathUtils.create_custom_gem_shape(
-		uncrouchHullHeight,
+	%uncrouchShape.enabled = false
+	%uncrouchShape.add_exception(self)
+	%uncrouchShape.shape = mathUtils.create_custom_gem_shape(
+		uncrouchShapeHeight,
 		playerWidth / 2,
 		playerSides,
 		playerTipAngle
 	)
-	%uncrouchHull.position.x = 0
-	%uncrouchHull.position.y = (playerHeight * playerStepHeightCoef) + crouchHullHeight - (tip_height * 2)
-	%uncrouchHull.position.z = 0
-	%uncrouchHull.target_position.x = 0
-	%uncrouchHull.target_position.y = standHullHeight - crouchHullHeight
-	%uncrouchHull.target_position.z = 0
+	%uncrouchShape.position.x = 0
+	%uncrouchShape.position.y = (playerHeight * playerStepHeightCoef) + crouchHullHeight - (tip_height * 2)
+	%uncrouchShape.position.z = 0
+	%uncrouchShape.target_position.x = 0
+	%uncrouchShape.target_position.y = standHullHeight - crouchHullHeight
+	%uncrouchShape.target_position.z = 0
 	
 	_create_ray_ring(
 		"legRay",
@@ -252,11 +257,13 @@ func _player_assembly() -> void:
 	)
 	
 	# interaction nodes
+	%interactRay.enabled = true
 	%interactRay.add_exception(self)
 	%interactRay.target_position.x = 0
 	%interactRay.target_position.y = -interactReach
 	%interactRay.target_position.z = 0
 	
+	%interactShape.enabled = true
 	%interactShape.add_exception(self)
 	%interactShape.shape.radius = playerHeight * interactAssistCoef
 	%interactShape.shape.height = 0.1
@@ -266,6 +273,7 @@ func _player_assembly() -> void:
 	
 	# water detection
 	%waterRay.enabled = true
+	%waterRay.add_exception(self)
 	%waterRay.position.x = 0
 	%waterRay.position.y = (playerHeight * playerHeadEyesHeightCoef) + playerHeadOffsetY
 	%waterRay.position.z = 0
@@ -403,6 +411,8 @@ func _can_zoom() -> bool:
 ### MOVEMENT ###
 #########################################################################################################################################
 
+# each of the functions in these handlers represents a different movement archetype, which can be freely plucked out / re-added as desired.
+# order DOES somewhat matter, though, so if you pull something out, make sure to put it back in the same place.
 func _grounded_movement_handler(delta:float) -> void:
 	_grounded_slope_repel()
 	_grounded_locomotion(delta)
@@ -416,6 +426,7 @@ func _aerial_movement_handler(delta:float) -> void:
 func _swimming_movement_handler(delta:float) -> void:
 	_swimming_locomotion(delta)
 	_swimming_surface_cling(delta)
+	_swimming_ledge_clamber(delta)
 	return
 
 func _treading_movement_handler(delta:float) -> void:
@@ -432,7 +443,7 @@ func _on_movestate_transition(oldState:MOVEMENT_STATE, newState:MOVEMENT_STATE) 
 		crouchState = CROUCH_STATE.NONE
 		%standHull.disabled = true
 		%crouchHull.disabled = true
-		%uncrouchHull.enabled = false
+		%uncrouchShape.enabled = false
 		for legRay in legRays["IDs"]:
 			legRay.enabled = false
 		%waterRay.enabled = false
@@ -445,6 +456,10 @@ func _on_movestate_transition(oldState:MOVEMENT_STATE, newState:MOVEMENT_STATE) 
 	# jumping
 	if oldState == MOVEMENT_STATE.AERIAL and newState == MOVEMENT_STATE.GROUNDED:
 		jumpState = JUMP_STATE.LANDING
+	
+	#swimming
+	if newState == MOVEMENT_STATE.SWIMMING:
+		just_entered_water = true
 	return
 
 func _on_jumpstate_transition(oldState:JUMP_STATE, newState:JUMP_STATE) -> void:
@@ -460,11 +475,11 @@ func _on_crouchstate_transition(oldState:CROUCH_STATE, newState:CROUCH_STATE) ->
 	if newState == CROUCH_STATE.CROUCHED:
 		%standHull.disabled = true
 		%crouchHull.disabled = false
-		%uncrouchHull.enabled = true
+		%uncrouchShape.enabled = true
 	else:
 		%standHull.disabled = false
 		%crouchHull.disabled = true
-		%uncrouchHull.enabled = false
+		%uncrouchShape.enabled = false
 	return
 
 func _stance_manager(delta:float) -> void:
@@ -479,10 +494,14 @@ func _stance_manager(delta:float) -> void:
 		moveState = MOVEMENT_STATE.AERIAL
 	
 	# jumping
-	if jumpLockout > 0.0:
+	if jumpLockout > 0:
 		jumpLockout = max(jumpLockout - delta,0.0)
 	if not jumpLockout:
 		jumpState = JUMP_STATE.NONE
+	
+	# swim ledge clambering
+	if clamberLockout > 0:
+		clamberLockout = max(clamberLockout - delta,0)
 	
 	# crouching
 	if ACTIONS.crouch and _can_crouch() and camCrouchProgressCoef < 1:
@@ -744,12 +763,25 @@ func _swimming_locomotion(delta:float) -> void:
 	return
 
 func _swimming_surface_cling(delta:float) -> void:
+	## the player will attempt to keep their head above water while they are swimming.
+	## from a technical perspective, this is when the player's waterProbe is underwater, but the waterRay (and thus the camera) isn't.
+	## the force responsible for this can be easily overpowered by simply swimming down, but also by crouching.
 	if %waterRay.is_colliding() and crouchState == CROUCH_STATE.NONE:
 		var midpoint:float = (%waterRay.position.y - (playerHeight * playerSwimHeightCoef)) / %waterRay.target_position.length()
-		var clingAccel:float = physSwimHeightPID.update(midpoint,mathUtils.rangefinder(%waterRay),delta)
+		var clingAccel:float = physSwimClingHeightPID.update(midpoint,mathUtils.rangefinder(%waterRay),delta)
 		var force:Vector3
 		force.y = clingAccel
 		self.apply_force(force * self.mass)
+	return
+
+func _swimming_ledge_clamber(delta:float) -> void:
+	if (ACTIONS.jump or ACTIONS.up > 0.5) and %waterRay.is_colliding() and just_entered_water and clamberLockout == 0:
+		if _is_clamberable_ledge():
+			clamberLockout = physSwimClamberCooldown
+			var force:Vector3
+			force.y = physSwimClamberStrength if not crouchState == CROUCH_STATE.CROUCHED else physSwimClamberStrength * playerCrouchHeightCoef
+			self.apply_impulse(force * self.mass)
+	just_entered_water = false
 	return
 
 #### TREADING ###########################################################################################################################
@@ -812,7 +844,7 @@ func _noclip_locomotion(delta:float) -> void:
 func _can_stand() -> bool:
 	if moveState == MOVEMENT_STATE.NOCLIP:
 		return false
-	if %uncrouchHull.is_colliding():
+	if %uncrouchShape.is_colliding():
 		return false
 	return true
 
@@ -824,19 +856,21 @@ func _can_crouch() -> bool:
 func _is_on_floor() -> bool:
 	if jumpState == JUMP_STATE.JUMPING:
 		return false
-	for legRay in legRays["IDs"]:
-		var floorNormal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
-		if legRay.is_colliding() and floorNormal <= physMaxFloorAng:
-			if moveState == MOVEMENT_STATE.AERIAL and legRays["shortest ray"] >= (physStepTargetHeightCoef+(get_gravity().length() / physStepHeightPID.proportional)):
+	if not legRays["contacts"].is_empty(): # if at least one legRay is touching a valid, walkable surface
+		if moveState == MOVEMENT_STATE.AERIAL: # if the player is aerial, and...
+			if legRays["shortest ray"] >= (physStepTargetHeightCoef+(get_gravity().length()/physStepHeightPID.proportional)): # ...none of their legRays aren't at their midpoint, or...
 				return false
-			elif moveState == MOVEMENT_STATE.SWIMMING and legRays["shortest ray"] >= physStepTargetHeightCoef:
+			if linear_velocity.y - legRays["surface velocity"].y >= 0: # ...if they aren't moving downwards relative to the surface they're touching (to prevent the player from "schlooping" to the ground when jumping up from a lower surface)
 				return false
-			else:
-				return true
+			return true
+		elif moveState == MOVEMENT_STATE.SWIMMING and legRays["shortest ray"] >= physStepTargetHeightCoef: # swimming hover only applies upward acceleration, so anything past 50% needs to be ignored.
+			return false
+		else:
+			return true
 	return false
 
 func _is_in_water() -> bool:
-	var query := PhysicsPointQueryParameters3D.new()
+	var query := PhysicsPointQueryParameters3D.new() # our waterProbe is a single node3D attached to the player. we query that node using intersect_point() to determine when it's inside a water volume.
 	query.position = %waterProbe.global_position
 	query.collision_mask = 1 << 1 # Layer 2: Water
 	query.collide_with_bodies = true
@@ -866,8 +900,8 @@ func _update_rays() -> void:
 	surfaceVelocity = surfaceVelocity / validRays if validRays > 0 else Vector3(0,0,0)
 	legRays["shortest ray"] = minHeight
 	legRays["average normal"] = avgNormal
-	legRays["virtual normal"] = _get_virtual_normal()
 	legRays["contacts"] = contacts
+	legRays["virtual normal"] = _get_virtual_normal()
 	legRays["surface velocity"] = surfaceVelocity
 	return
 
@@ -879,10 +913,8 @@ func _get_virtual_normal() -> Vector3:
 	
 	# first, gather each valid collision point into a new array
 	var points:Array[Vector3] = []
-	for legRay:RayCast3D in legRays["IDs"]:
-		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
-		if legRay.is_colliding() and normal <= physMaxFloorAng:
-			points.append(to_local(legRay.get_collision_point()))
+	for contact in legRays["contacts"]:
+		points.append(to_local(contact))
 	if points.size() < 3: # if there aren't enough valid points, return the next best thing instead.
 		return legRays["average normal"]
 	
@@ -965,6 +997,37 @@ func _get_water_slowdown_coef() -> float:
 	if not %waterRay.enabled or not %waterRay.is_colliding():
 		return 1.0
 	return lerp(physGroundWaterSlowCoef,1.0,mathUtils.rangefinder(%waterRay))
+
+func _is_clamberable_ledge() -> bool:
+	var forward:Vector3 = Vector3.UP.cross(%headPivot.global_basis.x).normalized() * playerWidth
+	var lift:Vector3 = Vector3.UP * playerHeight * 0.75 if not crouchState == CROUCH_STATE.CROUCHED else Vector3.UP * playerHeight * playerCrouchHeightCoef * 0.75
+	var body:RID = get_rid()
+	var test := PhysicsTestMotionParameters3D.new()
+	var result := PhysicsTestMotionResult3D.new()
+	
+	# find a ledge in front of the player
+	test.from = global_transform
+	test.motion = forward
+	if not PhysicsServer3D.body_test_motion(body, test, result):
+		return false
+	if rad_to_deg(result.get_collision_normal().angle_to(Vector3(0,1,0))) <= physMaxFloorAng:
+		return false
+	
+	# check the space above the player and the ledge to confirm there's enough room for them to fit
+	test.motion = lift
+	if PhysicsServer3D.body_test_motion(body, test):
+		return false
+	test.from = test.from.translated(lift)
+	test.motion = forward
+	if PhysicsServer3D.body_test_motion(body, test):
+		return false
+	
+	# check if there's a valid, walkable floor in the prospective area
+	test.from = test.from.translated(forward)
+	test.motion = -lift
+	if not PhysicsServer3D.body_test_motion(body, test, result):
+		return false
+	return rad_to_deg(result.get_collision_normal().angle_to(Vector3(0,1,0))) <= physMaxFloorAng and result.get_travel().y > -lift.y
 
 #########################################################################################################################################
 ### INTERACTION ###
