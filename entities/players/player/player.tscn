@@ -18,6 +18,10 @@ height = 0.6995605
 height = 0.525
 radius = 0.25
 
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1am2m"]
+height = 0.1
+radius = 0.05
+
 [node name="player" type="RigidBody3D" unique_id=909067725]
 axis_lock_angular_x = true
 axis_lock_angular_y = true
@@ -27,8 +31,7 @@ physics_material_override = SubResource("PhysicsMaterial_ns05f")
 can_sleep = false
 script = ExtResource("1_ns05f")
 
-[node name="HUD" parent="." unique_id=1690177178 node_paths=PackedStringArray("controller") instance=ExtResource("2_1am2m")]
-controller = NodePath("..")
+[node name="HUD" parent="." unique_id=1690177178 instance=ExtResource("2_1am2m")]
 
 [node name="standHull" type="CollisionShape3D" parent="." unique_id=1496056107]
 unique_name_in_owner = true
@@ -46,9 +49,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.488, 0)
 shape = SubResource("CylinderShape3D_ghobn")
 target_position = Vector3(0, 0, 0)
 
-[node name="headNeck" type="Node3D" parent="." unique_id=188658230]
+[node name="waterRay" type="RayCast3D" parent="." unique_id=391795772]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.628, 0)
+visible = false
+collision_mask = 2
+hit_back_faces = false
+collide_with_areas = true
+collide_with_bodies = false
+
+[node name="headNeck" type="Node3D" parent="." unique_id=1127730015]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.628, 0)
 
-[node name="headEyes" type="Camera3D" parent="headNeck" unique_id=231676558]
+[node name="headPivot" type="Node3D" parent="headNeck" unique_id=188658230]
 unique_name_in_owner = true
+
+[node name="headEyes" type="Camera3D" parent="headNeck/headPivot" unique_id=231676558]
+unique_name_in_owner = true
+
+[node name="interactRay" type="RayCast3D" parent="headNeck/headPivot" unique_id=526619929]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+visible = false
+
+[node name="interactShape" type="ShapeCast3D" parent="headNeck/headPivot" unique_id=677026616]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+shape = SubResource("CylinderShape3D_1am2m")
+target_position = Vector3(0, -0.95, 0)
+
+[node name="waterProbe" type="Marker3D" parent="headNeck" unique_id=1891660027]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.403, 0)

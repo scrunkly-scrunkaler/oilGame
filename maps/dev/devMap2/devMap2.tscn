@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://w3yo3bmaqybs"]
+
+[ext_resource type="PackedScene" uid="uid://ci5sacg76savn" path="res://entities/players/player/player.tscn" id="1_28pbd"]
+[ext_resource type="Texture2D" uid="uid://b878kisd2gu03" path="res://assets/textures/skyboxes/kloofendal_48d_partly_cloudy_puresky_1k.hdr" id="2_110bv"]
+[ext_resource type="Material" uid="uid://cgk4glwmc4vk2" path="res://addons/terrain_3d/extras/shaders/M_ocean.tres" id="3_110bv"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_ae2x8"]
+panorama = ExtResource("2_110bv")
+
+[sub_resource type="Sky" id="Sky_fa11v"]
+sky_material = SubResource("PanoramaSkyMaterial_ae2x8")
+
+[sub_resource type="Environment" id="Environment_keb2b"]
+background_mode = 2
+sky = SubResource("Sky_fa11v")
+
+[sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_kpc5b"]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": null,
+&"depth_blur": null,
+&"distant_normal_scale": null,
+&"flat_terrain_normals": null,
+&"general_uniforms": null,
+&"ground_level": null,
+&"mipmap_bias": null,
+&"mipmaps": null,
+&"private": null,
+&"region_blend": null
+}
+show_checkered = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ae2x8"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_keb2b"]
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_ae2x8")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DAssets" id="Terrain3DAssets_h6p38"]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_keb2b")])
+
+[node name="DevMap2" type="Node3D" unique_id=857772811]
+
+[node name="player" parent="." unique_id=909067725 instance=ExtResource("1_28pbd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.951569, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=957264014]
+environment = SubResource("Environment_keb2b")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=912050607]
+transform = Transform3D(-0.78699905, -0.48767978, -0.37789014, -0.0029595764, -0.6095179, 0.7927668, -0.6169471, 0.6250251, 0.47824672, 0, 25, 0)
+shadow_enabled = true
+
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=1660754559]
+data_directory = "res://maps/dev/devMap2/terrain"
+material = SubResource("Terrain3DMaterial_kpc5b")
+assets = SubResource("Terrain3DAssets_h6p38")
+displacement_sharpness = 0.5
+ocean_enabled = true
+ocean_material = ExtResource("3_110bv")
+show_checkered = true
+top_level = true
+metadata/_edit_lock_ = true

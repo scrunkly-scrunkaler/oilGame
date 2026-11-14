@@ -839,6 +839,11 @@ Console={
 
 joypads/ignore_joypad_on_unfocused_application=true
 
+[layer_names]
+
+3d_physics/layer_1="Physics Objects"
+3d_physics/layer_2="Water"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

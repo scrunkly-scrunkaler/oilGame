@@ -7,7 +7,7 @@ func _process(_delta: float) -> void:
 	
 	if player.zoomState != player.ZOOM_STATE.NONE:
 		self.show()
-		self.text = "ZOOM: " + str(player.magnificationFactor) + "x"
+		self.text = "ZOOM: " + str(player.zoomFactor) + "x"
 	else:
 		self.hide()
 	return

@@ -6,6 +6,7 @@
 
 [sub_resource type="SystemFont" id="SystemFont_6nkom"]
 font_names = PackedStringArray("Consolas")
+subpixel_positioning = 0
 
 [sub_resource type="SystemFont" id="SystemFont_vexbp"]
 font_names = PackedStringArray("Consolas")

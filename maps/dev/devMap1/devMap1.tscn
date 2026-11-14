@@ -17,7 +17,6 @@
 [ext_resource type="PackedScene" uid="uid://cy1pm4ee24ddj" path="res://entities/dev/test_platform.tscn" id="14_platform"]
 [ext_resource type="PackedScene" uid="uid://bvnbshqcagjpi" path="res://entities/dev/physics_crate.tscn" id="16_5m3ug"]
 [ext_resource type="PackedScene" uid="uid://dn8khc6qsk1ox" path="res://entities/dev/funny_cylinder.tscn" id="17_kxxli"]
-[ext_resource type="Material" uid="uid://dtn2ymf1dhfgi" path="res://assets/materials/dev/matte/Blue/texture_03.tres" id="18_6nkom"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_3bwdb"]
 panorama = ExtResource("5_fa11v")
@@ -49908,19 +49907,22 @@ script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_xqvcq")
 collision_mode = 1
 
-[node name="UBCube29" type="MeshInstance3D" parent="." unique_id=941556972]
+[node name="Water Visual" type="MeshInstance3D" parent="." unique_id=941556972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, -5, 0)
+transparency = 0.5
 mesh = SubResource("ArrayMesh_4236v")
-surface_material_override/0 = ExtResource("18_6nkom")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_ebkjn")
 
-[node name="UBCube30" type="MeshInstance3D" parent="." unique_id=1803714087]
+[node name="Water Area" type="MeshInstance3D" parent="." unique_id=1803714087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, -5, 0)
+transparency = 1.0
 mesh = SubResource("ArrayMesh_rnais")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_s37d4")
 collision_mode = 1
+collision_layer = 2
+collision_mask = 0
 entity_type = 2
 
 [node name="UBCube31" type="MeshInstance3D" parent="." unique_id=410977904]
