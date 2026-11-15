@@ -12,7 +12,7 @@ var playerTipAngle:float = 25				# (def: 25.0) the angle of the tips of the play
 var playerMass:float = 60					# (def: 60.0) the mass of the player's rigidbody (in kilograms)
 
 var playerCrouchHeightCoef:float = 0.70 	# (def: 0.70) the coefficient of the player's total height that the player shrinks to while crouching
-var playerLowCrouchHeightCoef:float = 0.60	# (def: 0.60) the coefficient of the player's total height that the player shrinks to while low-crouching
+var playerLowCrouchHeightCoef:float = 0.55	# (def: 0.55) the coefficient of the player's total height that the player shrinks to while low-crouching
 var playerCrouchSpeed:float = 8				# (def: 8.00) the rate at which the player transitions from standing to crouching, and vice-versa
 
 var playerSwimHeightCoef:float = 0.80		# (def: 0.80) the coefficient of the player's total height that acts as the threshold for when the player is considered swimming.
@@ -563,6 +563,7 @@ func _state_manager(delta:float) -> void:
 	
 	# crouching, low-crouching
 	if not moveState in [MOVEMENT_STATE.NOCLIP]:
+		
 		# target state handler
 		if stanceState in [STANCE_STATE.NONE]: # IF CURRENTLY STANDING...
 			if not ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING NOTHING
@@ -601,6 +602,8 @@ func _state_manager(delta:float) -> void:
 			if not ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING WALK
 				if _can_stand():
 					targetStanceState = STANCE_STATE.NONE
+				else:
+					targetStanceState = STANCE_STATE.LOWCROUCHED
 			if ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING BOTH
 				targetStanceState = STANCE_STATE.LOWCROUCHED
 		
@@ -641,7 +644,6 @@ func _state_manager(delta:float) -> void:
 	else:
 		stanceState = STANCE_STATE.NONE
 		targetStanceState = STANCE_STATE.NONE
-	
 	return
 
 func _speed_limiter(state: PhysicsDirectBodyState3D) -> void:
