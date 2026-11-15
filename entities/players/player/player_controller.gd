@@ -564,45 +564,79 @@ func _state_manager(delta:float) -> void:
 	# crouching, low-crouching
 	if not moveState in [MOVEMENT_STATE.NOCLIP]:
 		# target state handler
-		if stanceState in [STANCE_STATE.LOWCROUCHED]:
-			# up
-			if not ACTIONS.walk and _can_crouch():
-				if not ACTIONS.crouch and _can_stand():
+		if stanceState in [STANCE_STATE.NONE]: # IF CURRENTLY STANDING...
+			if not ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING NOTHING
+				targetStanceState = STANCE_STATE.NONE
+			if ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING CROUCH
+				targetStanceState = STANCE_STATE.CROUCHED
+			if not ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING WALK
+				targetStanceState = STANCE_STATE.NONE
+			if ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING BOTH
+				targetStanceState = STANCE_STATE.LOWCROUCHED
+		if stanceState in [STANCE_STATE.CROUCHED]: # IF CURRENTLY CROUCHING...
+			if not ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING NOTHING
+				if _can_stand():
 					targetStanceState = STANCE_STATE.NONE
 				else:
 					targetStanceState = STANCE_STATE.CROUCHED
-		if stanceState in [STANCE_STATE.CROUCHED]:
-			# up
-			if not ACTIONS.crouch and _can_stand():
-				targetStanceState = STANCE_STATE.NONE
-			# down
-			if ACTIONS.walk:
-				targetStanceState = STANCE_STATE.LOWCROUCHED
-		if stanceState in [STANCE_STATE.NONE]:
-			# down
-			if ACTIONS.crouch:
-				if ACTIONS.walk:
-					targetStanceState = STANCE_STATE.LOWCROUCHED
+			if ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING CROUCH
+				targetStanceState = STANCE_STATE.CROUCHED
+			if not ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING WALK
+				if _can_stand():
+					targetStanceState = STANCE_STATE.NONE
 				else:
+					targetStanceState = STANCE_STATE.LOWCROUCHED
+			if ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING BOTH
+				targetStanceState = STANCE_STATE.LOWCROUCHED
+		if stanceState in [STANCE_STATE.LOWCROUCHED]: # IF CURRENTLY LOWCROUCHING...
+			if not ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING NOTHING
+				if _can_crouch():
+					if _can_stand():
+						targetStanceState = STANCE_STATE.NONE
+					else:
+						targetStanceState = STANCE_STATE.CROUCHED
+			if ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING CROUCH
+				if _can_crouch():
 					targetStanceState = STANCE_STATE.CROUCHED
+			if not ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING WALK
+				if _can_stand():
+					targetStanceState = STANCE_STATE.NONE
+			if ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING BOTH
+				targetStanceState = STANCE_STATE.LOWCROUCHED
 		
 		# stance state handler
-		if targetStanceState in [STANCE_STATE.NONE]:
-			# up
-			if stanceState in [STANCE_STATE.CROUCHED] and _can_stand():
+		if targetStanceState in [STANCE_STATE.NONE]: # IF TRYING TO STAND...
+			if stanceState in [STANCE_STATE.NONE]: # ...AND CURRENTLY STANDING
 				stanceState = STANCE_STATE.NONE
-			if stanceState in [STANCE_STATE.LOWCROUCHED] and _can_crouch():
+			if stanceState in [STANCE_STATE.CROUCHED]: # ...AND CURRENTLY CROUCHING
+				if _can_stand():
+					stanceState = STANCE_STATE.NONE
+			if stanceState in [STANCE_STATE.LOWCROUCHED]: # ...AND CURRENTLY LOWCROUCHING
+				if _can_crouch():
+					if _can_stand():
+						stanceState = STANCE_STATE.NONE
+					else:
+						stanceState = STANCE_STATE.CROUCHED
+		if targetStanceState in [STANCE_STATE.CROUCHED]: # IF TRYING TO CROUCH...
+			if stanceState in [STANCE_STATE.NONE]: # ...AND CURRENTLY STANDING
+				if camCrouchProgressCoef == 1:
+					stanceState = STANCE_STATE.CROUCHED
+			if stanceState in [STANCE_STATE.CROUCHED]: # ...AND CURRENTLY CROUCHING
 				stanceState = STANCE_STATE.CROUCHED
-		if targetStanceState in [STANCE_STATE.CROUCHED]:
-			# up
-			if stanceState in [STANCE_STATE.LOWCROUCHED] and _can_crouch():
-				stanceState = STANCE_STATE.CROUCHED
-			# down
-			if stanceState in [STANCE_STATE.NONE] and camCrouchProgressCoef == 1:
-				stanceState = STANCE_STATE.CROUCHED
-		if targetStanceState in [STANCE_STATE.LOWCROUCHED]:
-			# down
-			if stanceState in [STANCE_STATE.CROUCHED,STANCE_STATE.NONE] and camLowCrouchProgressCoef == 1:
+			if stanceState in [STANCE_STATE.LOWCROUCHED]: # ...AND CURRENTLY LOWCROUCHING
+				if _can_crouch():
+					stanceState = STANCE_STATE.CROUCHED
+		if targetStanceState in [STANCE_STATE.LOWCROUCHED]: # IF TRYING TO LOWCROUCH...
+			if stanceState in [STANCE_STATE.NONE]: # ...AND CURRENTLY STANDING
+				if camCrouchProgressCoef == 1:
+					if camLowCrouchProgressCoef == 1:
+						stanceState = STANCE_STATE.LOWCROUCHED
+					else:
+						stanceState = STANCE_STATE.CROUCHED
+			if stanceState in [STANCE_STATE.CROUCHED]: # ...AND CURRENTLY CROUCHING
+				if camLowCrouchProgressCoef == 1:
+					stanceState = STANCE_STATE.LOWCROUCHED
+			if stanceState in [STANCE_STATE.LOWCROUCHED]: # ...AND CURRENTLY LOWCROUCHING
 				stanceState = STANCE_STATE.LOWCROUCHED
 	else:
 		stanceState = STANCE_STATE.NONE
