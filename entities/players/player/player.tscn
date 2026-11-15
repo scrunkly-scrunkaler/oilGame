@@ -1,7 +1,11 @@
 [gd_scene format=3 uid="uid://ci5sacg76savn"]
 
-[ext_resource type="Script" uid="uid://dhoprn0mdfop8" path="res://entities/players/player/player_controller.gd" id="1_ns05f"]
+[ext_resource type="Script" uid="uid://ch8ie7lai8cm6" path="res://entities/players/player/player_controller.gd" id="1_jsajr"]
 [ext_resource type="PackedScene" uid="uid://dvse1kjbiej43" path="res://ui/HUD/hud.tscn" id="2_1am2m"]
+[ext_resource type="Script" uid="uid://ko6m5h61ofoa" path="res://entities/players/player/player_core.gd" id="3_jsajr"]
+[ext_resource type="Script" uid="uid://g82hd2x4k538" path="res://entities/players/player/player_interaction.gd" id="3_spwt4"]
+[ext_resource type="Script" uid="uid://dk47e01yk7iry" path="res://entities/players/player/player_mouselook.gd" id="4_51vrr"]
+[ext_resource type="Script" uid="uid://d0a8pwxnowvp3" path="res://entities/players/player/player_cameffects.gd" id="6_rkt4c"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ns05f"]
 friction = 0.0
@@ -30,9 +34,7 @@ axis_lock_angular_z = true
 mass = 60.0
 physics_material_override = SubResource("PhysicsMaterial_ns05f")
 can_sleep = false
-script = ExtResource("1_ns05f")
-
-[node name="HUD" parent="." unique_id=1690177178 instance=ExtResource("2_1am2m")]
+script = ExtResource("1_jsajr")
 
 [node name="standHull" type="CollisionShape3D" parent="." unique_id=1496056107]
 unique_name_in_owner = true
@@ -94,3 +96,29 @@ target_position = Vector3(0, -0.95, 0)
 [node name="waterProbe" type="Marker3D" parent="headNeck" unique_id=1891660027]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.403, 0)
+
+[node name="core" type="Node" parent="." unique_id=2048977121 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("3_jsajr")
+player = NodePath("..")
+
+[node name="mouselook" type="Node" parent="." unique_id=947222613 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("4_51vrr")
+player = NodePath("..")
+
+[node name="cameffects" type="Node" parent="." unique_id=1408774466 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("6_rkt4c")
+player = NodePath("..")
+
+[node name="interaction" type="Node" parent="." unique_id=1808480609 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("3_spwt4")
+player = NodePath("..")
+
+[node name="HUD" parent="." unique_id=1690177178 node_paths=PackedStringArray("core", "mouselook", "cameffects", "interaction") instance=ExtResource("2_1am2m")]
+core = NodePath("../core")
+mouselook = NodePath("../mouselook")
+cameffects = NodePath("../cameffects")
+interaction = NodePath("../interaction")
