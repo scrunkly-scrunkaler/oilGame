@@ -1,22 +1,21 @@
 extends CanvasLayer
-@export var core:Node
-@export var mouselook:Node
-@export var cameffects:Node
-@export var interaction:Node
+@export var player:RigidBody3D
 
 #########################################################################################################################################
 ### ENGINE CALLBACKS ###
 #########################################################################################################################################
 
-func _process(_delta: float) -> void:
-	# pull over the vars we need from the player
-	var moveState: String = core.MOVEMENT_STATE.find_key(core.moveState)
-	var stanceState: String = core.STANCE_STATE.find_key(core.stanceState)
-	var jumpState: String = core.JUMP_STATE.find_key(core.jumpState)
-	var zoomState: String = cameffects.ZOOM_STATE.find_key(cameffects.zoomState)
-	var zoomFactor: float = cameffects.zoomFactor
-	
-	# update each element using the vars we pulled over
-	%zoomGauge.update(zoomState, zoomFactor)
-	%stateGauge.update(moveState, stanceState, jumpState, zoomState)
+func _ready() -> void:
+	if is_instance_valid(player):
+		player.movestate_changed.connect(_on_state_changed)
+		player.stancestate_changed.connect(_on_state_changed)
+		player.jumpstate_changed.connect(_on_state_changed)
+		player.entered_zoom.connect(%zoomGauge.show)
+		player.exited_zoom.connect(%zoomGauge.hide)
+		player.zoom_factor_changed.connect(%zoomGauge.update)
+		%stateGauge.update(player.get_state_names())
+	return
+
+func _on_state_changed(_oldState:int, _newState:int) -> void:
+	%stateGauge.update(player.get_state_names())
 	return

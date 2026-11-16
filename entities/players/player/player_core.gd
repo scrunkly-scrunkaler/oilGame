@@ -81,33 +81,38 @@ var physSwimClamberCooldown:float = 2.0	# (def: 2.0) the cooldown period before 
 var legRays:Dictionary = {
 	"IDs":([]),
 	"shortest ray":1,
-	"average normal":Vector3(0,0,0),
-	"virtual normal":Vector3(0,0,0),
 	"contacts":{},
+	"virtual normal":Vector3(0,0,0),
+	"average normal":Vector3(0,0,0),
 	"surface velocity":Vector3(0,0,0)
 }
-enum MOVEMENT_STATE {GROUNDED, AERIAL, SWIMMING, TREADING, NOCLIP, NONE}
+enum MOVEMENT_STATE {GROUNDED, AERIAL, SWIMMING, NOCLIP}
 enum STANCE_STATE {CROUCHED, LOWCROUCHED, NONE}
 enum JUMP_STATE {JUMPING, LANDING, NONE}
-var moveState:MOVEMENT_STATE = MOVEMENT_STATE.NONE:
+var moveState:MOVEMENT_STATE = MOVEMENT_STATE.GROUNDED:
 	set(newState):
 		if moveState != newState:
 			var oldState := moveState
 			moveState = newState
-			SIGNALS.player_on_movestate_transition.emit(oldState, newState)
-var targetStanceState:STANCE_STATE = STANCE_STATE.NONE
+			_on_movestate_changed(oldState,newState)
+var targetStance:STANCE_STATE = STANCE_STATE.NONE:
+	set(newState):
+		if targetStance != newState:
+			var oldState := targetStance
+			targetStance = newState
+			_on_targetstance_changed(oldState,newState)
 var stanceState:STANCE_STATE = STANCE_STATE.NONE:
 	set(newState):
 		if stanceState != newState:
 			var oldState := stanceState
 			stanceState = newState
-			SIGNALS.player_on_stancestate_transition.emit(oldState, newState)
+			_on_stancestate_changed(oldState,newState)
 var jumpState:JUMP_STATE = JUMP_STATE.NONE:
 	set(newState):
 		if jumpState != newState:
 			var oldState := jumpState
 			jumpState = newState
-			SIGNALS.player_on_jumpstate_transition.emit(oldState, newState)
+			_on_jumpstate_changed(oldState,newState)
 var jumpLockout:float = 0
 var camCrouchProgressCoef:float = 0
 var camLowCrouchProgressCoef:float = 0
@@ -306,9 +311,9 @@ func stance_cam_transitioner(delta:float) -> void:
 	var camCrouchingHeight = camStandingHeight - camCrouchAdjust
 	var camLowCrouchingHeight = camStandingHeight - camLowCrouchAdjust
 	
-	if targetStanceState in [STANCE_STATE.CROUCHED]:
+	if targetStance in [STANCE_STATE.CROUCHED]:
 		%headNeck.position.y = mathUtils.lerp_toward(%headNeck.position.y,camCrouchingHeight,playerCrouchSpeed*delta,camCrouchingHeight+(camCrouchAdjust*0.10))
-	elif targetStanceState in [STANCE_STATE.LOWCROUCHED]:
+	elif targetStance in [STANCE_STATE.LOWCROUCHED]:
 		%headNeck.position.y = mathUtils.lerp_toward(%headNeck.position.y,camLowCrouchingHeight,playerCrouchSpeed*delta,camLowCrouchingHeight+(camLowCrouchAdjust*0.10))
 	else:
 		%headNeck.position.y = mathUtils.lerp_toward(%headNeck.position.y,camStandingHeight,playerCrouchSpeed*delta,camStandingHeight-(camCrouchAdjust*0.10))
@@ -357,7 +362,19 @@ func _noclip_movement_handler(delta:float) -> void:
 	_noclip_locomotion(delta)
 	return
 
-func on_movestate_transition(oldState:MOVEMENT_STATE, newState:MOVEMENT_STATE) -> void:
+func _on_movestate_changed(oldState:MOVEMENT_STATE, newState:MOVEMENT_STATE) -> void:
+	# signals
+	player.movestate_changed.emit(oldState,newState)
+	match newState:
+		MOVEMENT_STATE.GROUNDED:
+			player.entered_movestate_grounded.emit(oldState)
+		MOVEMENT_STATE.AERIAL:
+			player.entered_movestate_aerial.emit(oldState)
+		MOVEMENT_STATE.SWIMMING:
+			player.entered_movestate_swimming.emit(oldState)
+		MOVEMENT_STATE.NOCLIP:
+			player.entered_movestate_noclip.emit(oldState)
+	
 	# noclip resetters
 	if newState == MOVEMENT_STATE.NOCLIP:
 		stanceState = STANCE_STATE.NONE
@@ -385,7 +402,18 @@ func on_movestate_transition(oldState:MOVEMENT_STATE, newState:MOVEMENT_STATE) -
 		just_entered_water = true
 	return
 
-func on_jumpstate_transition(oldState:JUMP_STATE, newState:JUMP_STATE) -> void:
+func _on_jumpstate_changed(oldState:JUMP_STATE, newState:JUMP_STATE) -> void:
+	# signals
+	player.jumpstate_changed.emit(oldState,newState)
+	match newState:
+		JUMP_STATE.NONE:
+			player.entered_jumpstate_none.emit(oldState)
+		JUMP_STATE.JUMPING:
+			player.entered_jumpstate_jumping.emit(oldState)
+		JUMP_STATE.LANDING:
+			player.entered_jumpstate_landing.emit(oldState)
+	
+	# everything else
 	if moveState == MOVEMENT_STATE.NOCLIP:
 		return
 	if newState == JUMP_STATE.JUMPING:
@@ -394,7 +422,29 @@ func on_jumpstate_transition(oldState:JUMP_STATE, newState:JUMP_STATE) -> void:
 		jumpLockout = physJumpRecoverTime
 	return
 
-func on_stancestate_transition(oldState:STANCE_STATE, newState:STANCE_STATE) -> void:
+func _on_targetstance_changed(oldState:STANCE_STATE, newState:STANCE_STATE) -> void:
+	# signals
+	player.targetstance_changed.emit(oldState,newState)
+	match newState:
+		STANCE_STATE.NONE:
+			player.entered_targetstance_none.emit(oldState)
+		STANCE_STATE.CROUCHED:
+			player.entered_targetstance_crouched.emit(oldState)
+		STANCE_STATE.LOWCROUCHED:
+			player.entered_targetstance_lowcrouched.emit(oldState)
+	return
+
+func _on_stancestate_changed(oldState:STANCE_STATE, newState:STANCE_STATE) -> void:
+	# signals
+	player.stancestate_changed.emit(oldState,newState)
+	match newState:
+		STANCE_STATE.NONE:
+			player.entered_stancestate_none.emit(oldState)
+		STANCE_STATE.CROUCHED:
+			player.entered_stancestate_crouched.emit(oldState)
+		STANCE_STATE.LOWCROUCHED:
+			player.entered_stancestate_lowcrouched.emit(oldState)
+
 	if newState in [STANCE_STATE.NONE]:
 		%standHull.disabled = false
 		%crouchHull.disabled = true
@@ -442,48 +492,48 @@ func state_manager(delta:float) -> void:
 		# target state handler
 		if stanceState in [STANCE_STATE.NONE]: # IF CURRENTLY STANDING...
 			if not ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING NOTHING
-				targetStanceState = STANCE_STATE.NONE
+				targetStance = STANCE_STATE.NONE
 			if ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING CROUCH
-				targetStanceState = STANCE_STATE.CROUCHED
+				targetStance = STANCE_STATE.CROUCHED
 			if not ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING WALK
-				targetStanceState = STANCE_STATE.NONE
+				targetStance = STANCE_STATE.NONE
 			if ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING BOTH
-				targetStanceState = STANCE_STATE.LOWCROUCHED
+				targetStance = STANCE_STATE.LOWCROUCHED
 		if stanceState in [STANCE_STATE.CROUCHED]: # IF CURRENTLY CROUCHING...
 			if not ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING NOTHING
 				if _can_stand():
-					targetStanceState = STANCE_STATE.NONE
+					targetStance = STANCE_STATE.NONE
 				else:
-					targetStanceState = STANCE_STATE.CROUCHED
+					targetStance = STANCE_STATE.CROUCHED
 			if ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING CROUCH
-				targetStanceState = STANCE_STATE.CROUCHED
+				targetStance = STANCE_STATE.CROUCHED
 			if not ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING WALK
 				if _can_stand():
-					targetStanceState = STANCE_STATE.NONE
+					targetStance = STANCE_STATE.NONE
 				else:
-					targetStanceState = STANCE_STATE.LOWCROUCHED
+					targetStance = STANCE_STATE.LOWCROUCHED
 			if ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING BOTH
-				targetStanceState = STANCE_STATE.LOWCROUCHED
+				targetStance = STANCE_STATE.LOWCROUCHED
 		if stanceState in [STANCE_STATE.LOWCROUCHED]: # IF CURRENTLY LOWCROUCHING...
 			if not ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING NOTHING
 				if _can_crouch():
 					if _can_stand():
-						targetStanceState = STANCE_STATE.NONE
+						targetStance = STANCE_STATE.NONE
 					else:
-						targetStanceState = STANCE_STATE.CROUCHED
+						targetStance = STANCE_STATE.CROUCHED
 			if ACTIONS.crouch and not ACTIONS.walk: # ...AND PRESSING CROUCH
 				if _can_crouch():
-					targetStanceState = STANCE_STATE.CROUCHED
+					targetStance = STANCE_STATE.CROUCHED
 			if not ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING WALK
 				if _can_stand():
-					targetStanceState = STANCE_STATE.NONE
+					targetStance = STANCE_STATE.NONE
 				else:
-					targetStanceState = STANCE_STATE.LOWCROUCHED
+					targetStance = STANCE_STATE.LOWCROUCHED
 			if ACTIONS.crouch and ACTIONS.walk: # ...AND PRESSING BOTH
-				targetStanceState = STANCE_STATE.LOWCROUCHED
+				targetStance = STANCE_STATE.LOWCROUCHED
 		
 		# stance state handler
-		if targetStanceState in [STANCE_STATE.NONE]: # IF TRYING TO STAND...
+		if targetStance in [STANCE_STATE.NONE]: # IF TRYING TO STAND...
 			if stanceState in [STANCE_STATE.NONE]: # ...AND CURRENTLY STANDING
 				stanceState = STANCE_STATE.NONE
 			if stanceState in [STANCE_STATE.CROUCHED]: # ...AND CURRENTLY CROUCHING
@@ -495,7 +545,7 @@ func state_manager(delta:float) -> void:
 						stanceState = STANCE_STATE.NONE
 					else:
 						stanceState = STANCE_STATE.CROUCHED
-		if targetStanceState in [STANCE_STATE.CROUCHED]: # IF TRYING TO CROUCH...
+		if targetStance in [STANCE_STATE.CROUCHED]: # IF TRYING TO CROUCH...
 			if stanceState in [STANCE_STATE.NONE]: # ...AND CURRENTLY STANDING
 				if camCrouchProgressCoef == 1:
 					stanceState = STANCE_STATE.CROUCHED
@@ -504,7 +554,7 @@ func state_manager(delta:float) -> void:
 			if stanceState in [STANCE_STATE.LOWCROUCHED]: # ...AND CURRENTLY LOWCROUCHING
 				if _can_crouch():
 					stanceState = STANCE_STATE.CROUCHED
-		if targetStanceState in [STANCE_STATE.LOWCROUCHED]: # IF TRYING TO LOWCROUCH...
+		if targetStance in [STANCE_STATE.LOWCROUCHED]: # IF TRYING TO LOWCROUCH...
 			if stanceState in [STANCE_STATE.NONE]: # ...AND CURRENTLY STANDING
 				if camCrouchProgressCoef == 1:
 					if camLowCrouchProgressCoef == 1:
@@ -518,7 +568,7 @@ func state_manager(delta:float) -> void:
 				stanceState = STANCE_STATE.LOWCROUCHED
 	else:
 		stanceState = STANCE_STATE.NONE
-		targetStanceState = STANCE_STATE.NONE
+		targetStance = STANCE_STATE.NONE
 	return
 
 func speed_limiter(state: PhysicsDirectBodyState3D) -> void:
@@ -545,16 +595,16 @@ func _grounded_locomotion(delta:float) -> void:
 	
 	# next, we determine the speed the player wants to move at
 	var targetMoveSpeedCoef:float
-	if targetStanceState in [STANCE_STATE.NONE]:
+	if targetStance in [STANCE_STATE.NONE]:
 		if ACTIONS.sprint:
 			targetMoveSpeedCoef = physSprintSpeedCoef
 		elif ACTIONS.walk:
 			targetMoveSpeedCoef = physWalkSpeedCoef
 		else:
 			targetMoveSpeedCoef = 1.0
-	if targetStanceState in [STANCE_STATE.CROUCHED]:
+	if targetStance in [STANCE_STATE.CROUCHED]:
 		targetMoveSpeedCoef = physCrouchSpeedCoef
-	if targetStanceState in [STANCE_STATE.LOWCROUCHED]:
+	if targetStance in [STANCE_STATE.LOWCROUCHED]:
 		targetMoveSpeedCoef = physLowCrouchSpeedCoef
 	
 	# now, we need to account for slopes, which (usually) slow the player down when ascending, and speed them up while descending
@@ -665,14 +715,14 @@ func _aerial_locomotion(delta:float) -> void:
 	
 	# next, we determine the speed the player wants to move at (ignoring sprint, since the player cannot sprint in the air)
 	var targetMoveSpeedCoef:float
-	if targetStanceState in [STANCE_STATE.NONE]:
+	if targetStance in [STANCE_STATE.NONE]:
 		if ACTIONS.walk:
 			targetMoveSpeedCoef = physWalkSpeedCoef
 		else:
 			targetMoveSpeedCoef = 1.0
-	if targetStanceState in [STANCE_STATE.CROUCHED]:
+	if targetStance in [STANCE_STATE.CROUCHED]:
 		targetMoveSpeedCoef = physCrouchSpeedCoef
-	if targetStanceState in [STANCE_STATE.LOWCROUCHED]:
+	if targetStance in [STANCE_STATE.LOWCROUCHED]:
 		targetMoveSpeedCoef = physLowCrouchSpeedCoef
 	
 	# calculate the final target speed
@@ -792,10 +842,6 @@ func _swimming_ledge_clamber(delta:float) -> void:
 	just_entered_water = false
 	return
 
-#### TREADING ###########################################################################################################################
-
-
-
 #### NOCLIP #############################################################################################################################
 
 func _noclip_locomotion(delta:float) -> void:
@@ -894,20 +940,17 @@ func update_rays() -> void:
 		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
 		if legRay.is_colliding() and normal <= physMaxFloorAng: # do not consider rays that aren't colliding or aren't valid.
 			validRays += 1
-			
-			var height:float = 0
-			height = mathUtils.rangefinder(legRay)
+			var height:float = mathUtils.rangefinder(legRay)
 			minHeight = min(height,minHeight)
-			
 			contacts[legRay.get_collision_point()] = legRay.get_collider()
 			surfaceVelocity += _get_surface_velocity(legRay)
 			avgNormal += legRay.get_collision_normal()
 	avgNormal = avgNormal / validRays if validRays > 0 else Vector3(0,1,0)
 	surfaceVelocity = surfaceVelocity / validRays if validRays > 0 else Vector3(0,0,0)
 	legRays["shortest ray"] = minHeight
-	legRays["average normal"] = avgNormal
 	legRays["contacts"] = contacts
 	legRays["virtual normal"] = _get_virtual_normal()
+	legRays["average normal"] = avgNormal
 	legRays["surface velocity"] = surfaceVelocity
 	return
 

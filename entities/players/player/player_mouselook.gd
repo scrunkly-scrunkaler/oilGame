@@ -3,6 +3,8 @@ extends Node
 
 var magicNumber:float = 45.457 # (def: 45.457) arbitrary number to force mouse sens figures to match source 1's
 
+#########################################################################################################################################
+
 func mouse_handler(event:InputEvent) -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if event is InputEventMouseMotion:

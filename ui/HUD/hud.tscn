@@ -35,12 +35,13 @@ texture = ExtResource("1_1e5it")
 
 [node name="zoomGauge" type="Label" parent="CenterContainer" unique_id=584159655]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_position_ratio = Vector2(0, 5)
 theme_override_constants/outline_size = 3
 theme_override_fonts/font = SubResource("SystemFont_6nkom")
-text = "ZOOM:"
+text = "ZOOM: 1.0x"
 horizontal_alignment = 1
 script = ExtResource("2_4mj14")
 metadata/_edit_use_anchors_ = true

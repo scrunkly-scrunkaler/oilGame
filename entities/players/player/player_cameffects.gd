@@ -15,51 +15,61 @@ var zoomSpeed:float = 10.0					# (def: 10.0) the rate at which the player transi
 
 ### intermediaries ###
 
-enum ZOOM_STATE {ZOOMED, UNZOOMING, NONE}
-var zoomState:ZOOM_STATE = ZOOM_STATE.NONE:
-	set(newState):
-		if zoomState != newState:
-			var oldState := zoomState
-			zoomState = newState
-			SIGNALS.player_on_zoomstate_transition.emit(oldState, newState)
-
 var zoomFactor:float = 1.0
 var zoomStep:int = 0
+var zoomActive:bool = false
 
 #########################################################################################################################################
 
 func debug_tpp_transitioner(delta:float) -> void:
 	var tppOffset:Vector3 = Vector3(tppOffsetX,tppOffsetY,tppOffsetZ)
 	if ACTIONS.thirdperson:
-		%headEyes.position = mathUtils.lerp_toward(%headEyes.position,tppOffset,tppTransitionSpeed*delta,tppOffset*0.9)
-	else:
+		if %headEyes.position != tppOffset:
+			%headEyes.position = mathUtils.lerp_toward(%headEyes.position,tppOffset,tppTransitionSpeed*delta,tppOffset*0.9)
+	elif %headEyes.position != Vector3.ZERO:
 		%headEyes.position = mathUtils.lerp_toward(%headEyes.position,Vector3.ZERO,tppTransitionSpeed*delta,tppOffset*0.1)
 	return
 
 func zoom_cam_transitioner(delta:float) -> void:
+	var eyes:Camera3D = %headEyes
 	var noZoom:float = SETTINGS.player_fov
 	var minZoom:float = noZoom / zoomMin
-	var maxZoom:float = noZoom / zoomMax
-	var zoom_step:float = (minZoom - maxZoom) / (zoomSteps + 1)
+	var targetFov:float = noZoom
+
 	if ACTIONS.secondaryfire:
-		zoomState = ZOOM_STATE.ZOOMED
 		if ACTIONS.zoomin:
-			if zoomStep <= (zoomSteps):
+			if zoomStep <= zoomSteps:
 				zoomStep += 1
-			elif SETTINGS.cycle_zoom and zoomStep > zoomSteps:
+			elif SETTINGS.cycle_zoom:
 				zoomStep = 0
 		elif ACTIONS.zoomout and zoomStep > 0:
 			zoomStep -= 1
-		var target = minZoom - (zoom_step * zoomStep)
-		%headEyes.fov = lerp(%headEyes.fov,target,zoomSpeed*delta)
+
+		var maxZoom:float = noZoom / zoomMax
+		var stepSize:float = (minZoom - maxZoom) / (zoomSteps + 1)
+		targetFov = minZoom - stepSize * zoomStep
 	else:
 		zoomStep = 0
-		if %headEyes.fov != noZoom:
-			%headEyes.fov = mathUtils.lerp_toward(%headEyes.fov,noZoom,zoomSpeed*delta,noZoom - (noZoom - minZoom) * 0.1)
-			zoomState = ZOOM_STATE.UNZOOMING
+
+	if not is_equal_approx(eyes.fov,targetFov):
+		if ACTIONS.secondaryfire:
+			eyes.fov = lerpf(eyes.fov,targetFov,zoomSpeed*delta)
 		else:
-			zoomState = ZOOM_STATE.NONE
-	zoomFactor = snapped(noZoom / %headEyes.fov,0.1)
+			var threshold:float = noZoom - (noZoom - minZoom) * 0.1
+			eyes.fov = mathUtils.lerp_toward(eyes.fov,targetFov,zoomSpeed*delta,threshold)
+
+	var newFactor:float = snappedf(noZoom / eyes.fov,0.1)
+	if newFactor != zoomFactor:
+		zoomFactor = newFactor
+		player.zoom_factor_changed.emit(zoomFactor)
+
+	var isZoomActive:bool = ACTIONS.secondaryfire or not is_equal_approx(eyes.fov,noZoom)
+	if zoomActive != isZoomActive:
+		zoomActive = isZoomActive
+		if zoomActive:
+			player.entered_zoom.emit()
+		else:
+			player.exited_zoom.emit()
 	return
 
 func view_roll(delta:float) -> void:

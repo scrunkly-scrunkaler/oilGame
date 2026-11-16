@@ -45,6 +45,8 @@ static func input_gatherer() -> void:
 		ACTIONS.secondaryfire = not ACTIONS.secondaryfire if Input.is_action_just_pressed("Secondary Fire") else ACTIONS.secondaryfire
 	
 	ACTIONS.altfire = Input.is_action_pressed("Alt Fire")
+	ACTIONS.interact = Input.is_action_just_pressed("Interact")
+	ACTIONS.interact_held = Input.is_action_pressed("Interact")
 	ACTIONS.zoomin = Input.is_action_just_pressed("Zoom In")
 	ACTIONS.zoomout = Input.is_action_just_pressed("Zoom Out")
 	ACTIONS.thirdperson = not ACTIONS.thirdperson if Input.is_action_just_pressed("DebugPerspectiveToggle") else ACTIONS.thirdperson

@@ -1,8 +1,8 @@
 extends Label
 
-func update(moveState:String, stanceState:String, jumpState:String, zoomState:String) -> void:
+func update(stateNames:PackedStringArray) -> void:
 	var states := PackedStringArray()
-	for state in [moveState, stanceState, jumpState, zoomState]:
+	for state in stateNames:
 		if state != "NONE":
 			states.append(state)
 	text = "STATE: " + ", ".join(states)
