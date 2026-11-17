@@ -72,7 +72,7 @@ var physSlopeRepelForce = 150				# (def: 150) the scaling force that pushes the 
 var physSlopeSpeedupCoef:float = 0.75		# (def: 1.00) the maximum speedup the player will experience when descending a walkable slope.
 var physSlopeSlowdownCoef:float = 0.75		# (def: 0.75) the maximum slowdown the player will experience when ascending a walkable slope.
 
-var physSwimClingHeightPID = PID.new(50,0,1) # (def: 0,0,0) the player clings to the surface of the water while they're swimming via a PID loop. Dont touch this unless you know what you're doing.
+var physSwimClingHeightPID = PID.new(75,0,1) # (def: 0,0,0) the player clings to the surface of the water while they're swimming via a PID loop. Dont touch this unless you know what you're doing.
 var physSwimClamberStrength:float = 10	# (def: 10.0) the upward impulse applied when the player attempts to clamber out of the water (in meters per second)
 var physSwimClamberCooldown:float = 2.0	# (def: 2.0) the cooldown period before another clamber can be attempted (in seconds)
 
