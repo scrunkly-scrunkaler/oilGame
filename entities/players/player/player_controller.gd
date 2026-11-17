@@ -55,6 +55,7 @@ func _physics_process(delta:float) -> void:
 	return
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	%core.get_rotated_idiot(state)
 	%core.speed_limiter(state)
 	return
 

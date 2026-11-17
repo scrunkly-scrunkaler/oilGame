@@ -8,8 +8,8 @@
 [ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="6_au7x6"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Red/texture_03.tres" id="7_s6fyk"]
 [ext_resource type="Material" uid="uid://ytnp8lx72pk7" path="res://assets/materials/dev/emissive/Green.tres" id="8_5ie61"]
-[ext_resource type="Script" uid="uid://csp0a54ohh7fx" path="res://entities/interactables/button/on_activate.gd" id="8_7w3x5"]
-[ext_resource type="Script" uid="uid://dkp2rilbfhpp5" path="res://entities/interactables/button/on_deactivate.gd" id="9_5ie61"]
+[ext_resource type="Script" uid="uid://csp0a54ohh7fx" path="res://entities/interactables/dev/button/on_activate.gd" id="8_7w3x5"]
+[ext_resource type="Script" uid="uid://dkp2rilbfhpp5" path="res://entities/interactables/dev/button/on_deactivate.gd" id="9_5ie61"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_xjx7d"]
 lightmap_size_hint = Vector2i(22, 18)
@@ -479,8 +479,8 @@ material_slots = Array[Material]([ExtResource("7_s6fyk")])
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
 script = ExtResource("1_8wvtn")
 timer = NodePath("Timer")
-onActivate = NodePath("onActivate")
-onDeactivate = NodePath("onDeactivate")
+onActivate = [NodePath("onActivate")]
+onDeactivate = [NodePath("onDeactivate")]
 
 [node name="pad" type="MeshInstance3D" parent="." unique_id=761101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)

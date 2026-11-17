@@ -8,6 +8,7 @@
 
 [node name="PhysicsCrate" type="RigidBody3D" unique_id=120512742]
 mass = 100.0
+can_sleep = false
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1577946878]
 material_override = ExtResource("1_6g8c4")

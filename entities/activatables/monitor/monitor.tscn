@@ -206,8 +206,8 @@ material_slots = Array[Material]([ExtResource("4_75l61"), ExtResource("7_yc720")
 [node name="monitor" type="Node3D" unique_id=800234434 node_paths=PackedStringArray("onActivate", "onDeactivate")]
 transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, -0.5, 0, 0.5, -2.1855694e-08, 0, 0, 0)
 script = ExtResource("1_75l61")
-onActivate = NodePath("onActivate")
-onDeactivate = NodePath("onDeactivate")
+onActivate = [NodePath("onActivate")]
+onDeactivate = [NodePath("onDeactivate")]
 
 [node name="frame" type="MeshInstance3D" parent="." unique_id=580553213]
 mesh = SubResource("ArrayMesh_d5oah")

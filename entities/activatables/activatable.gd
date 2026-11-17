@@ -1,18 +1,20 @@
 extends Node
 class_name Activatable
-@export var onActivate:Node
-@export var onDeactivate:Node
+@export var onActivate:Array[Node]
+@export var onDeactivate:Array[Node]
 
 var is_active:bool = false
 
 func activate(interactor) -> void:
 	is_active = true
-	if onActivate != null and onActivate.has_method("run"):
-		onActivate.run(interactor)
+	for node in onActivate:
+		if node != null and node.has_method("run"):
+			node.run(interactor)
 	return
 
 func deactivate(interactor) -> void:
 	is_active = false
-	if onDeactivate != null and onDeactivate.has_method("run"):
-		onDeactivate.run(interactor)
+	for node in onDeactivate:
+		if node != null and node.has_method("run"):
+			node.run(interactor)
 	return

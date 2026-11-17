@@ -72,10 +72,11 @@ var physSlopeRepelForce = 150				# (def: 150) the scaling force that pushes the 
 var physSlopeSpeedupCoef:float = 0.75		# (def: 1.00) the maximum speedup the player will experience when descending a walkable slope.
 var physSlopeSlowdownCoef:float = 0.75		# (def: 0.75) the maximum slowdown the player will experience when ascending a walkable slope.
 
-var physSwimClingHeightPID = PID.new(75,0,1) # (def: 0,0,0) the player clings to the surface of the water while they're swimming via a PID loop. Dont touch this unless you know what you're doing.
-var physSwimClamberStrength:float = 10	# (def: 10.0) the upward impulse applied when the player attempts to clamber out of the water (in meters per second)
-var physSwimClamberCooldown:float = 2.0	# (def: 2.0) the cooldown period before another clamber can be attempted (in seconds)
+var physSwimClingHeightPID = PID.new(75,0,1)# (def: 0,0,0) the player clings to the surface of the water while they're swimming via a PID loop. Dont touch this unless you know what you're doing.
+var physSwimClamberStrength:float = 10		# (def: 10.0) the upward impulse applied when the player attempts to clamber out of the water (in meters per second)
+var physSwimClamberCooldown:float = 2.0		# (def: 2.0) the cooldown period before another clamber can be attempted (in seconds)
 
+var physGravTurnSpeed:int = 5				# (def: 5) the rate at which the player readjusts when the level's gravity vector changes direction.
 ### intermediaries ###
 
 var legRays:Dictionary = {
@@ -119,6 +120,7 @@ var camLowCrouchProgressCoef:float = 0
 var hoverImpulse:float = 0.0
 var clamberLockout:float = 0
 var just_entered_water:bool = false
+var direction_up:Vector3 = Vector3.UP
 
 #########################################################################################################################################
 ### ASSEMBLY ###
@@ -576,21 +578,42 @@ func speed_limiter(state: PhysicsDirectBodyState3D) -> void:
 		state.linear_velocity = state.linear_velocity.limit_length(physMaxSpeed)
 	return
 
+func get_up() -> Vector3:
+	if not player.get_gravity().is_zero_approx():
+		direction_up = -player.get_gravity().normalized()
+	return direction_up
+
+func get_rotated_idiot(state:PhysicsDirectBodyState3D) -> void:
+	## this function rotates the player when the gravity vector changes
+	var real_up:Vector3 = get_up()
+	var player_up:Vector3 = state.transform.basis.y.normalized()
+	var axis:Vector3 = player_up.cross(real_up)
+	var angle:float = player_up.angle_to(real_up)
+	if not is_zero_approx(angle): # don't bother trying to rotate the player if they're already at the correct angle
+		print("rotating")
+		if axis.is_zero_approx(): # if the axis is zero at this stage, that means gravity has done a complete 180, which has no unique turn axis.
+			axis = %headEyes.global_basis.z.slide(player_up) # thus, we choose the one that looks the coolest from the perspecive of the camera.
+			if axis.is_zero_approx(): # if it's still somehow zero after that (which will happen if the player is looking directly up or down)
+				axis = state.transform.basis.z # ...then we just pick whatever.
+		axis = axis.normalized()
+		var target:float = mathUtils.lerp_toward(angle,0.0,physGravTurnSpeed*state.step,deg_to_rad(1.0))
+		state.transform.basis = state.transform.basis.rotated(axis,angle-target).orthonormalized()
+	return
 #### GROUNDED ###########################################################################################################################
 
 func _grounded_locomotion(delta:float) -> void:
 	## general non-specialized grounded locomotion (with integrated hover suspension)
 	
-	# first, we determine the raw horizontal direction the player is attempting to move
-	var inputDir = Vector3(-ACTIONS.axisLFTRGT,0,-ACTIONS.axisFWDBCK).normalized()
-	var targetDir:Vector3
-	targetDir.x = (inputDir.z * -%headPivot.global_basis.x.z) + (inputDir.x * %headPivot.global_basis.x.x)
-	targetDir.y = 0
-	targetDir.z = (inputDir.z * %headPivot.global_basis.x.x) + (inputDir.x * %headPivot.global_basis.x.z)
+	# first, we determine the raw horizontal (relative to the player) direction the player is attempting to move
+	var inputDir:Vector3 = Vector3(ACTIONS.axisLFTRGT,0,ACTIONS.axisFWDBCK).normalized()
+	var player_up:Vector3 = player.global_basis.y.normalized()
+	var player_left:Vector3 = -%headPivot.global_basis.x.slide(player_up).normalized()
+	var player_forward:Vector3 = player_left.cross(player_up).normalized()
+	var targetDir:Vector3 = (player_left * inputDir.x) + (player_forward * inputDir.z)
 	
 	# then, we align that horizontal vector along the slope of the ground beneath the player, so they will naturally rise when climbing slopes and fall when descending.
-	if legRays["virtual normal"].y > 0.0:
-		targetDir.y = -targetDir.dot(legRays["virtual normal"]) / legRays["virtual normal"].y
+	if legRays["virtual normal"].dot(player_up) > 0.0:
+		targetDir -= player_up * (targetDir.dot(legRays["virtual normal"]) / legRays["virtual normal"].dot(player_up))
 		targetDir = targetDir.normalized()
 	
 	# next, we determine the speed the player wants to move at
@@ -609,12 +632,11 @@ func _grounded_locomotion(delta:float) -> void:
 	
 	# now, we need to account for slopes, which (usually) slow the player down when ascending, and speed them up while descending
 	var slopeSpeedCoef:float = 1.0
-	var slopeAng:float = rad_to_deg(legRays["virtual normal"].angle_to(Vector3(0,1,0))) # get the angle of the slope in degrees
+	var slopeAng:float = rad_to_deg(legRays["virtual normal"].angle_to(player_up)) # get the angle of the slope in degrees
 	var slopeAngCoef:float = clamp(slopeAng / physMaxFloorAng, 0, 1) # create a coefficient comparing the slope angle against the player's physMaxFloorAng
 	if targetDir != Vector3(0,0,0) and slopeAngCoef > 0: # don't touch the player's slope coef if they're not moving on a slope.
-		var downhillDir:Vector3 = Vector3(0,-1,0).slide(legRays["virtual normal"]) # ]
-		downhillDir.y = 0                                                          # ]--- establish, horizontally, which direction is considered downhill
-		downhillDir = downhillDir.normalized()                                     # ]
+		var downhillDir:Vector3 = -player_up.slide(legRays["virtual normal"])		# ]--- establish, horizontally, which direction is considered downhill
+		downhillDir = downhillDir.slide(player_up).normalized()						# ]
 		var relativeDir:float = targetDir.dot(downhillDir) # compare the player's target direction against the direction of the slope.
 		if relativeDir > 0: # if traveling downhill
 			slopeSpeedCoef = lerp(1.0, physSlopeSpeedupCoef, relativeDir * slopeAngCoef)
@@ -651,13 +673,13 @@ func _grounded_locomotion(delta:float) -> void:
 	
 	# lastly, we handle the player's hover/stair-handling
 	var speedLimit:float = max(targetSpd,targetVelocity.length())
-	var hoverAccel:float = physStepHeightPID.update(physStepTargetHeightCoef+(player.get_gravity().length() / physStepHeightPID.proportional),legRays["shortest ray"],delta)
-	targetVelocity.y += (hoverAccel - player.get_gravity().length()) * delta # remove gravity here so gravity's acceleration doesn't eat into the player's maximum speed.
+	var hoverAccel:float = physStepHeightPID.update(physStepTargetHeightCoef+(-player.get_gravity().dot(player_up)/ physStepHeightPID.proportional),legRays["shortest ray"],delta)
+	targetVelocity += player_up * (hoverAccel + player.get_gravity().dot(player_up)) * delta # remove gravity here so gravity's acceleration doesn't eat into the player's maximum speed.
 	targetVelocity = targetVelocity.limit_length(speedLimit) # integrate hover acceleration into the final target vector such that it doesn't add additional speed if the player is already travelling at their maximum velocity
 	
 	# finally, we apply everything we calculated onto the player.
 	var force:Vector3 = ((targetVelocity + legRays["surface velocity"]) - player.linear_velocity) / delta # determine how much force is required to reach the target velocity from the player's current velocity this frame.
-	force.y += player.get_gravity().length() # re-add gravity from when we removed it in the earlier hover calculations
+	force += player_up * -player.get_gravity().dot(player_up) # re-add gravity from when we removed it in the earlier hover calculations
 	player.apply_force(force * player.mass) # apply the force, accounting for the mass of the player's body.
 	
 	#... also we apply an equal and opposite force to the props under the player's legRays.
@@ -667,32 +689,32 @@ func _grounded_locomotion(delta:float) -> void:
 func _grounded_jump() -> void:
 	if ACTIONS.jump and jumpState == JUMP_STATE.NONE:
 		jumpState = JUMP_STATE.JUMPING
-		var desiredNormal:Vector3
-		desiredNormal = (legRays["virtual normal"] + Vector3(0,1,0)).normalized()
-		var targetVelocity:Vector3
-		targetVelocity.x = player.linear_velocity.x + (desiredNormal.x * physBaseJumpImpulse)
-		targetVelocity.y = max(player.linear_velocity.y,0) + (desiredNormal.y * physBaseJumpImpulse) 
-		targetVelocity.z = player.linear_velocity.z + (desiredNormal.z * physBaseJumpImpulse)
-		var force:Vector3
-		force = targetVelocity - player.linear_velocity
-		force.y -= hoverImpulse
+		var player_up:Vector3 = player.global_basis.y.normalized()
+		var desiredNormal:Vector3 = (legRays["virtual normal"] + player_up).normalized()
+		
+		var targetVelocity:Vector3 = player.linear_velocity
+		targetVelocity -= player_up * min(player.linear_velocity.dot(player_up),0.0)
+		targetVelocity += desiredNormal * physBaseJumpImpulse
+		
+		var force:Vector3 = targetVelocity - player.linear_velocity
+		force -= player_up * hoverImpulse
 		
 		player.apply_impulse(force * player.mass)
-		_newtons_third_law(force * player.mass, legRays["contacts"], true)
+		_newtons_third_law(force * player.mass,legRays["contacts"],true)
 	return
 
 func _grounded_slope_repel() -> void:
 	## repels the player away from steep surfaces that their legRays are intersecting (otherwise you can stand mostly over top of steep uphill slope transitions, which looks weird)
+	var player_up:Vector3 = player.global_basis.y.normalized()
 	var force:Vector3 = Vector3(0,0,0)
 	for legRay:RayCast3D in legRays["IDs"]:
 		if legRay.is_colliding():
 			var normal:Vector3 = legRay.get_collision_normal()
-			var slopeAngle:float = rad_to_deg(normal.angle_to(Vector3(0,1,0)))
-			if slopeAngle > physMaxFloorAng and normal.y > 0: # only repel non-traversible floor surfaces
-				var repelDir:Vector3 = Vector3(normal.x, 0, normal.z).normalized() # only repel the player away horizontally
+			var slopeAngle:float = rad_to_deg(normal.angle_to(player_up))
+			if slopeAngle > physMaxFloorAng and normal.dot(player_up) > 0: # only repel non-traversible floor surfaces
+				var repelDir:Vector3 = normal.slide(player_up).normalized() # only repel the player away horizontally
 				var contactToPlayer:Vector3 = player.global_position - legRay.get_collision_point()
-				contactToPlayer.y = 0
-				contactToPlayer = contactToPlayer.normalized()
+				contactToPlayer = contactToPlayer.slide(player_up).normalized()
 				var alignment:float = max(repelDir.dot(contactToPlayer), 0) # only repel uphill surfaces (otherwise the player will get yeeted off of ledges preceding big cliffs)
 				var steepness:float = clamp((slopeAngle - physMaxFloorAng) / (90.0 - physMaxFloorAng),0.0,1.0)
 				var steepnessCoef:float = lerp(0.5,1.0,steepness) # stronger repel force for steeper surfaces
@@ -706,12 +728,12 @@ func _grounded_slope_repel() -> void:
 func _aerial_locomotion(delta:float) -> void:
 	## general non-specialized aerial locomotion ("air-strafing")
 	
-	# first, we determine the direction the player is attempting to move
-	var inputDir = Vector3(-ACTIONS.axisLFTRGT,0,-ACTIONS.axisFWDBCK).normalized()
-	var targetDir:Vector3
-	targetDir.x = (inputDir.z * -%headPivot.global_basis.x.z) + (inputDir.x * %headPivot.global_basis.x.x)
-	targetDir.y = 0
-	targetDir.z = (inputDir.z * %headPivot.global_basis.x.x) + (inputDir.x * %headPivot.global_basis.x.z)
+	# first, we determine the raw horizontal (relative to the player) direction the player is attempting to move
+	var inputDir:Vector3 = Vector3(ACTIONS.axisLFTRGT,0,ACTIONS.axisFWDBCK).normalized()
+	var player_up:Vector3 = player.global_basis.y.normalized()
+	var player_left:Vector3 = -%headPivot.global_basis.x.slide(player_up).normalized()
+	var player_forward:Vector3 = player_left.cross(player_up).normalized()
+	var targetDir:Vector3 = (player_left * inputDir.x) + (player_forward * inputDir.z)
 	
 	# next, we determine the speed the player wants to move at (ignoring sprint, since the player cannot sprint in the air)
 	var targetMoveSpeedCoef:float
@@ -729,7 +751,7 @@ func _aerial_locomotion(delta:float) -> void:
 	var targetSpd:float = targetMoveSpeedCoef * physBaseAirSpeed
 	
 	# next, we handle acceleration (locomotion) and deceleration (friction)
-	var currentVelocity:Vector3 = Vector3(player.linear_velocity.x, 0, player.linear_velocity.z)
+	var currentVelocity:Vector3 = player.linear_velocity.slide(player_up)
 	var currentSpd:float = currentVelocity.length()
 	var targetVelocity:Vector3 = currentVelocity
 	
@@ -760,11 +782,11 @@ func _swimming_locomotion(delta:float) -> void:
 	## general non-specialized waterborne locomotion
 	
 	# first, we determine the direction the player is attempting to move
-	var inputDir = Vector3(ACTIONS.axisLFTRGT,ACTIONS.axisUPDOWN,ACTIONS.axisFWDBCK).normalized()
-	var targetDir:Vector3
-	targetDir.x = (inputDir.z * -%headPivot.global_basis.z.x) + (inputDir.x * -%headPivot.global_basis.x.x)
-	targetDir.y = (inputDir.z * -%headPivot.global_basis.z.y) + (inputDir.x * -%headPivot.global_basis.x.y) + inputDir.y
-	targetDir.z = (inputDir.z * -%headPivot.global_basis.z.z) + (inputDir.x * -%headPivot.global_basis.x.z)
+	var inputDir:Vector3 = Vector3(ACTIONS.axisLFTRGT,ACTIONS.axisUPDOWN,ACTIONS.axisFWDBCK).normalized()
+	var player_up:Vector3 = player.global_basis.y.normalized()
+	var player_left:Vector3 = -%headPivot.global_basis.x.normalized()
+	var player_forward:Vector3 = -%headPivot.global_basis.z.normalized()
+	var targetDir:Vector3 = ((player_left * inputDir.x) + (player_up * inputDir.y) + (player_forward * inputDir.z))
 	targetDir = targetDir.limit_length(1.0)
 	
 	# next, we determine the speed the player wants to move at (crouch controls descent while swimming)
@@ -804,7 +826,7 @@ func _swimming_locomotion(delta:float) -> void:
 	var speedLimit:float = max(targetSpd,targetVelocity.length())
 	var hoverAccel:float = physStepHeightPID.update(physStepTargetHeightCoef,legRays["shortest ray"],delta)
 	if hoverAccel > 0:
-		targetVelocity.y += hoverAccel * delta
+		targetVelocity += player_up * hoverAccel * delta
 		targetVelocity = targetVelocity.limit_length(speedLimit)
 
 	# since the player is swimming, we want them to sink if they're not actively moving.
@@ -816,7 +838,7 @@ func _swimming_locomotion(delta:float) -> void:
 	
 	# finally, we apply everything we calculated onto the player.
 	var force:Vector3 = (targetVelocity - currentVelocity) / delta
-	force.y += physBaseGravity * stoppedDownforce
+	force -= player.get_gravity() * stoppedDownforce
 	player.apply_force(force * player.mass) # apply the force, accounting for the mass of the player's body.
 	return
 
@@ -827,8 +849,7 @@ func _swimming_surface_cling(delta:float) -> void:
 	if %waterRay.is_colliding() and stanceState == STANCE_STATE.NONE:
 		var midpoint:float = (%waterRay.position.y - (playerHeight * playerSwimHeightCoef)) / %waterRay.target_position.length()
 		var clingAccel:float = physSwimClingHeightPID.update(midpoint,mathUtils.rangefinder(%waterRay),delta)
-		var force:Vector3
-		force.y = clingAccel
+		var force:Vector3 = player.global_basis.y.normalized() * clingAccel
 		player.apply_force(force * player.mass)
 	return
 
@@ -836,8 +857,8 @@ func _swimming_ledge_clamber(delta:float) -> void:
 	if (ACTIONS.jump or ACTIONS.up > 0.5) and %waterRay.is_colliding() and just_entered_water and clamberLockout == 0:
 		if _is_clamberable_ledge():
 			clamberLockout = physSwimClamberCooldown
-			var force:Vector3
-			force.y = physSwimClamberStrength if not stanceState == STANCE_STATE.CROUCHED else physSwimClamberStrength * playerCrouchHeightCoef
+			var strength:float = physSwimClamberStrength if not stanceState == STANCE_STATE.CROUCHED else physSwimClamberStrength * playerCrouchHeightCoef
+			var force:Vector3 = player.global_basis.y.normalized() * strength
 			player.apply_impulse(force * player.mass)
 	just_entered_water = false
 	return
@@ -848,11 +869,11 @@ func _noclip_locomotion(delta:float) -> void:
 	## general non-specialized noclip locomotion
 	
 	# first, we determine the direction the player is attempting to move
-	var inputDir = Vector3(ACTIONS.axisLFTRGT,ACTIONS.axisUPDOWN,ACTIONS.axisFWDBCK).normalized()
-	var targetDir:Vector3
-	targetDir.x = (inputDir.z * -%headPivot.global_basis.z.x) + (inputDir.x * -%headPivot.global_basis.x.x)
-	targetDir.y = (inputDir.z * -%headPivot.global_basis.z.y) + (inputDir.x * -%headPivot.global_basis.x.y) + inputDir.y
-	targetDir.z = (inputDir.z * -%headPivot.global_basis.z.z) + (inputDir.x * -%headPivot.global_basis.x.z)
+	var inputDir:Vector3 = Vector3(ACTIONS.axisLFTRGT,ACTIONS.axisUPDOWN,ACTIONS.axisFWDBCK).normalized()
+	var player_up:Vector3 = player.global_basis.y.normalized()
+	var player_left:Vector3 = -%headPivot.global_basis.x.normalized()
+	var player_forward:Vector3 = -%headPivot.global_basis.z.normalized()
+	var targetDir:Vector3 = ((player_left * inputDir.x) + (player_up * inputDir.y) + (player_forward * inputDir.z))
 	targetDir = targetDir.limit_length(1.0)
 	
 	# next, we determine the speed the player wants to move at (no crouch because that's how you descend in noclip)
@@ -910,9 +931,11 @@ func _is_on_floor() -> bool:
 		return false
 	if not legRays["contacts"].is_empty(): # if at least one legRay is touching a valid, walkable surface
 		if moveState == MOVEMENT_STATE.AERIAL: # if the player is aerial, and...
-			if legRays["shortest ray"] >= (physStepTargetHeightCoef+(player.get_gravity().length()/physStepHeightPID.proportional)): # ...none of their legRays aren't at their midpoint, or...
+			var gravitationalDownforce:float = -player.get_gravity().dot(player.global_basis.y.normalized())
+			if legRays["shortest ray"] >= (physStepTargetHeightCoef+(gravitationalDownforce/physStepHeightPID.proportional)): # ...none of their legRays aren't at their midpoint, or...
 				return false
-			if player.linear_velocity.y - legRays["surface velocity"].y >= 0.05: # ...if they aren't moving downwards relative to the surface they're touching (to prevent the player from "schlooping" to the ground when jumping up from a lower surface)
+			var relative_velocity:Vector3 = player.linear_velocity - legRays["surface velocity"]
+			if relative_velocity.dot(player.global_basis.y.normalized()) >= 0.05:
 				return false
 			return true
 		elif moveState == MOVEMENT_STATE.SWIMMING and legRays["shortest ray"] >= physStepTargetHeightCoef: # swimming hover only applies upward acceleration, so anything past 50% needs to be ignored.
@@ -937,7 +960,7 @@ func update_rays() -> void:
 	var surfaceVelocity:Vector3 = Vector3(0,0,0) # the velocity of the surface beneath the player, averaged between all valid legRays
 	var validRays:float = 0 # the number of legRays colliding with a valid, walkable surface.
 	for legRay in legRays["IDs"]:
-		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(Vector3(0,1,0)))
+		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(player.global_basis.y.normalized()))
 		if legRay.is_colliding() and normal <= physMaxFloorAng: # do not consider rays that aren't colliding or aren't valid.
 			validRays += 1
 			var height:float = mathUtils.rangefinder(legRay)
@@ -945,7 +968,7 @@ func update_rays() -> void:
 			contacts[legRay.get_collision_point()] = legRay.get_collider()
 			surfaceVelocity += _get_surface_velocity(legRay)
 			avgNormal += legRay.get_collision_normal()
-	avgNormal = avgNormal / validRays if validRays > 0 else Vector3(0,1,0)
+	avgNormal = avgNormal / validRays if validRays > 0 else player.global_basis.y.normalized()
 	surfaceVelocity = surfaceVelocity / validRays if validRays > 0 else Vector3(0,0,0)
 	legRays["shortest ray"] = minHeight
 	legRays["contacts"] = contacts
@@ -1048,8 +1071,9 @@ func _get_water_slowdown_coef() -> float:
 	return lerp(physGroundWaterSlowCoef,1.0,mathUtils.rangefinder(%waterRay))
 
 func _is_clamberable_ledge() -> bool:
-	var forward:Vector3 = Vector3.UP.cross(%headPivot.global_basis.x).normalized() * playerWidth
-	var lift:Vector3 = Vector3.UP * playerHeight * 0.75 if not stanceState == STANCE_STATE.CROUCHED else Vector3.UP * playerHeight * playerCrouchHeightCoef * 0.75
+	var player_up:Vector3 = player.global_basis.y.normalized()
+	var forward:Vector3 = player_up.cross(%headPivot.global_basis.x).normalized() * playerWidth
+	var lift:Vector3 = player_up * playerHeight * 0.75 if not stanceState == STANCE_STATE.CROUCHED else player_up * playerHeight * playerCrouchHeightCoef * 0.75
 	var body:RID = player.get_rid()
 	var test := PhysicsTestMotionParameters3D.new()
 	var result := PhysicsTestMotionResult3D.new()
@@ -1057,23 +1081,23 @@ func _is_clamberable_ledge() -> bool:
 	# find a ledge in front of the player
 	test.from = player.global_transform
 	test.motion = forward
-	if not PhysicsServer3D.body_test_motion(body, test, result):
+	if not PhysicsServer3D.body_test_motion(body,test,result):
 		return false
-	if rad_to_deg(result.get_collision_normal().angle_to(Vector3(0,1,0))) <= physMaxFloorAng:
+	if rad_to_deg(result.get_collision_normal().angle_to(player_up)) <= physMaxFloorAng:
 		return false
 	
-	# check the space above the player and the ledge to confirm there's enough room for them to fit
+	# check clearance above the player and over the ledge
 	test.motion = lift
-	if PhysicsServer3D.body_test_motion(body, test):
+	if PhysicsServer3D.body_test_motion(body,test):
 		return false
 	test.from = test.from.translated(lift)
 	test.motion = forward
-	if PhysicsServer3D.body_test_motion(body, test):
+	if PhysicsServer3D.body_test_motion(body,test):
 		return false
 	
-	# check if there's a valid, walkable floor in the prospective area
+	# check for a walkable floor in the prospective area
 	test.from = test.from.translated(forward)
 	test.motion = -lift
-	if not PhysicsServer3D.body_test_motion(body, test, result):
+	if not PhysicsServer3D.body_test_motion(body,test,result):
 		return false
-	return rad_to_deg(result.get_collision_normal().angle_to(Vector3(0,1,0))) <= physMaxFloorAng and result.get_travel().y > -lift.y
+	return rad_to_deg(result.get_collision_normal().angle_to(player_up)) <= physMaxFloorAng and result.get_travel().dot(player_up) > -lift.dot(player_up)
