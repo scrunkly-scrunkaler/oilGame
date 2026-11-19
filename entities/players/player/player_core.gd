@@ -76,7 +76,8 @@ var physSwimClingHeightPID = PID.new(75,0,1)# (def: 0,0,0) the player clings to 
 var physSwimClamberStrength:float = 10		# (def: 10.0) the upward impulse applied when the player attempts to clamber out of the water (in meters per second)
 var physSwimClamberCooldown:float = 2.0		# (def: 2.0) the cooldown period before another clamber can be attempted (in seconds)
 
-var physGravTurnSpeed:int = 5				# (def: 5) the rate at which the player readjusts when the level's gravity vector changes direction.
+var physGravTurnSpeed:int = 5				# (def: 5) the rate at which the player readjusts when the level's gravity vector changes.
+
 ### intermediaries ###
 
 var legRays:Dictionary = {
@@ -226,12 +227,14 @@ func player_assembly() -> void:
 	
 	# interaction nodes
 	%interactRay.enabled = true
+	%interactRay.collision_mask = 3
 	%interactRay.add_exception(player)
 	%interactRay.target_position.x = 0
 	%interactRay.target_position.y = -%interaction.interactReach
 	%interactRay.target_position.z = 0
 	
 	%interactShape.enabled = true
+	%interactShape.collision_mask = 3
 	%interactShape.add_exception(player)
 	%interactShape.shape.radius = playerHeight * %interaction.interactAssistCoef
 	%interactShape.shape.height = 0.1
@@ -276,6 +279,7 @@ func _create_ray_ring(
 	# first, we create the center ray, which is always IDs#0
 	var centerRay := RayCast3D.new()
 	centerRay.enabled = true
+	centerRay.collision_mask = 3
 	centerRay.hit_from_inside = false
 	centerRay.process_mode = Node.PROCESS_MODE_ALWAYS
 	centerRay.name = "%s%s" % [prefix, 0]
@@ -292,6 +296,7 @@ func _create_ray_ring(
 		
 		var ray := RayCast3D.new()
 		ray.enabled = true
+		ray.collision_mask = 3
 		ray.hit_from_inside = false
 		ray.process_mode = Node.PROCESS_MODE_ALWAYS
 		ray.name = "%s%s" % [prefix, i+1]
@@ -584,21 +589,21 @@ func get_up() -> Vector3:
 	return direction_up
 
 func get_rotated_idiot(state:PhysicsDirectBodyState3D) -> void:
-	## this function rotates the player when the gravity vector changes
+	## rotates the player when the gravity vector changes
 	var real_up:Vector3 = get_up()
 	var player_up:Vector3 = state.transform.basis.y.normalized()
 	var axis:Vector3 = player_up.cross(real_up)
 	var angle:float = player_up.angle_to(real_up)
 	if not is_zero_approx(angle): # don't bother trying to rotate the player if they're already at the correct angle
-		print("rotating")
 		if axis.is_zero_approx(): # if the axis is zero at this stage, that means gravity has done a complete 180, which has no unique turn axis.
 			axis = %headEyes.global_basis.z.slide(player_up) # thus, we choose the one that looks the coolest from the perspecive of the camera.
-			if axis.is_zero_approx(): # if it's still somehow zero after that (which will happen if the player is looking directly up or down)
+			if axis.is_zero_approx(): # if it's still somehow zero after that (which will happen if the player is looking directly up or down)...
 				axis = state.transform.basis.z # ...then we just pick whatever.
 		axis = axis.normalized()
 		var target:float = mathUtils.lerp_toward(angle,0.0,physGravTurnSpeed*state.step,deg_to_rad(1.0))
 		state.transform.basis = state.transform.basis.rotated(axis,angle-target).orthonormalized()
 	return
+
 #### GROUNDED ###########################################################################################################################
 
 func _grounded_locomotion(delta:float) -> void:
@@ -947,7 +952,7 @@ func _is_on_floor() -> bool:
 func _is_in_water() -> bool:
 	var query := PhysicsPointQueryParameters3D.new() # our waterProbe is a single node3D attached to the player. we query that node using intersect_point() to determine when it's inside a water volume.
 	query.position = %waterProbe.global_position
-	query.collision_mask = 1 << 1 # Layer 2: Water
+	query.collision_mask = 1 << 2 # Layer 3: Water
 	query.collide_with_bodies = true
 	query.collide_with_areas = true
 	return not player.get_world_3d().direct_space_state.intersect_point(query, 1).is_empty()

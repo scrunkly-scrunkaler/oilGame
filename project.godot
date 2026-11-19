@@ -642,7 +642,7 @@ Noclip={
 }
 Interact={
 "deadzone": 0.2,
-"events": [Object(InputEventKey,
+"events": [Object(InputEventMouseButton,
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
@@ -651,13 +651,14 @@ Interact={
 "shift_pressed": false,
 "ctrl_pressed": false,
 "meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 70,
-"key_label": 0,
-"unicode": 102,
-"location": 0,
-"echo": false,
+"button_mask": 1,
+"position": Vector2(118, 11),
+"global_position": Vector2(130, 71),
+"factor": 1.0,
+"button_index": 1,
+"canceled": false,
+"pressed": true,
+"double_click": false,
 "script": null
 )]
 }
@@ -841,12 +842,14 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 [layer_names]
 
-3d_physics/layer_1="Physics Objects"
-3d_physics/layer_2="Water"
+3d_physics/layer_1="World Geometry"
+3d_physics/layer_2="Physics Objects"
+3d_physics/layer_3="Water"
 
 [physics]
 
 3d/physics_engine="Jolt Physics"
+jolt_physics_3d/limits/max_linear_velocity=100.0
 3d/default_gravity=15.72
 common/physics_interpolation=true
 

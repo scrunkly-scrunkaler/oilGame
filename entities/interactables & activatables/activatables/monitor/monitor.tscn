@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://do8eyls5f70ar"]
 
-[ext_resource type="Script" uid="uid://clghwts07xj1b" path="res://entities/activatables/activatable.gd" id="1_75l61"]
+[ext_resource type="Script" uid="uid://clghwts07xj1b" path="res://entities/interactables & activatables/templates & frameworks/frameworks/activatable.gd" id="1_75l61"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="1_l4fuh"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_kcowh"]
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_d5oah"]
@@ -8,9 +8,8 @@
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_02.tres" id="5_18rl4"]
 [ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="6_7831e"]
 [ext_resource type="Material" path="res://assets/materials/dev/emissive/Red.tres" id="7_yc720"]
-[ext_resource type="Script" uid="uid://c0n4nbfysnd5f" path="res://entities/activatables/monitor/on_activate.gd" id="8_d5oah"]
-[ext_resource type="Script" uid="uid://cckig5wr33y8d" path="res://entities/activatables/monitor/on_deactivate.gd" id="9_75l61"]
 [ext_resource type="Material" uid="uid://bd7htmlp8k0su" path="res://assets/materials/dev/emissive/Blue.tres" id="10_18rl4"]
+[ext_resource type="Script" uid="uid://i58gsaiocpqb" path="res://entities/interactables & activatables/activatables/monitor/behavior.gd" id="12_7831e"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_d5oah"]
 lightmap_size_hint = Vector2i(22, 22)
@@ -203,11 +202,14 @@ positions = PackedVector3Array(-0.875, 0, -0.875, 0.875, 0, -0.875, 0.875, 0, 0.
 faces = Array[ExtResource("3_d5oah")]([SubResource("Resource_oy1sk"), SubResource("Resource_ka5df"), SubResource("Resource_ynaq7"), SubResource("Resource_eo5xu"), SubResource("Resource_cksm8"), SubResource("Resource_oiaw4")])
 material_slots = Array[Material]([ExtResource("4_75l61"), ExtResource("7_yc720")])
 
-[node name="monitor" type="Node3D" unique_id=800234434 node_paths=PackedStringArray("onActivate", "onDeactivate")]
+[node name="monitor" type="Node3D" unique_id=800234434 node_paths=PackedStringArray("scripts")]
 transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, -0.5, 0, 0.5, -2.1855694e-08, 0, 0, 0)
 script = ExtResource("1_75l61")
-onActivate = [NodePath("onActivate")]
-onDeactivate = [NodePath("onDeactivate")]
+scripts = [NodePath("behavior")]
+
+[node name="behavior" type="Node" parent="." unique_id=1459157040]
+script = ExtResource("12_7831e")
+material = ExtResource("10_18rl4")
 
 [node name="frame" type="MeshInstance3D" parent="." unique_id=580553213]
 mesh = SubResource("ArrayMesh_d5oah")
@@ -222,10 +224,3 @@ mesh = SubResource("ArrayMesh_75l61")
 script = ExtResource("2_kcowh")
 mesh_data = SubResource("Resource_o6ff1")
 collision_mode = 1
-
-[node name="onActivate" type="Node" parent="." unique_id=1108687628]
-script = ExtResource("8_d5oah")
-material = ExtResource("10_18rl4")
-
-[node name="onDeactivate" type="Node" parent="." unique_id=1363986262]
-script = ExtResource("9_75l61")

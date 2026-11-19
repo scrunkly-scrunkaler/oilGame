@@ -9,7 +9,8 @@ var _preference_range_hints:Dictionary = {}
 
 # ensure all settings have an @export tag and a corresponding @export_group.
 @export_group("mouse")
-@export_range(0.0,6.0,0.01,"or_greater") var sensitivity:float = 2.50
+@export_range(0.0,6.0,0.01,"or_greater") var sensitivity:float = 3.0
+@export_range(0.0,6.0,0.01,"or_greater") var interaction_sensitivity = 1.0
 
 @export_group("visual")
 @export_range(50.0,90.0,0.1) var player_fov:float = 74.0

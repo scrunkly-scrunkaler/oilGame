@@ -21,6 +21,10 @@ signal entered_stancestate_none(oldState)
 signal entered_stancestate_crouched(oldState)
 signal entered_stancestate_lowcrouched(oldState)
 
+signal mousestate_changed(oldState,newState)
+signal entered_mousestate_look(oldState)
+signal entered_mousestate_interact(oldState)
+
 signal entered_zoom
 signal exited_zoom
 signal zoom_factor_changed(factor)
@@ -35,7 +39,7 @@ func _ready() -> void:
 	return
 
 func _unhandled_input(event:InputEvent) -> void:
-	%mouselook.mouse_handler(event)
+	%mouselook.mouse_movement(event)
 	return
 
 func _physics_process(delta:float) -> void:
@@ -52,6 +56,9 @@ func _physics_process(delta:float) -> void:
 	
 	# interaction
 	%interaction.try_interact()
+	
+	# mouselook stuff
+	%mouselook.mouse_physics_handler()
 	return
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:

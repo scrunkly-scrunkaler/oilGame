@@ -19,11 +19,13 @@
 [ext_resource type="PackedScene" uid="uid://dn8khc6qsk1ox" path="res://entities/dev/funny_cylinder.tscn" id="17_kxxli"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Blue/texture_09.tres" id="18_146m7"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_02.tres" id="19_quviq"]
-[ext_resource type="PackedScene" uid="uid://ciusg3nel3nix" path="res://entities/interactables/dev/button/button.tscn" id="21_ebylb"]
-[ext_resource type="PackedScene" uid="uid://do8eyls5f70ar" path="res://entities/activatables/monitor/monitor.tscn" id="21_ya0ut"]
-[ext_resource type="PackedScene" uid="uid://djc2eww2wvhi8" path="res://entities/interactables/dev/amnesia_door/amnesia_door.tscn" id="22_ebylb"]
+[ext_resource type="PackedScene" uid="uid://ciusg3nel3nix" path="res://entities/interactables & activatables/interactables/dev/button/button.tscn" id="21_ebylb"]
+[ext_resource type="PackedScene" uid="uid://do8eyls5f70ar" path="res://entities/interactables & activatables/activatables/monitor/monitor.tscn" id="21_ya0ut"]
+[ext_resource type="PackedScene" uid="uid://djc2eww2wvhi8" path="res://entities/interactables & activatables/interactables/dev/amnesia_door/amnesia_door.tscn" id="22_ebylb"]
 [ext_resource type="Script" uid="uid://c8kiywitdqco8" path="res://maps/dev/devMap1/unflip_gravity.gd" id="23_p2uyt"]
 [ext_resource type="Script" uid="uid://crkcfarcu3lbd" path="res://maps/dev/devMap1/flip_gravity.gd" id="24_87t5j"]
+[ext_resource type="PackedScene" uid="uid://ckkgva3hvti1f" path="res://entities/interactables & activatables/interactables/dev/analog_lever/analog_lever.tscn" id="25_87t5j"]
+[ext_resource type="PackedScene" uid="uid://lefmk0m6psty" path="res://entities/interactables & activatables/interactables/dev/crank_wheel/crank_wheel.tscn" id="26_2s02k"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_3bwdb"]
 panorama = ExtResource("5_fa11v")
@@ -49874,138 +49876,6 @@ positions = PackedVector3Array(-0.25, 0, -0.25, 0.25, 0, -0.25, 0.25, 0, 0.25, -
 faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_fgpls"), SubResource("Resource_ukvnv"), SubResource("Resource_88bb4"), SubResource("Resource_plddw"), SubResource("Resource_ac7h2"), SubResource("Resource_md3te")])
 material_slots = Array[Material]([ExtResource("9_bvr4c")])
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_k5mu5"]
-lightmap_size_hint = Vector2i(30, 22)
-_surfaces = [{
-"aabb": AABB(-0.25, 0, -0.25, 0.5, 2.5, 0.5),
-"attribute_data": PackedByteArray("/////wAAgD4AAIA+ERFRP4wuujz/////AACAvgAAgD68u3s/jC66PP////8AAIC+AACAvry7ez8AAIA+/////wAAgD4AAIC+ERFRPwAAgD7/////AACAvgAAgD7NzAw/jC56P/////8AAIC+AACAvs3MDD8AAEA//////wAAgD4AAIC+d3c3PwAAQD//////AACAPgAAgD53dzc/jC56P/////8AAIA+AAAgwGZm5j6MLno//////wAAgD4AAAAAiYiIPIwuej//////AACAvgAAAACJiIg8AABAP/////8AAIC+AAAgwGZm5j4AAEA//////wAAgD4AACDAZmbmPkYXHT//////AACAPgAAAACJiIg8RhcdP/////8AAIC+AAAAAImIiDx00cU+/////wAAgL4AACDAZmbmPnTRxT7/////AACAPgAAIMCJiIg8jC66PP////8AAIA+AAAAAGZm5j6MLro8/////wAAgL4AAAAAZmbmPgAAgD7/////AACAvgAAIMCJiIg8AACAPv////8AAIA+AAAAAHd3Nz9GFx0//////wAAgL4AAAAAzcwMP0YXHT//////AACAvgAAIMDNzAw/jC66PP////8AAIA+AAAgwHd3Nz+MLro8"),
-"format": 34359742527,
-"index_count": 36,
-"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
-"material": ExtResource("9_bvr4c"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 24,
-"vertex_data": PackedByteArray("AACAPgAAAAAAAIC+AACAvgAAAAAAAIC+AACAvgAAAAAAAIA+AACAPgAAAAAAAIA+AACAvgAAIEAAAIA+AACAvgAAIEAAAIC+AACAPgAAIEAAAIC+AACAPgAAIEAAAIA+AACAvgAAIEAAAIC+AACAvgAAAAAAAIC+AACAPgAAAAAAAIC+AACAPgAAIEAAAIC+AACAPgAAIEAAAIA+AACAPgAAAAAAAIA+AACAvgAAAAAAAIA+AACAvgAAIEAAAIA+AACAPgAAIEAAAIC+AACAPgAAAAAAAIC+AACAPgAAAAAAAIA+AACAPgAAIEAAAIA+AACAvgAAAAAAAIA+AACAvgAAAAAAAIC+AACAvgAAIEAAAIC+AACAvgAAIEAAAIA+AIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
-}]
-metadata/ub_uv2_texel = 0.2
-metadata/ub_uv2_scale = Vector3(1, 1, 1)
-metadata/ub_compile_hash = 495092659
-
-[sub_resource type="Resource" id="Resource_q12f1"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(0, 3, 2, 1)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_neghy"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(4, 5, 6, 7)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_wxqwv"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(0, 1, 5, 4)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_wt81x"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(2, 3, 7, 6)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_dxqig"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(1, 2, 6, 5)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_b2hua"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(0, 4, 7, 3)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_d5tty"]
-script = ExtResource("4_v5evi")
-positions = PackedVector3Array(-0.25, 0, -0.25, 0.25, 0, -0.25, 0.25, 0, 0.25, -0.25, 0, 0.25, -0.25, 2.5, -0.25, 0.25, 2.5, -0.25, 0.25, 2.5, 0.25, -0.25, 2.5, 0.25)
-faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_q12f1"), SubResource("Resource_neghy"), SubResource("Resource_wxqwv"), SubResource("Resource_wt81x"), SubResource("Resource_dxqig"), SubResource("Resource_b2hua")])
-material_slots = Array[Material]([null, ExtResource("9_bvr4c")])
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_pcnua"]
-lightmap_size_hint = Vector2i(30, 22)
-_surfaces = [{
-"aabb": AABB(-0.25, 0, -0.25, 0.5, 2.5, 0.5),
-"attribute_data": PackedByteArray("/////wAAgD4AAIA+ERFRP4wuujz/////AACAvgAAgD68u3s/jC66PP////8AAIC+AACAvry7ez8AAIA+/////wAAgD4AAIC+ERFRPwAAgD7/////AACAvgAAgD7NzAw/jC56P/////8AAIC+AACAvs3MDD8AAEA//////wAAgD4AAIC+d3c3PwAAQD//////AACAPgAAgD53dzc/jC56P/////8AAIA+AAAgwGZm5j6MLno//////wAAgD4AAAAAiYiIPIwuej//////AACAvgAAAACJiIg8AABAP/////8AAIC+AAAgwGZm5j4AAEA//////wAAgD4AACDAZmbmPkYXHT//////AACAPgAAAACJiIg8RhcdP/////8AAIC+AAAAAImIiDx00cU+/////wAAgL4AACDAZmbmPnTRxT7/////AACAPgAAIMCJiIg8jC66PP////8AAIA+AAAAAGZm5j6MLro8/////wAAgL4AAAAAZmbmPgAAgD7/////AACAvgAAIMCJiIg8AACAPv////8AAIA+AAAAAHd3Nz9GFx0//////wAAgL4AAAAAzcwMP0YXHT//////AACAvgAAIMDNzAw/jC66PP////8AAIA+AAAgwHd3Nz+MLro8"),
-"format": 34359742527,
-"index_count": 36,
-"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
-"material": ExtResource("9_bvr4c"),
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 24,
-"vertex_data": PackedByteArray("AACAPgAAAAAAAIC+AACAvgAAAAAAAIC+AACAvgAAAAAAAIA+AACAPgAAAAAAAIA+AACAvgAAIEAAAIA+AACAvgAAIEAAAIC+AACAPgAAIEAAAIC+AACAPgAAIEAAAIA+AACAvgAAIEAAAIC+AACAvgAAAAAAAIC+AACAPgAAAAAAAIC+AACAPgAAIEAAAIC+AACAPgAAIEAAAIA+AACAPgAAAAAAAIA+AACAvgAAAAAAAIA+AACAvgAAIEAAAIA+AACAPgAAIEAAAIC+AACAPgAAAAAAAIC+AACAPgAAAAAAAIA+AACAPgAAIEAAAIA+AACAvgAAAAAAAIA+AACAvgAAAAAAAIC+AACAvgAAIEAAAIC+AACAvgAAIEAAAIA+AIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
-}]
-metadata/ub_uv2_texel = 0.2
-metadata/ub_uv2_scale = Vector3(1, 1, 1)
-metadata/ub_compile_hash = 495092659
-
-[sub_resource type="Resource" id="Resource_ulygs"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(0, 3, 2, 1)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_f4s0p"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(4, 5, 6, 7)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_2qeli"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(0, 1, 5, 4)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_vpmsj"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(2, 3, 7, 6)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_m25mc"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(1, 2, 6, 5)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_uirqo"]
-script = ExtResource("3_3bwdb")
-vertices = PackedInt32Array(0, 4, 7, 3)
-material_index = 1
-uv_coords = PackedVector2Array()
-color_corners = PackedColorArray()
-
-[sub_resource type="Resource" id="Resource_6hxly"]
-script = ExtResource("4_v5evi")
-positions = PackedVector3Array(-0.25, 0, -0.25, 0.25, 0, -0.25, 0.25, 0, 0.25, -0.25, 0, 0.25, -0.25, 2.5, -0.25, 0.25, 2.5, -0.25, 0.25, 2.5, 0.25, -0.25, 2.5, 0.25)
-faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_ulygs"), SubResource("Resource_f4s0p"), SubResource("Resource_2qeli"), SubResource("Resource_vpmsj"), SubResource("Resource_m25mc"), SubResource("Resource_uirqo")])
-material_slots = Array[Material]([null, ExtResource("9_bvr4c")])
-
 [sub_resource type="ArrayMesh" id="ArrayMesh_rpqdk"]
 lightmap_size_hint = Vector2i(110, 78)
 _surfaces = [{
@@ -50484,6 +50354,126 @@ positions = PackedVector3Array(-0.25, 0, -0.25, 0.25, 0, -0.25, 0.25, 0, 0.25, -
 faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_qyrts"), SubResource("Resource_o1l3i"), SubResource("Resource_u7eyy"), SubResource("Resource_3juoc"), SubResource("Resource_hsqke"), SubResource("Resource_1rcpi")])
 material_slots = Array[Material]([ExtResource("9_bvr4c")])
 
+[sub_resource type="ArrayMesh" id="ArrayMesh_k5mu5"]
+lightmap_size_hint = Vector2i(30, 22)
+_surfaces = [{
+"aabb": AABB(-0.25, 0, -0.5, 0.5, 2, 1),
+"attribute_data": PackedByteArray("/////wAAgD4AAAA/ERFRP4wuujz/////AACAvgAAAD+8u3s/jC66PP////8AAIC+AAAAv7y7ez8AAIA+/////wAAgD4AAAC/ERFRPwAAgD7/////AACAvgAAAD/NzAw/jC56P/////8AAIC+AAAAv83MDD8AAEA//////wAAgD4AAAC/d3c3PwAAQD//////AACAPgAAAD93dzc/jC56P/////8AAIA+AAAAwGZm5j6MLno//////wAAgD4AAAAAiYiIPIwuej//////AACAvgAAAACJiIg8AABAP/////8AAIC+AAAAwGZm5j4AAEA//////wAAgD4AAADAZmbmPkYXHT//////AACAPgAAAACJiIg8RhcdP/////8AAIC+AAAAAImIiDx00cU+/////wAAgL4AAADAZmbmPnTRxT7/////AAAAPwAAAMCJiIg8jC66PP////8AAAA/AAAAAGZm5j6MLro8/////wAAAL8AAAAAZmbmPgAAgD7/////AAAAvwAAAMCJiIg8AACAPv////8AAAA/AAAAAHd3Nz9GFx0//////wAAAL8AAAAAzcwMP0YXHT//////AAAAvwAAAMDNzAw/jC66PP////8AAAA/AAAAwHd3Nz+MLro8"),
+"format": 34359742527,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
+"material": ExtResource("1_k3k3p"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AACAPgAAAAAAAAC/AACAvgAAAAAAAAC/AACAvgAAAAAAAAA/AACAPgAAAAAAAAA/AACAvgAAAEAAAAA/AACAvgAAAEAAAAC/AACAPgAAAEAAAAC/AACAPgAAAEAAAAA/AACAvgAAAEAAAAC/AACAvgAAAAAAAAC/AACAPgAAAAAAAAC/AACAPgAAAEAAAAC/AACAPgAAAEAAAAA/AACAPgAAAAAAAAA/AACAvgAAAAAAAAA/AACAvgAAAEAAAAA/AACAPgAAAEAAAAC/AACAPgAAAAAAAAC/AACAPgAAAAAAAAA/AACAPgAAAEAAAAA/AACAvgAAAAAAAAA/AACAvgAAAAAAAAC/AACAvgAAAEAAAAC/AACAvgAAAEAAAAA/AIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
+}]
+metadata/ub_uv2_texel = 0.2
+metadata/ub_uv2_scale = Vector3(1, 1, 1)
+metadata/ub_compile_hash = 3268611083
+
+[sub_resource type="Resource" id="Resource_q12f1"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 3, 2, 1)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_neghy"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(4, 5, 6, 7)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_wxqwv"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 1, 5, 4)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_wt81x"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(2, 3, 7, 6)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_dxqig"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(1, 2, 6, 5)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_b2hua"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 4, 7, 3)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_d5tty"]
+script = ExtResource("4_v5evi")
+positions = PackedVector3Array(-0.25, 0, -0.5, 0.25, 0, -0.5, 0.25, 0, 0.5, -0.25, 0, 0.5, -0.25, 2, -0.5, 0.25, 2, -0.5, 0.25, 2, 0.5, -0.25, 2, 0.5)
+faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_q12f1"), SubResource("Resource_neghy"), SubResource("Resource_wxqwv"), SubResource("Resource_wt81x"), SubResource("Resource_dxqig"), SubResource("Resource_b2hua")])
+material_slots = Array[Material]([ExtResource("1_k3k3p")])
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_qsyyc"]
+lightmap_size_hint = Vector2i(30, 22)
+_surfaces = [{
+"aabb": AABB(-0.25, 0, -0.5, 0.5, 2, 1),
+"attribute_data": PackedByteArray("/////wAAgD4AAAA/ERFRP4wuujz/////AACAvgAAAD+8u3s/jC66PP////8AAIC+AAAAv7y7ez8AAIA+/////wAAgD4AAAC/ERFRPwAAgD7/////AACAvgAAAD/NzAw/jC56P/////8AAIC+AAAAv83MDD8AAEA//////wAAgD4AAAC/d3c3PwAAQD//////AACAPgAAAD93dzc/jC56P/////8AAIA+AAAAwGZm5j6MLno//////wAAgD4AAAAAiYiIPIwuej//////AACAvgAAAACJiIg8AABAP/////8AAIC+AAAAwGZm5j4AAEA//////wAAgD4AAADAZmbmPkYXHT//////AACAPgAAAACJiIg8RhcdP/////8AAIC+AAAAAImIiDx00cU+/////wAAgL4AAADAZmbmPnTRxT7/////AAAAPwAAAMCJiIg8jC66PP////8AAAA/AAAAAGZm5j6MLro8/////wAAAL8AAAAAZmbmPgAAgD7/////AAAAvwAAAMCJiIg8AACAPv////8AAAA/AAAAAHd3Nz9GFx0//////wAAAL8AAAAAzcwMP0YXHT//////AAAAvwAAAMDNzAw/jC66PP////8AAAA/AAAAwHd3Nz+MLro8"),
+"format": 34359742527,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
+"material": ExtResource("1_k3k3p"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AACAPgAAAAAAAAC/AACAvgAAAAAAAAC/AACAvgAAAAAAAAA/AACAPgAAAAAAAAA/AACAvgAAAEAAAAA/AACAvgAAAEAAAAC/AACAPgAAAEAAAAC/AACAPgAAAEAAAAA/AACAvgAAAEAAAAC/AACAvgAAAAAAAAC/AACAPgAAAAAAAAC/AACAPgAAAEAAAAC/AACAPgAAAEAAAAA/AACAPgAAAAAAAAA/AACAvgAAAAAAAAA/AACAvgAAAEAAAAA/AACAPgAAAEAAAAC/AACAPgAAAAAAAAC/AACAPgAAAAAAAAA/AACAPgAAAEAAAAA/AACAvgAAAAAAAAA/AACAvgAAAAAAAAC/AACAvgAAAEAAAAC/AACAvgAAAEAAAAA/AIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
+}]
+metadata/ub_uv2_texel = 0.2
+metadata/ub_uv2_scale = Vector3(1, 1, 1)
+metadata/ub_compile_hash = 3268611083
+
+[sub_resource type="Resource" id="Resource_ulygs"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 3, 2, 1)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_f4s0p"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(4, 5, 6, 7)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_2qeli"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 1, 5, 4)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_vpmsj"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(2, 3, 7, 6)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_m25mc"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(1, 2, 6, 5)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_uirqo"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 4, 7, 3)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_6hxly"]
+script = ExtResource("4_v5evi")
+positions = PackedVector3Array(-0.25, 0, -0.5, 0.25, 0, -0.5, 0.25, 0, 0.5, -0.25, 0, 0.5, -0.25, 2, -0.5, 0.25, 2, -0.5, 0.25, 2, 0.5, -0.25, 2, 0.5)
+faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_ulygs"), SubResource("Resource_f4s0p"), SubResource("Resource_2qeli"), SubResource("Resource_vpmsj"), SubResource("Resource_m25mc"), SubResource("Resource_uirqo")])
+material_slots = Array[Material]([ExtResource("1_k3k3p")])
+
 [node name="Origin" type="Node3D" unique_id=216392848]
 
 [node name="player" parent="." unique_id=909067725 instance=ExtResource("1_5t2mu")]
@@ -50496,301 +50486,313 @@ environment = SubResource("Environment_fa11v")
 transform = Transform3D(-0.78699905, -0.48767978, -0.37789014, -0.0029595764, -0.6095179, 0.7927668, -0.6169471, 0.6250251, 0.47824672, 0, 25, 0)
 shadow_enabled = true
 
-[node name="UBCylinder2" type="MeshInstance3D" parent="." unique_id=1179902283]
+[node name="map events" type="Node" parent="." unique_id=894042823]
+
+[node name="flip_gravity" type="Node" parent="map events" unique_id=556890021]
+script = ExtResource("24_87t5j")
+
+[node name="unflip_gravity" type="Node" parent="map events" unique_id=137471291]
+script = ExtResource("23_p2uyt")
+
+[node name="map geometry" type="Node" parent="." unique_id=1739161360]
+
+[node name="UBCylinder2" type="MeshInstance3D" parent="map geometry" unique_id=1179902283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.99953, -4.9999533, -99.99953)
 mesh = SubResource("ArrayMesh_gt50s")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_5va31")
 collision_mode = 1
 
-[node name="UBCylinder6" type="MeshInstance3D" parent="." unique_id=436367163]
+[node name="UBCylinder6" type="MeshInstance3D" parent="map geometry" unique_id=436367163]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.966255, -0.29985937, -72.9158)
 mesh = SubResource("ArrayMesh_6nkom")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_xs2ob")
 collision_mode = 2
 
-[node name="UBCylinder8" type="MeshInstance3D" parent="." unique_id=2093702550]
+[node name="UBCylinder8" type="MeshInstance3D" parent="map geometry" unique_id=2093702550]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 0, 0, 0)
 mesh = SubResource("ArrayMesh_ytwv4")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_n7rnb")
 collision_mode = 2
 
-[node name="UBCube" type="MeshInstance3D" parent="." unique_id=1059385424]
+[node name="UBCube" type="MeshInstance3D" parent="map geometry" unique_id=1059385424]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 24.99953, 0, -24.99953)
 mesh = SubResource("ArrayMesh_ahvln")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_tx5mc")
 collision_mode = 1
 
-[node name="UBCube2" type="MeshInstance3D" parent="." unique_id=995170001]
+[node name="UBCube2" type="MeshInstance3D" parent="map geometry" unique_id=995170001]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -24.99953, 0, -24.99953)
 mesh = SubResource("ArrayMesh_7bif1")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_wnlqq")
 collision_mode = 1
 
-[node name="UBCube3" type="MeshInstance3D" parent="." unique_id=176656437]
+[node name="UBCube3" type="MeshInstance3D" parent="map geometry" unique_id=176656437]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -24.99953, 0, 24.99953)
 mesh = SubResource("ArrayMesh_pmg7s")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_yoara")
 collision_mode = 1
 
-[node name="UBCube4" type="MeshInstance3D" parent="." unique_id=1092209079]
+[node name="UBCube4" type="MeshInstance3D" parent="map geometry" unique_id=1092209079]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 24.99953, 0, 24.99953)
 mesh = SubResource("ArrayMesh_5t2mu")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_dce6t")
 collision_mode = 1
 
-[node name="UBWall" type="MeshInstance3D" parent="." unique_id=297342742]
+[node name="UBWall" type="MeshInstance3D" parent="map geometry" unique_id=297342742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.75, 0)
 mesh = SubResource("ArrayMesh_std8h")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_v03ve")
 collision_mode = 2
 
-[node name="UBWall3" type="MeshInstance3D" parent="." unique_id=1574294858]
+[node name="UBWall3" type="MeshInstance3D" parent="map geometry" unique_id=1574294858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 19.75, 17)
 mesh = SubResource("ArrayMesh_5m3ug")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_kd74t")
 collision_mode = 2
 
-[node name="UBWall12" type="MeshInstance3D" parent="." unique_id=1478086891]
+[node name="UBWall12" type="MeshInstance3D" parent="map geometry" unique_id=1478086891]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31, 19.75, 32.125)
 mesh = SubResource("ArrayMesh_fef3t")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_av23v")
 collision_mode = 2
 
-[node name="UBCube5" type="MeshInstance3D" parent="." unique_id=1201737512]
+[node name="UBCube5" type="MeshInstance3D" parent="map geometry" unique_id=1201737512]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -19, 17.999624, -27)
 mesh = SubResource("ArrayMesh_e026x")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_dai4y")
 collision_mode = 1
 
-[node name="UBCube6" type="MeshInstance3D" parent="." unique_id=2078072179]
+[node name="UBCube6" type="MeshInstance3D" parent="map geometry" unique_id=2078072179]
 transform = Transform3D(-1, 1.3176207e-21, 8.742278e-08, 0, 1, -1.5071823e-14, -8.742278e-08, -1.5071823e-14, -1, 19, 17.999624, 27)
 mesh = SubResource("ArrayMesh_s606b")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_jkaue")
 collision_mode = 1
 
-[node name="UBWall5" type="MeshInstance3D" parent="." unique_id=120850439]
+[node name="UBWall5" type="MeshInstance3D" parent="map geometry" unique_id=120850439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.875, 19.75, 19)
 mesh = SubResource("ArrayMesh_vbo6w")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_wr2ko")
 collision_mode = 2
 
-[node name="UBWall14" type="MeshInstance3D" parent="." unique_id=701464913]
+[node name="UBWall14" type="MeshInstance3D" parent="map geometry" unique_id=701464913]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 19, 19.75, 18)
 mesh = SubResource("ArrayMesh_myli7")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_xhx8y")
 collision_mode = 2
 
-[node name="UBWall15" type="MeshInstance3D" parent="." unique_id=1955981103]
+[node name="UBWall15" type="MeshInstance3D" parent="map geometry" unique_id=1955981103]
 transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, -19, 19.75, -18)
 mesh = SubResource("ArrayMesh_6hdwv")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_8gmq3")
 collision_mode = 2
 
-[node name="UBWall7" type="MeshInstance3D" parent="." unique_id=264649735]
+[node name="UBWall7" type="MeshInstance3D" parent="map geometry" unique_id=264649735]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 19.000002, 19.75, -29.875)
 mesh = SubResource("ArrayMesh_5vcdg")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_yyngc")
 collision_mode = 2
 
-[node name="UBWall8" type="MeshInstance3D" parent="." unique_id=271139568]
+[node name="UBWall8" type="MeshInstance3D" parent="map geometry" unique_id=271139568]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 17, 19.75, 30)
 mesh = SubResource("ArrayMesh_26u0d")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_0qcna")
 collision_mode = 2
 
-[node name="UBCube7" type="MeshInstance3D" parent="." unique_id=1567770366]
+[node name="UBCube7" type="MeshInstance3D" parent="map geometry" unique_id=1567770366]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -10, 3.7679556e-14, -25)
 mesh = SubResource("ArrayMesh_6ajp7")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_o66c0")
 collision_mode = 2
 
-[node name="UBStairs" type="MeshInstance3D" parent="." unique_id=216575970]
+[node name="UBStairs" type="MeshInstance3D" parent="map geometry" unique_id=216575970]
 transform = Transform3D(-1, 0, 0, 0, 1, 1.5071823e-14, 0, 1.5071823e-14, -1, 0, 0, -25)
 mesh = SubResource("ArrayMesh_n7rnb")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_sl4ir")
 collision_mode = 2
 
-[node name="UBStairs2" type="MeshInstance3D" parent="." unique_id=1231953672]
+[node name="UBStairs2" type="MeshInstance3D" parent="map geometry" unique_id=1231953672]
 transform = Transform3D(-1, 0, 0, 0, 1, 1.5071823e-14, 0, 1.5071823e-14, -1, 1.25, 2.5, -30)
 mesh = SubResource("ArrayMesh_hmoki")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_kygv6")
 collision_mode = 2
 
-[node name="UBStairs3" type="MeshInstance3D" parent="." unique_id=1696847340]
+[node name="UBStairs3" type="MeshInstance3D" parent="map geometry" unique_id=1696847340]
 transform = Transform3D(-1, 0, 0, 0, 1, 1.5071823e-14, 0, 1.5071823e-14, -1, 0, 5, -35)
 mesh = SubResource("ArrayMesh_cb24c")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_py15d")
 collision_mode = 2
 
-[node name="UBStairs4" type="MeshInstance3D" parent="." unique_id=1723779432]
+[node name="UBStairs4" type="MeshInstance3D" parent="map geometry" unique_id=1723779432]
 transform = Transform3D(-1, 0, 0, 0, 1, 1.5071823e-14, 0, 1.5071823e-14, -1, 1.25, 7.5, -40)
 mesh = SubResource("ArrayMesh_i7pgc")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_3kjgo")
 collision_mode = 2
 
-[node name="UBCube9" type="MeshInstance3D" parent="." unique_id=520239645]
+[node name="UBCube9" type="MeshInstance3D" parent="map geometry" unique_id=520239645]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 0, 0, -45)
 mesh = SubResource("ArrayMesh_veiej")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_87aeu")
 collision_mode = 2
 
-[node name="UBCylinder12" type="MeshInstance3D" parent="." unique_id=101399800]
+[node name="UBCylinder12" type="MeshInstance3D" parent="map geometry" unique_id=101399800]
 transform = Transform3D(1, -4.769327e-06, 0, -4.769327e-06, -1, 7.2277224e-05, -3.447137e-10, -7.2277224e-05, -1, -18.124977, 4.749981, 18.125343)
 mesh = SubResource("ArrayMesh_ws1vp")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_bu4ma")
 collision_mode = 2
 
-[node name="UBCylinder13" type="MeshInstance3D" parent="." unique_id=1818687767]
+[node name="UBCylinder13" type="MeshInstance3D" parent="map geometry" unique_id=1818687767]
 transform = Transform3D(-1, 4.7693334e-06, 8.742278e-08, -4.769327e-06, -1, 7.2277224e-05, 8.776749e-08, 7.2277224e-05, 1, 18.125002, 4.749981, -18.125)
 mesh = SubResource("ArrayMesh_4133k")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_litni")
 collision_mode = 2
 
-[node name="UBWall2" type="MeshInstance3D" parent="." unique_id=587043210]
+[node name="UBWall2" type="MeshInstance3D" parent="map geometry" unique_id=587043210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0875, 3.7020164e-13, -24.5625)
 mesh = SubResource("ArrayMesh_r2qso")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_0353o")
 collision_mode = 2
 
-[node name="UBCube15" type="MeshInstance3D" parent="." unique_id=404291731]
+[node name="UBCube15" type="MeshInstance3D" parent="map geometry" unique_id=404291731]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -29, 1.75, -12.5)
 mesh = SubResource("ArrayMesh_0352d")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_bootk")
 collision_mode = 2
 
-[node name="UBCone" type="MeshInstance3D" parent="." unique_id=1873509635]
+[node name="UBCone" type="MeshInstance3D" parent="map geometry" unique_id=1873509635]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 33.75, 0, -33.25)
 mesh = SubResource("ArrayMesh_yawfg")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_dpco7")
 collision_mode = 1
 
-[node name="UBCone2" type="MeshInstance3D" parent="." unique_id=1899854030]
+[node name="UBCone2" type="MeshInstance3D" parent="map geometry" unique_id=1899854030]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 31.75, 0, -33.75)
 mesh = SubResource("ArrayMesh_s3nvl")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_bh0bh")
 collision_mode = 1
 
-[node name="UBCone3" type="MeshInstance3D" parent="." unique_id=1185432358]
+[node name="UBCone3" type="MeshInstance3D" parent="map geometry" unique_id=1185432358]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 33.5, 0, -35)
 mesh = SubResource("ArrayMesh_21d5a")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_40iiy")
 collision_mode = 1
 
-[node name="UBPrism" type="MeshInstance3D" parent="." unique_id=1094655745]
+[node name="UBPrism" type="MeshInstance3D" parent="map geometry" unique_id=1094655745]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -25, 0, 0)
 mesh = SubResource("ArrayMesh_iwktu")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_ujc3t")
 collision_mode = 1
 
-[node name="UBPrism2" type="MeshInstance3D" parent="." unique_id=1733011176]
+[node name="UBPrism2" type="MeshInstance3D" parent="map geometry" unique_id=1733011176]
 transform = Transform3D(1, 0, 0, 0, -1, 1.5071823e-14, 0, -1.5071823e-14, -1, -25, 2.75, -19.75)
 mesh = SubResource("ArrayMesh_6awxt")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_ty2dl")
 collision_mode = 1
 
-[node name="UBCube12" type="MeshInstance3D" parent="." unique_id=1207771166]
+[node name="UBCube12" type="MeshInstance3D" parent="map geometry" unique_id=1207771166]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, -12.5)
 mesh = SubResource("ArrayMesh_146m7")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_0dxf8")
 collision_mode = 1
 
-[node name="UBCube8" type="MeshInstance3D" parent="." unique_id=1800468095]
+[node name="UBCube8" type="MeshInstance3D" parent="map geometry" unique_id=1800468095]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 10, 0, -25)
 mesh = SubResource("ArrayMesh_enuv0")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_lbddh")
 collision_mode = 1
 
-[node name="UBCube25" type="MeshInstance3D" parent="." unique_id=1937595810]
+[node name="UBCube25" type="MeshInstance3D" parent="map geometry" unique_id=1937595810]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -10, 2, -25)
 mesh = SubResource("ArrayMesh_duwg0")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_lw1ss")
 collision_mode = 1
 
-[node name="UBCube26" type="MeshInstance3D" parent="." unique_id=94597819]
+[node name="UBCube26" type="MeshInstance3D" parent="map geometry" unique_id=94597819]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -10, 2.25, -25)
 mesh = SubResource("ArrayMesh_7wf6f")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_wahl7")
 collision_mode = 1
 
-[node name="UBStairs5" type="MeshInstance3D" parent="." unique_id=889427829]
+[node name="UBStairs5" type="MeshInstance3D" parent="map geometry" unique_id=889427829]
 transform = Transform3D(0, 0, -1, -1.5071823e-14, 1, 0, 1, 1.5071823e-14, 0, 10.5, 0, 54)
 mesh = SubResource("ArrayMesh_lcsbq")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_chkle")
 collision_mode = 2
 
-[node name="UBStairs6" type="MeshInstance3D" parent="." unique_id=1925998617]
+[node name="UBStairs6" type="MeshInstance3D" parent="map geometry" unique_id=1925998617]
 transform = Transform3D(8.742278e-08, 1.3176207e-21, 1, -1.5071823e-14, 1, 0, -1, -1.5071823e-14, 8.742278e-08, -10.5, 0, 54)
 mesh = SubResource("ArrayMesh_a207a")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_x4acu")
 collision_mode = 2
 
-[node name="UBCylinder" type="MeshInstance3D" parent="." unique_id=618029513]
+[node name="UBCylinder" type="MeshInstance3D" parent="map geometry" unique_id=618029513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -99.99991, 0)
 mesh = SubResource("ArrayMesh_kxxli")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_g4h66")
 collision_mode = 2
 
-[node name="UBCube27" type="MeshInstance3D" parent="." unique_id=677014760]
+[node name="UBCube27" type="MeshInstance3D" parent="map geometry" unique_id=677014760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, -5, 0)
 mesh = SubResource("ArrayMesh_abn0a")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_bk7xd")
 collision_mode = 1
 
-[node name="UBCube28" type="MeshInstance3D" parent="." unique_id=1941401096]
+[node name="UBCube28" type="MeshInstance3D" parent="map geometry" unique_id=1941401096]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 40, -5, 0)
 mesh = SubResource("ArrayMesh_c3o15")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_xqvcq")
 collision_mode = 1
 
-[node name="Water Visual" type="MeshInstance3D" parent="." unique_id=941556972]
+[node name="Water Visual" type="MeshInstance3D" parent="map geometry" unique_id=941556972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, -5, 0)
 transparency = 0.5
 mesh = SubResource("ArrayMesh_quviq")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_ebkjn")
+collision_layer = 0
+collision_mask = 0
 
-[node name="Water Area" type="MeshInstance3D" parent="." unique_id=1803714087]
+[node name="Water Area" type="MeshInstance3D" parent="map geometry" unique_id=1803714087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, -5, 0)
 visible = false
 transparency = 1.0
@@ -50798,144 +50800,144 @@ mesh = SubResource("ArrayMesh_rnais")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_s37d4")
 collision_mode = 1
-collision_layer = 2
+collision_layer = 4
 collision_mask = 0
 entity_type = 2
 
-[node name="UBCube31" type="MeshInstance3D" parent="." unique_id=410977904]
+[node name="UBCube31" type="MeshInstance3D" parent="map geometry" unique_id=410977904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0.125, 10.125)
 mesh = SubResource("ArrayMesh_qh8uo")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_bsp4i")
 collision_mode = 1
 
-[node name="UBCube32" type="MeshInstance3D" parent="." unique_id=1613297438]
+[node name="UBCube32" type="MeshInstance3D" parent="map geometry" unique_id=1613297438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0.125, -10.125)
 mesh = SubResource("ArrayMesh_fbhy3")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_r8jwq")
 collision_mode = 1
 
-[node name="UBCube10" type="MeshInstance3D" parent="." unique_id=792074037]
+[node name="UBCube10" type="MeshInstance3D" parent="map geometry" unique_id=792074037]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, -0.0005, 0)
 mesh = SubResource("ArrayMesh_d5o18")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_ri4hp")
 collision_mode = 1
 
-[node name="UBCylinder3" type="MeshInstance3D" parent="." unique_id=1296187745]
+[node name="UBCylinder3" type="MeshInstance3D" parent="map geometry" unique_id=1296187745]
 transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 55, -2.625, 0)
 mesh = SubResource("ArrayMesh_ar8nl")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_ui7kk")
 collision_mode = 1
 
-[node name="UBCube11" type="MeshInstance3D" parent="." unique_id=2015267965]
+[node name="UBCube11" type="MeshInstance3D" parent="map geometry" unique_id=2015267965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -37.5)
 mesh = SubResource("ArrayMesh_5hxvd")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_xglus")
 collision_mode = 1
 
-[node name="UBCube33" type="MeshInstance3D" parent="." unique_id=806603604]
+[node name="UBCube33" type="MeshInstance3D" parent="map geometry" unique_id=806603604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 0, -36.75)
 mesh = SubResource("ArrayMesh_igts7")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_nwq6k")
 collision_mode = 1
 
-[node name="UBCube29" type="MeshInstance3D" parent="." unique_id=1014673461]
+[node name="UBCube29" type="MeshInstance3D" parent="map geometry" unique_id=1014673461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.125, 1.625, -2.25)
 mesh = SubResource("ArrayMesh_0cqkb")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_p2uyt")
 collision_mode = 2
 
-[node name="UBCube30" type="MeshInstance3D" parent="." unique_id=1033811535]
+[node name="UBCube30" type="MeshInstance3D" parent="map geometry" unique_id=1033811535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.125, 1.625, 2.25)
 mesh = SubResource("ArrayMesh_fjmg7")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_5bg71")
 collision_mode = 2
 
-[node name="UBCube13" type="MeshInstance3D" parent="." unique_id=1511271477]
+[node name="UBCube13" type="MeshInstance3D" parent="map geometry" unique_id=1511271477]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, -10)
 mesh = SubResource("ArrayMesh_f5bpl")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_q8lue")
 collision_mode = 1
 
-[node name="UBCube14" type="MeshInstance3D" parent="." unique_id=481361178]
+[node name="UBCube14" type="MeshInstance3D" parent="map geometry" unique_id=481361178]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, -7.5)
 mesh = SubResource("ArrayMesh_fejoa")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_xa8xr")
 collision_mode = 1
 
-[node name="UBCube16" type="MeshInstance3D" parent="." unique_id=1004408265]
+[node name="UBCube16" type="MeshInstance3D" parent="map geometry" unique_id=1004408265]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, -5)
 mesh = SubResource("ArrayMesh_hwhbf")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_fm8an")
 collision_mode = 1
 
-[node name="UBCube17" type="MeshInstance3D" parent="." unique_id=1208151366]
+[node name="UBCube17" type="MeshInstance3D" parent="map geometry" unique_id=1208151366]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, -2.5)
 mesh = SubResource("ArrayMesh_wucjs")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_fy4wi")
 collision_mode = 1
 
-[node name="UBCube18" type="MeshInstance3D" parent="." unique_id=856526026]
+[node name="UBCube18" type="MeshInstance3D" parent="map geometry" unique_id=856526026]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, 0)
 mesh = SubResource("ArrayMesh_jxpwv")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_cd755")
 collision_mode = 1
 
-[node name="UBCube19" type="MeshInstance3D" parent="." unique_id=1570981430]
+[node name="UBCube19" type="MeshInstance3D" parent="map geometry" unique_id=1570981430]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, 2.5)
 mesh = SubResource("ArrayMesh_o62xn")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_4aj66")
 collision_mode = 1
 
-[node name="UBCube20" type="MeshInstance3D" parent="." unique_id=256142984]
+[node name="UBCube20" type="MeshInstance3D" parent="map geometry" unique_id=256142984]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, 5)
 mesh = SubResource("ArrayMesh_r315y")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_daxmh")
 collision_mode = 1
 
-[node name="UBCube21" type="MeshInstance3D" parent="." unique_id=1515438787]
+[node name="UBCube21" type="MeshInstance3D" parent="map geometry" unique_id=1515438787]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, 7.5)
 mesh = SubResource("ArrayMesh_pc7vs")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_ctgim")
 collision_mode = 1
 
-[node name="UBCube22" type="MeshInstance3D" parent="." unique_id=475948350]
+[node name="UBCube22" type="MeshInstance3D" parent="map geometry" unique_id=475948350]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, 10)
 mesh = SubResource("ArrayMesh_t3occ")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_1reay")
 collision_mode = 1
 
-[node name="UBCube23" type="MeshInstance3D" parent="." unique_id=1882733191]
+[node name="UBCube23" type="MeshInstance3D" parent="map geometry" unique_id=1882733191]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, 12.5)
 mesh = SubResource("ArrayMesh_nxedb")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_qxb2d")
 collision_mode = 1
 
-[node name="UBCube24" type="MeshInstance3D" parent="." unique_id=455767347]
+[node name="UBCube24" type="MeshInstance3D" parent="map geometry" unique_id=455767347]
 transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, -38.75, 0, 15)
 mesh = SubResource("ArrayMesh_2ldo2")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_r315y")
 collision_mode = 1
 
-[node name="UBCube34" type="MeshInstance3D" parent="." unique_id=1662953460]
+[node name="UBCube34" type="MeshInstance3D" parent="map geometry" unique_id=1662953460]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, 10)
 mesh = SubResource("ArrayMesh_pvgte")
 script = ExtResource("2_fa11v")
@@ -50943,248 +50945,247 @@ mesh_data = SubResource("Resource_epaah")
 collision_mode = 1
 physics_material_override = SubResource("PhysicsMaterial_mnsvv")
 
-[node name="UBCube35" type="MeshInstance3D" parent="." unique_id=1840914833]
+[node name="UBCube35" type="MeshInstance3D" parent="map geometry" unique_id=1840914833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, 0, 10)
 mesh = SubResource("ArrayMesh_ya0ut")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_cn2ba")
 collision_mode = 1
 
-[node name="UBCube36" type="MeshInstance3D" parent="." unique_id=197980372]
+[node name="UBCube36" type="MeshInstance3D" parent="map geometry" unique_id=197980372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.75, 0, 10)
 mesh = SubResource("ArrayMesh_ebylb")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_tq4vc")
 collision_mode = 1
 
-[node name="UBCube37" type="MeshInstance3D" parent="." unique_id=795628785]
+[node name="UBCube37" type="MeshInstance3D" parent="map geometry" unique_id=795628785]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25, 0, 12.75)
 mesh = SubResource("ArrayMesh_pje0k")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_k1apg")
 collision_mode = 1
 
-[node name="UBCube38" type="MeshInstance3D" parent="." unique_id=1286776239]
+[node name="UBCube38" type="MeshInstance3D" parent="map geometry" unique_id=1286776239]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -25, 0, 7.25)
 mesh = SubResource("ArrayMesh_wirqw")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_r3f4o")
 collision_mode = 1
 
-[node name="TestPlatform" parent="." unique_id=1076311943 instance=ExtResource("14_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 25)
-
-[node name="TestPlatform2" parent="." unique_id=418464161 instance=ExtResource("14_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 35)
-constant_torque = Vector3(0, -3000, 0)
-
-[node name="PhysicsCrate" parent="." unique_id=120512742 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.189147, 0.49999237, 24.90401)
-
-[node name="PhysicsCrate2" parent="." unique_id=1357840965 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.579681, 0.49999237, 24.93492)
-
-[node name="PhysicsCrate3" parent="." unique_id=1024747887 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6643825, 0.49999237, 26.256989)
-
-[node name="PhysicsCrate4" parent="." unique_id=795866217 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.498478, 1.4999924, 25.383749)
-
-[node name="PhysicsCrate5" parent="." unique_id=65566453 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4214296, 0.875, 34.303192)
-
-[node name="PhysicsCrate6" parent="." unique_id=1746751288 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5212746, 2.4999924, 25.608763)
-
-[node name="PhysicsCrate7" parent="." unique_id=1788644767 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4723325, 3.4999924, 25.76058)
-
-[node name="PhysicsCrate8" parent="." unique_id=1610856905 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.755821, 0.875, 34.303192)
-
-[node name="PhysicsCrate9" parent="." unique_id=205393463 instance=ExtResource("16_5m3ug")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6643825, 0.49999237, 29.656988)
-
-[node name="TestPlatform3" parent="." unique_id=250010747 instance=ExtResource("14_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.25, 35)
-constant_torque = Vector3(0, -3000, 0)
-
-[node name="FunnyCylinder" parent="." unique_id=1766607349 instance=ExtResource("17_kxxli")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 3, 54)
-
-[node name="TestPlatform4" parent="." unique_id=123866028 instance=ExtResource("14_platform")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.25, 25)
-
-[node name="UBCube39" type="MeshInstance3D" parent="." unique_id=2018946316]
+[node name="UBCube39" type="MeshInstance3D" parent="map geometry" unique_id=2018946316]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.25, 0, 18.25)
 mesh = SubResource("ArrayMesh_p2uyt")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_dwsna")
 collision_mode = 1
 
-[node name="UBCube40" type="MeshInstance3D" parent="." unique_id=158105974]
+[node name="UBCube40" type="MeshInstance3D" parent="map geometry" unique_id=158105974]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.75, 0, 18.25)
 mesh = SubResource("ArrayMesh_87t5j")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_spida")
 collision_mode = 1
 
-[node name="UBCube41" type="MeshInstance3D" parent="." unique_id=881487434]
+[node name="UBCube41" type="MeshInstance3D" parent="map geometry" unique_id=881487434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0, 18.25)
 mesh = SubResource("ArrayMesh_v2tta")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_4bkaa")
 collision_mode = 1
 
-[node name="UBCube42" type="MeshInstance3D" parent="." unique_id=936275753]
+[node name="UBCube42" type="MeshInstance3D" parent="map geometry" unique_id=936275753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 0, 17.5)
 mesh = SubResource("ArrayMesh_2s02k")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_i5o75")
 collision_mode = 1
 
-[node name="UBCube43" type="MeshInstance3D" parent="." unique_id=1054316381]
+[node name="UBCube43" type="MeshInstance3D" parent="map geometry" unique_id=1054316381]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 0, 18.25)
 mesh = SubResource("ArrayMesh_5fuyg")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_suu3n")
 collision_mode = 1
 
-[node name="UBCube44" type="MeshInstance3D" parent="." unique_id=697820566]
+[node name="UBCube44" type="MeshInstance3D" parent="map geometry" unique_id=697820566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 0, 18.25)
 mesh = SubResource("ArrayMesh_6t77e")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_s80dt")
 collision_mode = 1
 
-[node name="UBCube45" type="MeshInstance3D" parent="." unique_id=1354121633]
+[node name="UBCube45" type="MeshInstance3D" parent="map geometry" unique_id=1354121633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 18.25)
 mesh = SubResource("ArrayMesh_q12f1")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_wfa3q")
 collision_mode = 1
 
-[node name="UBCube46" type="MeshInstance3D" parent="." unique_id=1990788394]
+[node name="UBCube46" type="MeshInstance3D" parent="map geometry" unique_id=1990788394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.75, 0, 18.25)
 mesh = SubResource("ArrayMesh_neghy")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_i8cuh")
 collision_mode = 1
 
-[node name="amnesia_door" parent="." unique_id=3593389 instance=ExtResource("22_ebylb")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 32, 0, 23)
-
-[node name="UBCube47" type="MeshInstance3D" parent="." unique_id=2056136623]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 21.25)
-mesh = SubResource("ArrayMesh_k5mu5")
-script = ExtResource("2_fa11v")
-mesh_data = SubResource("Resource_d5tty")
-collision_mode = 1
-collision_layer = 0
-
-[node name="UBCube48" type="MeshInstance3D" parent="." unique_id=793413017]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 23.25)
-mesh = SubResource("ArrayMesh_pcnua")
-script = ExtResource("2_fa11v")
-mesh_data = SubResource("Resource_6hxly")
-collision_mode = 1
-collision_layer = 0
-
-[node name="UBCylinder4" type="MeshInstance3D" parent="." unique_id=511914979]
+[node name="UBCylinder4" type="MeshInstance3D" parent="map geometry" unique_id=511914979]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14.949842, 0, 38.800163)
 mesh = SubResource("ArrayMesh_rpqdk")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_5hiw4")
 collision_mode = 1
 
-[node name="UBCylinder5" type="MeshInstance3D" parent="." unique_id=1735164998]
+[node name="UBCylinder5" type="MeshInstance3D" parent="map geometry" unique_id=1735164998]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14.949842, 4.5, 38.800163)
 mesh = SubResource("ArrayMesh_5db6x")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_niyaw")
 collision_mode = 1
 
-[node name="UBCube49" type="MeshInstance3D" parent="." unique_id=1607364520]
+[node name="UBCube49" type="MeshInstance3D" parent="map geometry" unique_id=1607364520]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14.949842, 0, 34.300163)
 mesh = SubResource("ArrayMesh_5to6f")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_cb3co")
 collision_mode = 1
 
-[node name="UBCube50" type="MeshInstance3D" parent="." unique_id=498406695]
+[node name="UBCube50" type="MeshInstance3D" parent="map geometry" unique_id=498406695]
 transform = Transform3D(-4.371139e-08, -8.742278e-08, -1, 0, -1, 8.742278e-08, -1, 3.821371e-15, 4.371139e-08, 14.950811, 4.75, 34.300163)
 mesh = SubResource("ArrayMesh_r7xbw")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_cue12")
 collision_mode = 1
 
-[node name="monitor" parent="." unique_id=800234434 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, 4.371139e-08, -1.9106855e-15, 0, -2.1855694e-08, -0.5, -4.371139e-08, -0.5, 2.1855694e-08, 21.25, 2.2, 20.000002)
+[node name="UBCube47" type="MeshInstance3D" parent="map geometry" unique_id=1517375154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.3, 0, 23.25)
+mesh = SubResource("ArrayMesh_k5mu5")
+script = ExtResource("2_fa11v")
+mesh_data = SubResource("Resource_d5tty")
+collision_mode = 1
 
-[node name="button" parent="." unique_id=1651532447 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+[node name="UBCube48" type="MeshInstance3D" parent="map geometry" unique_id=1586884827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.25, 0, 25)
+mesh = SubResource("ArrayMesh_qsyyc")
+script = ExtResource("2_fa11v")
+mesh_data = SubResource("Resource_6hxly")
+collision_mode = 1
+
+[node name="entities" type="Node" parent="." unique_id=1276828109]
+
+[node name="TestPlatform" parent="entities" unique_id=1076311943 instance=ExtResource("14_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 25)
+
+[node name="TestPlatform2" parent="entities" unique_id=418464161 instance=ExtResource("14_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 35)
+constant_torque = Vector3(0, -3000, 0)
+
+[node name="PhysicsCrate" parent="entities" unique_id=120512742 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.189147, 0.49999237, 24.90401)
+
+[node name="PhysicsCrate2" parent="entities" unique_id=1357840965 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.579681, 0.49999237, 24.93492)
+
+[node name="PhysicsCrate3" parent="entities" unique_id=1024747887 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6643825, 0.49999237, 26.256989)
+
+[node name="PhysicsCrate4" parent="entities" unique_id=795866217 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.498478, 1.4999924, 25.383749)
+
+[node name="PhysicsCrate5" parent="entities" unique_id=65566453 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4214296, 0.875, 34.303192)
+
+[node name="PhysicsCrate6" parent="entities" unique_id=1746751288 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5212746, 2.4999924, 25.608763)
+
+[node name="PhysicsCrate7" parent="entities" unique_id=1788644767 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4723325, 3.4999924, 25.76058)
+
+[node name="PhysicsCrate8" parent="entities" unique_id=1610856905 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.755821, 0.875, 34.303192)
+
+[node name="PhysicsCrate9" parent="entities" unique_id=205393463 instance=ExtResource("16_5m3ug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6643825, 0.49999237, 29.656988)
+
+[node name="TestPlatform3" parent="entities" unique_id=250010747 instance=ExtResource("14_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.25, 35)
+constant_torque = Vector3(0, -3000, 0)
+
+[node name="FunnyCylinder" parent="entities" unique_id=1766607349 instance=ExtResource("17_kxxli")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 3, 54)
+
+[node name="TestPlatform4" parent="entities" unique_id=123866028 instance=ExtResource("14_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.25, 25)
+
+[node name="button" parent="entities" unique_id=1651532447 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 21.25, 1.3000001, 18.25)
 targets = [NodePath("../monitor")]
 
-[node name="monitor2" parent="." unique_id=1753535162 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, 4.371139e-08, -1.9106855e-15, 0, -2.1855694e-08, -0.5, -4.371139e-08, -0.5, 2.1855694e-08, 22.75, 2.2, 20.000002)
-
-[node name="button2" parent="." unique_id=634300877 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+[node name="button2" parent="entities" unique_id=1059741714 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 22.75, 1.3000001, 18.25)
 targets = [NodePath("../monitor2")]
 behavior = 1
-duration = 0.25
 
-[node name="monitor3" parent="." unique_id=774529544 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, 4.371139e-08, -1.9106855e-15, 0, -2.1855694e-08, -0.5, -4.371139e-08, -0.5, 2.1855694e-08, 24.25, 2.2, 20.000002)
-
-[node name="button3" parent="." unique_id=510494541 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+[node name="button3" parent="entities" unique_id=957827030 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 24.25, 1.3000001, 18.25)
 targets = [NodePath("../monitor3")]
 behavior = 2
-duration = 0.1
 
-[node name="monitor4" parent="." unique_id=139325855 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, 4.371139e-08, -1.9106855e-15, 0, -2.1855694e-08, -0.5, -4.371139e-08, -0.5, 2.1855694e-08, 25.75, 2.2, 20.000002)
-
-[node name="button4" parent="." unique_id=1126385304 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+[node name="button4" parent="entities" unique_id=194848667 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 25.75, 1.3000001, 18.25)
 targets = [NodePath("../monitor4")]
 behavior = 1
-duration = 0.25
 
-[node name="button8" parent="." unique_id=1031073986 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 25.75, 1.3000001, 17.500002)
+[node name="button5" parent="entities" unique_id=921521389 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 25.75, 1.3000001, 17.5)
 targets = [NodePath("../button4")]
-duration = 0.25
 
-[node name="monitor5" parent="." unique_id=888725901 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, 4.371139e-08, -1.9106855e-15, 0, -2.1855694e-08, -0.5, -4.371139e-08, -0.5, 2.1855694e-08, 28, 2.2, 20.000002)
-
-[node name="button6" parent="." unique_id=1183781401 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+[node name="button6" parent="entities" unique_id=1840285376 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 27.25, 1.3000001, 18.25)
 targets = [NodePath("../monitor5")]
 behavior = 2
 
-[node name="button5" parent="." unique_id=2084165913 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+[node name="button7" parent="entities" unique_id=1273884693 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 28, 1.3000001, 18.25)
 targets = [NodePath("../button6")]
 behavior = 2
 
-[node name="button7" parent="." unique_id=54585234 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+[node name="button8" parent="entities" unique_id=1052343230 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 28.75, 1.3000001, 18.25)
-targets = [NodePath("../button5")]
+targets = [NodePath("../button7")]
 behavior = 2
 
-[node name="button9" parent="." unique_id=1979822130 node_paths=PackedStringArray("onActivate") instance=ExtResource("21_ebylb")]
-transform = Transform3D(-8.742278e-09, 0, 0.2, 0, 0.2, 0, -0.2, 0, -8.742278e-09, 14.949842, 1.3000001, 34.300163)
-onActivate = [NodePath("onActivate"), NodePath("../flip_gravity")]
+[node name="monitor" parent="entities" unique_id=800234434 instance=ExtResource("21_ya0ut")]
+transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 21.25, 1.75, 20.000002)
 
-[node name="button10" parent="." unique_id=1401503232 node_paths=PackedStringArray("onActivate") instance=ExtResource("21_ebylb")]
-transform = Transform3D(-8.742278e-09, 1.7484556e-08, -0.2, 0, -0.2, -1.7484556e-08, -0.2, -7.6427423e-16, 8.742278e-09, 14.949842, 3.45, 34.300156)
-onActivate = [NodePath("onActivate"), NodePath("../unflip_gravity")]
+[node name="monitor2" parent="entities" unique_id=804935870 instance=ExtResource("21_ya0ut")]
+transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 22.75, 1.75, 20.000002)
 
-[node name="unflip_gravity" type="Node" parent="." unique_id=137471291]
-script = ExtResource("23_p2uyt")
+[node name="monitor3" parent="entities" unique_id=101346602 instance=ExtResource("21_ya0ut")]
+transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 24.25, 1.75, 20.000002)
 
-[node name="flip_gravity" type="Node" parent="." unique_id=556890021]
-script = ExtResource("24_87t5j")
+[node name="monitor4" parent="entities" unique_id=1769912631 instance=ExtResource("21_ya0ut")]
+transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 25.75, 1.75, 20.000002)
+
+[node name="monitor5" parent="entities" unique_id=1389909023 instance=ExtResource("21_ya0ut")]
+transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 28, 1.75, 20.000002)
+
+[node name="button9" parent="entities" unique_id=1736016112 node_paths=PackedStringArray("scripts") instance=ExtResource("21_ebylb")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 14.95, 1.3000001, 34.3)
+scripts = [NodePath("behavior"), NodePath("../../map events/flip_gravity")]
+
+[node name="button10" parent="entities" unique_id=519093908 node_paths=PackedStringArray("scripts") instance=ExtResource("21_ebylb")]
+transform = Transform3D(0.2, 0, 0, 0, -0.2, -1.7484556e-08, 0, 1.7484556e-08, -0.2, 14.95, 3.4500003, 34.3)
+scripts = [NodePath("behavior"), NodePath("../../map events/unflip_gravity")]
+
+[node name="amnesia_door" parent="entities" unique_id=537649467 instance=ExtResource("22_ebylb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, 20.2)
+
+[node name="analog_lever" parent="entities" unique_id=1823623901 instance=ExtResource("25_87t5j")]
+transform = Transform3D(-4.371139e-09, 0, 0.1, 0, 0.1, 0, -0.1, 0, -4.371139e-09, 32.5, 0, 23.25)
+
+[node name="analog_lever2" parent="entities" unique_id=416492691 instance=ExtResource("25_87t5j")]
+transform = Transform3D(1.9106856e-16, 0.1, -4.371139e-09, 4.371139e-09, -4.371139e-09, -0.1, -0.1, 0, -4.371139e-09, 30.55, 1.35, 23.25)
+
+[node name="crank_wheel" parent="entities" unique_id=1998851515 instance=ExtResource("26_2s02k")]
+transform = Transform3D(-6.993822e-09, 0.16, 0, -0.16, -6.993822e-09, 0, 0, 0, 0.16, 32.5, 1.5, 25)

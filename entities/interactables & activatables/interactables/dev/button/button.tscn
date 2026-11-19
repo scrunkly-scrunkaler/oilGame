@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://ciusg3nel3nix"]
 
-[ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables/interactable.gd" id="1_8wvtn"]
+[ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactable.gd" id="1_8wvtn"]
+[ext_resource type="Script" uid="uid://nm3rf3la8eso" path="res://entities/interactables & activatables/interactables/dev/button/behavior.gd" id="2_o7eab"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="2_v17qb"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_02.tres" id="3_7w3x5"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="4_5ie61"]
@@ -8,8 +9,6 @@
 [ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="6_au7x6"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Red/texture_03.tres" id="7_s6fyk"]
 [ext_resource type="Material" uid="uid://ytnp8lx72pk7" path="res://assets/materials/dev/emissive/Green.tres" id="8_5ie61"]
-[ext_resource type="Script" uid="uid://csp0a54ohh7fx" path="res://entities/interactables/dev/button/on_activate.gd" id="8_7w3x5"]
-[ext_resource type="Script" uid="uid://dkp2rilbfhpp5" path="res://entities/interactables/dev/button/on_deactivate.gd" id="9_5ie61"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_xjx7d"]
 lightmap_size_hint = Vector2i(22, 18)
@@ -475,18 +474,26 @@ positions = PackedVector3Array(0.69290966, 0.125, -0.28701258, 0.75, 0.125, 0, 0
 faces = Array[ExtResource("5_qafy7")]([SubResource("Resource_rh0pj"), SubResource("Resource_854op"), SubResource("Resource_tmygy"), SubResource("Resource_mlmir"), SubResource("Resource_8ugtu"), SubResource("Resource_f34b0"), SubResource("Resource_qtrdw"), SubResource("Resource_0q6pg"), SubResource("Resource_bkkbt"), SubResource("Resource_c3tvo"), SubResource("Resource_ir1gn"), SubResource("Resource_drwjy"), SubResource("Resource_68nff"), SubResource("Resource_wmgml"), SubResource("Resource_o3olp"), SubResource("Resource_7d64t"), SubResource("Resource_0ib2f"), SubResource("Resource_1fife")])
 material_slots = Array[Material]([ExtResource("7_s6fyk")])
 
-[node name="button" type="Node3D" unique_id=1651532447 node_paths=PackedStringArray("timer", "onActivate", "onDeactivate")]
+[node name="button" type="Node3D" unique_id=1651532447 node_paths=PackedStringArray("timer", "scripts")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
 script = ExtResource("1_8wvtn")
 timer = NodePath("Timer")
-onActivate = [NodePath("onActivate")]
-onDeactivate = [NodePath("onDeactivate")]
+scripts = [NodePath("behavior")]
+
+[node name="behavior" type="Node" parent="." unique_id=1400948992]
+script = ExtResource("2_o7eab")
+material = ExtResource("8_5ie61")
+
+[node name="Timer" type="Timer" parent="." unique_id=1767525641]
+process_callback = 0
+one_shot = true
 
 [node name="pad" type="MeshInstance3D" parent="." unique_id=761101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 mesh = SubResource("ArrayMesh_xjx7d")
 script = ExtResource("4_5ie61")
 mesh_data = SubResource("Resource_wtvqr")
+collision_mask = 0
 
 [node name="button" type="MeshInstance3D" parent="." unique_id=2099242611]
 unique_name_in_owner = true
@@ -495,16 +502,6 @@ mesh = SubResource("ArrayMesh_lch1h")
 script = ExtResource("4_5ie61")
 mesh_data = SubResource("Resource_ufs83")
 collision_mode = 1
-
-[node name="Timer" type="Timer" parent="." unique_id=1767525641]
-process_callback = 0
-one_shot = true
-
-[node name="onActivate" type="Node" parent="." unique_id=853018018]
-script = ExtResource("8_7w3x5")
-material = ExtResource("8_5ie61")
-
-[node name="onDeactivate" type="Node" parent="." unique_id=1482359627]
-script = ExtResource("9_5ie61")
+collision_mask = 0
 
 [connection signal="timeout" from="Timer" to="." method="_on_timeout"]
