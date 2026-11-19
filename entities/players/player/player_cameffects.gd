@@ -13,6 +13,9 @@ var zoomMax:float = 3.0						# (def: 3.0) the maximum magnification possible whi
 var zoomSteps:int = 1						# (def: 1.0) the number of disctinct zoom levels between zoomMin and zoomMax
 var zoomSpeed:float = 10.0					# (def: 10.0) the rate at which the player transitions between zoom levels.
 
+var camTrackingSpeed:float = 6.0			# (def: 6.0) the rate at which the player's eyes track whatever they're manipulating
+var camTrackingDeadzone:float = 12.0		# (def: 12.0) the deadzone before the player starts tracking whatever they're manipulating (in degrees)
+
 ### intermediaries ###
 
 var zoomFactor:float = 1.0
@@ -73,4 +76,25 @@ func zoom_cam_transitioner(delta:float) -> void:
 	return
 
 func view_roll(delta:float) -> void:
+	return
+
+func manipulatable_cam_tracking(delta:float) -> void:
+	if %mouselook.mouseState == %mouselook.MOUSE_STATE.INTERACT and is_instance_valid(%interaction.active_manipulatable):
+		var targetPoint:Vector3 = %interaction.manipulatable_interact_point
+		var targetDir:Vector3 = targetPoint - %headEyes.global_position
+		if not targetDir.is_zero_approx():
+			var eyesForward:Vector3 = -%headEyes.global_basis.z.normalized()
+			var angleDifference:float = eyesForward.angle_to(targetDir.normalized())
+			var deadzone:float = deg_to_rad(camTrackingDeadzone)
+			if angleDifference <= deadzone:
+				return
+			targetDir = eyesForward.slerp(targetDir.normalized(),(angleDifference - deadzone)/angleDifference)
+			var direction:Vector3 = %headNeck.global_basis.inverse() * targetDir
+			var distanceHoriz:float = Vector2(direction.x,direction.z).length()
+			var targetYaw:float = %headPivot.rotation.y
+			if not is_zero_approx(distanceHoriz):
+				targetYaw = atan2(-direction.x,-direction.z)
+			var targetPitch:float = atan2(direction.y,distanceHoriz)
+			%headPivot.rotation.y = lerp_angle(%headPivot.rotation.y,targetYaw,camTrackingSpeed*delta)
+			%headPivot.rotation.x = lerp_angle(%headPivot.rotation.x,targetPitch,camTrackingSpeed*delta)
 	return

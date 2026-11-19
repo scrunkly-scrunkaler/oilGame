@@ -27,6 +27,7 @@ func mouse_movement(event:InputEvent) -> void:
 			MOUSE_STATE.INTERACT:
 				if event is InputEventMouseMotion:
 					mouse_delta -= event.screen_relative
+				%headPivot.rotation_degrees.x = clamp(%headPivot.rotation_degrees.x,-90,90)
 	return
 
 func mouse_physics_handler() -> void:

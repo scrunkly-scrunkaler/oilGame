@@ -11,6 +11,8 @@ var interactAssistCoef:float = 0.040	# (def: 0.028) the coeffiecient that dictat
 
 var active_interactable:Interactable
 var active_interaction_point:Vector3
+var active_manipulatable:Manipulatable
+var manipulatable_interact_point:Vector3
 
 #########################################################################################################################################
 
@@ -20,6 +22,9 @@ func try_interact() -> void:
 		if is_instance_valid(active_interactable):
 			active_interactable.interacted.emit(false,player,active_interaction_point)
 		active_interactable = null
+		active_manipulatable = null
+		active_interaction_point = Vector3.ZERO
+		manipulatable_interact_point = Vector3.ZERO
 		%mouselook.mouseState = %mouselook.MOUSE_STATE.LOOK
 		# locate the new interaction target and attempt to interact with it.
 		active_interactable = _get_interaction_target()
@@ -28,6 +33,7 @@ func try_interact() -> void:
 			# if the interaction is supposed to grab your mouse (chiefly, levers and doors), do it now
 			if active_interactable.grabs_mouse:
 				%mouselook.mouseState = %mouselook.MOUSE_STATE.INTERACT
+				active_manipulatable = _find_manipulatable(active_interactable)
 	
 	var out_of_range:bool = false
 	if is_instance_valid(active_interactable) and active_interactable.behavior == Interactable.BEHAVIOR.HOLD:
@@ -39,10 +45,15 @@ func try_interact() -> void:
 		if is_instance_valid(active_interactable):
 			active_interactable.interacted.emit(false,player,active_interaction_point)
 		active_interactable = null
+		active_manipulatable = null
+		active_interaction_point = Vector3.ZERO
+		manipulatable_interact_point = Vector3.ZERO
 		%mouselook.mouseState = %mouselook.MOUSE_STATE.LOOK
 	elif active_interactable.grabs_mouse:
 		# if the interaction is supposed to capture mouse movement, send the data over as long as the grab is still valid.
 		active_interactable.while_held.emit(player,active_interactable,active_interaction_point,%mouselook.mouse_delta)
+		if is_instance_valid(active_manipulatable):
+			manipulatable_interact_point = active_manipulatable.get_grab_point_world()
 
 func _get_interaction_target() -> Interactable:
 	var target := _find_interactable(%interactRay.get_collider())
@@ -63,4 +74,10 @@ func _find_interactable(collider: Object) -> Interactable:
 		if node is Interactable:
 			return node
 		node = node.get_parent()
+	return null
+
+func _find_manipulatable(interactable:Interactable) -> Manipulatable:
+	for child in interactable.get_children():
+		if child is Manipulatable:
+			return child
 	return null

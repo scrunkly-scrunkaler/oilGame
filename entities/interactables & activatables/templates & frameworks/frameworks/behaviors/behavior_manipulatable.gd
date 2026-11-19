@@ -1,4 +1,5 @@
 extends Node
+class_name Manipulatable
 
 signal activated(player:Node,interactable:Interactable,interact_point:Vector3)
 signal deactivated(player:Node,interactable:Interactable,interact_point:Vector3)
@@ -65,14 +66,7 @@ func _whileHeld(player:Node,interactable:Interactable,interact_point:Vector3,mou
 			pass
 	return
 
-func _physics_process(delta:float) -> void:
-	match motionType:
-		MOTION_TYPE.ROTATION_ONEAXIS:
-			pass
-		MOTION_TYPE.ROTATION_TWOAXIS:
-			pass
-		MOTION_TYPE.LINEAR:
-			pass
-	return
+func get_grab_point_world() -> Vector3:
+	return moving_body.to_global(grab_point_local)
 
 ### HELPER FUNCTIONS ###

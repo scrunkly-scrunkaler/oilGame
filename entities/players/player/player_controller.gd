@@ -47,6 +47,7 @@ func _physics_process(delta:float) -> void:
 	%cameffects.debug_tpp_transitioner(delta)
 	%cameffects.zoom_cam_transitioner(delta)
 	%cameffects.view_roll(delta)
+	%cameffects.manipulatable_cam_tracking(delta)
 	
 	# movement
 	%core.update_rays()
