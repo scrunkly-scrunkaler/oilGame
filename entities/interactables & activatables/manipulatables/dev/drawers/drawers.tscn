@@ -1,14 +1,13 @@
 [gd_scene format=4 uid="uid://35wfd72hnx1m"]
 
-[ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="1_8eehy"]
-[ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_ds5y0"]
-[ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_8eehy"]
-[ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_75gv4"]
-[ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="4_0y4ey"]
-[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/behaviors/behavior_manipulatable.gd" id="6_0y4ey"]
-[ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactable.gd" id="7_qxsds"]
+[ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_lci36"]
+[ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_ampot"]
+[ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_a3kii"]
+[ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="4_jq2hh"]
+[ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="5_mluv6"]
+[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/manipulatable.gd" id="6_lci36"]
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_6j6tl"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_lci36"]
 lightmap_size_hint = Vector2i(38, 38)
 _surfaces = [{
 "aabb": AABB(-1, 0, -1, 2, 4, 2),
@@ -16,7 +15,7 @@ _surfaces = [{
 "format": 34359742527,
 "index_count": 156,
 "index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQAGAAZABoAGgAbABgAGwAaABwAHAAdABsAHQAcAB4AHgAfAB0AHwAeABkAGQAYAB8AIAAhACIAIgAjACAAJAAlACYAJgAnACQAKAApACoAKgArACgALAAtAC4ALgAvACwAMAAxADIAMgAzADAANAA1ADYANgA3ADQAOAA5ADoAOgA7ADgAPAA9AD4APgA/ADwAQABBAEIAQgBDAEAARABFAEYARgBHAEQASABJAEoASgBLAEgATABNAE4ATgBPAEwAUABRAFIAUgBTAFAAVABVAFYAVgBXAFQAWABZAFoAWgBbAFgAXABdAF4AXgBfAFwA"),
-"material": ExtResource("1_ds5y0"),
+"material": ExtResource("1_lci36"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 96,
@@ -27,166 +26,166 @@ metadata/ub_uv2_scale = Vector3(0.5, 0.5, 0.5)
 metadata/ub_compile_hash = 2968915974
 
 [sub_resource type="Resource" id="Resource_6j6tl"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(0, 3, 2, 1)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_72yv2"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(4, 5, 6, 7)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_uap4k"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(0, 1, 5, 4)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_u3yxe"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(12, 13, 14, 15)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_j7mox"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(1, 2, 6, 5)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_mbvor"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(0, 4, 7, 3)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_46oda"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(2, 3, 9, 8)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_g888y"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(3, 7, 10, 9)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_onn3j"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(7, 6, 11, 10)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_piyix"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(6, 2, 8, 11)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_bct88"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(8, 9, 13, 12)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_rgavs"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(9, 10, 14, 13)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_iloit"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(10, 11, 15, 14)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_gm6p0"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(11, 8, 12, 15)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_8eehy"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(16, 19, 18, 17)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_75gv4"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(20, 21, 22, 23)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_0y4ey"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(16, 17, 21, 20)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_qxsds"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(18, 19, 23, 22)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_s4a4m"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(17, 18, 22, 21)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_khfgi"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(16, 20, 23, 19)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_2wb1n"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(24, 27, 26, 25)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_f0lut"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(28, 29, 30, 31)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_xb0oi"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(24, 25, 29, 28)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_6v8nh"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(26, 27, 31, 30)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_1hojq"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(25, 26, 30, 29)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_y6qld"]
-script = ExtResource("3_75gv4")
+script = ExtResource("3_a3kii")
 vertices = PackedInt32Array(24, 28, 31, 27)
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_krvov"]
-script = ExtResource("4_0y4ey")
+script = ExtResource("5_mluv6")
 positions = PackedVector3Array(-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1, -1, 4, -1, 1, 4, -1, 1, 4, 1, -1, 4, 1, 0.8787356, 1, 1, -0.8787356, 1, 1, -0.8787356, 3.8787355, 1, 0.8787356, 3.8787355, 1, 0.8787356, 1, -0.75, -0.8787356, 1, -0.75, -0.8787356, 3.8787355, -0.75, 0.8787356, 3.8787355, -0.75, -0.875, 2, -0.75, 0.875, 2, -0.75, 0.875, 1.875, -0.75, -0.875, 1.875, -0.75, -0.875, 2, 1, 0.875, 2, 1, 0.875, 1.875, 1, -0.875, 1.875, 1, -0.875, 3, -0.75, 0.875, 3, -0.75, 0.875, 2.875, -0.75, -0.875, 2.875, -0.75, -0.875, 3, 1, 0.875, 3, 1, 0.875, 2.875, 1, -0.875, 2.875, 1)
-faces = Array[ExtResource("3_75gv4")]([SubResource("Resource_6j6tl"), SubResource("Resource_72yv2"), SubResource("Resource_uap4k"), SubResource("Resource_u3yxe"), SubResource("Resource_j7mox"), SubResource("Resource_mbvor"), SubResource("Resource_46oda"), SubResource("Resource_g888y"), SubResource("Resource_onn3j"), SubResource("Resource_piyix"), SubResource("Resource_bct88"), SubResource("Resource_rgavs"), SubResource("Resource_iloit"), SubResource("Resource_gm6p0"), SubResource("Resource_8eehy"), SubResource("Resource_75gv4"), SubResource("Resource_0y4ey"), SubResource("Resource_qxsds"), SubResource("Resource_s4a4m"), SubResource("Resource_khfgi"), SubResource("Resource_2wb1n"), SubResource("Resource_f0lut"), SubResource("Resource_xb0oi"), SubResource("Resource_6v8nh"), SubResource("Resource_1hojq"), SubResource("Resource_y6qld")])
-material_slots = Array[Material]([ExtResource("1_ds5y0"), ExtResource("1_8eehy")])
+faces = Array[ExtResource("3_a3kii")]([SubResource("Resource_6j6tl"), SubResource("Resource_72yv2"), SubResource("Resource_uap4k"), SubResource("Resource_u3yxe"), SubResource("Resource_j7mox"), SubResource("Resource_mbvor"), SubResource("Resource_46oda"), SubResource("Resource_g888y"), SubResource("Resource_onn3j"), SubResource("Resource_piyix"), SubResource("Resource_bct88"), SubResource("Resource_rgavs"), SubResource("Resource_iloit"), SubResource("Resource_gm6p0"), SubResource("Resource_8eehy"), SubResource("Resource_75gv4"), SubResource("Resource_0y4ey"), SubResource("Resource_qxsds"), SubResource("Resource_s4a4m"), SubResource("Resource_khfgi"), SubResource("Resource_2wb1n"), SubResource("Resource_f0lut"), SubResource("Resource_xb0oi"), SubResource("Resource_6v8nh"), SubResource("Resource_1hojq"), SubResource("Resource_y6qld")])
+material_slots = Array[Material]([ExtResource("1_lci36"), ExtResource("4_jq2hh")])
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_8eehy"]
 points = PackedVector3Array(0.85, 0.4250001, 0.875, -0.85, 0.4250001, 0.875, 0.85, -0.42500004, 0.875, 0.85, 0.4250001, -0.875, -0.85, -0.42500004, 0.875, -0.85, 0.4250001, -0.875, 0.85, -0.42500004, -0.875, -0.85, -0.42500004, -0.875)
@@ -199,7 +198,7 @@ _surfaces = [{
 "format": 34359742527,
 "index_count": 84,
 "index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQAGAAZABoAGgAbABgAGwAaABwAHAAdABsAHQAcAB4AHgAfAB0AHwAeABkAGQAYAB8AIAAhACIAIgAjACAAJAAlACYAJgAnACQAKAApACoAKgArACgALAAtAC4ALgAvACwA"),
-"material": ExtResource("1_ds5y0"),
+"material": ExtResource("1_lci36"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 48,
@@ -216,7 +215,7 @@ _surfaces = [{
 "format": 34359742527,
 "index_count": 108,
 "index_data": PackedByteArray("AAABAAIAAAACAAMABAAAAAMABAADAAUABAAFAAYABAAGAAcACAAEAAcABwAJAAgACgALAAwADQAKAAwADgANAAwADgAMAA8ADgAPABAAEAARAA4AEgATABQAFAAVABIAFgAXABgAFgAYABkAGgAWABkAGgAZABsAGgAbABwAGgAcAB0AHgAaAB0AHQAfAB4AIAAhACIAIgAjACAAJAAlACYAJgAnACQAKAApACoAKgArACgALAAtAC4ALgAvACwAMAAxADIAMgAzADAANAA1ADYANgA3ADQA"),
-"material": ExtResource("1_ds5y0"),
+"material": ExtResource("1_lci36"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 56,
@@ -229,33 +228,31 @@ metadata/ub_uv2_scale = Vector3(1, 1, 1)
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
 
 [node name="cabinet" type="MeshInstance3D" parent="." unique_id=499959087]
-mesh = SubResource("ArrayMesh_6j6tl")
-script = ExtResource("2_8eehy")
+mesh = SubResource("ArrayMesh_lci36")
+script = ExtResource("2_ampot")
 mesh_data = SubResource("Resource_krvov")
 collision_mode = 1
 
-[node name="drawer 1" type="Node3D" parent="." unique_id=332157781]
-
-[node name="behavior" type="Node" parent="drawer 1" unique_id=731016031 node_paths=PackedStringArray("root", "moving_body", "joint")]
-script = ExtResource("6_0y4ey")
+[node name="drawer 1" type="Node3D" parent="." unique_id=332157781 node_paths=PackedStringArray("moving_body", "joint")]
+script = ExtResource("6_lci36")
 motionType = 2
-root = NodePath("../..")
-moving_body = NodePath("../drawer")
-joint = NodePath("../joint")
+moving_body = NodePath("drawer")
+joint = NodePath("joint")
+snapping = true
+snap_points = 2
+hard_snap_threshold = 0.1
+soft_snap = true
+soft_snap_threshold = 0.25
+soft_snap_strength = 25
+behavior = 2
+grabs_mouse = true
 
-[node name="Timer" type="Timer" parent="drawer 1" unique_id=1279670463]
-
-[node name="drawer" type="RigidBody3D" parent="drawer 1" unique_id=917206314 node_paths=PackedStringArray("timer", "scripts")]
+[node name="drawer" type="RigidBody3D" parent="drawer 1" unique_id=917206314]
 collision_layer = 2
 collision_mask = 2
 mass = 20.0
 gravity_scale = 0.0
 linear_damp = 10.0
-script = ExtResource("7_qxsds")
-timer = NodePath("../Timer")
-behavior = 2
-grabs_mouse = true
-scripts = [NodePath("../behavior")]
 
 [node name="Shape" type="CollisionShape3D" parent="drawer 1/drawer" unique_id=2119948426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4250001, 0.17500001)
@@ -263,12 +260,12 @@ shape = SubResource("ConvexPolygonShape3D_8eehy")
 
 [node name="UBCube2" type="MeshInstance3D" parent="drawer 1/drawer/Shape" unique_id=2060597210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42500007, -0.6)
-material_override = ExtResource("1_8eehy")
+material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_0y4ey")
 
 [node name="UBCube3" type="MeshInstance3D" parent="drawer 1/drawer/Shape" unique_id=498038491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.42500007, 0.84999996)
-material_override = ExtResource("1_8eehy")
+material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_qxsds")
 
 [node name="joint" type="SliderJoint3D" parent="drawer 1" unique_id=599019880]
@@ -277,89 +274,83 @@ node_a = NodePath("../drawer")
 linear_limit/upper_distance = 0.75
 linear_limit/lower_distance = 0.0
 
-[node name="drawer 2" type="Node3D" parent="." unique_id=1673727206]
+[node name="drawer 2" type="Node3D" parent="." unique_id=418737825 node_paths=PackedStringArray("moving_body", "joint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-
-[node name="behavior" type="Node" parent="drawer 2" unique_id=727817445 node_paths=PackedStringArray("root", "moving_body", "joint")]
-script = ExtResource("6_0y4ey")
+script = ExtResource("6_lci36")
 motionType = 2
-root = NodePath("../..")
-moving_body = NodePath("../drawer")
-joint = NodePath("../joint")
+moving_body = NodePath("drawer")
+joint = NodePath("joint")
+snapping = true
+snap_points = 2
+soft_snap = true
+soft_snap_threshold = 0.25
+soft_snap_strength = 25
+behavior = 2
+grabs_mouse = true
 
-[node name="Timer" type="Timer" parent="drawer 2" unique_id=1471242053]
-
-[node name="drawer" type="RigidBody3D" parent="drawer 2" unique_id=1860120808 node_paths=PackedStringArray("timer", "scripts")]
+[node name="drawer" type="RigidBody3D" parent="drawer 2" unique_id=1327538911]
 collision_layer = 2
 collision_mask = 2
 mass = 20.0
 gravity_scale = 0.0
 linear_damp = 10.0
-script = ExtResource("7_qxsds")
-timer = NodePath("../Timer")
-behavior = 2
-grabs_mouse = true
-scripts = [NodePath("../behavior")]
 
-[node name="Shape" type="CollisionShape3D" parent="drawer 2/drawer" unique_id=561842126]
+[node name="Shape" type="CollisionShape3D" parent="drawer 2/drawer" unique_id=1365607376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4250001, 0.17500001)
 shape = SubResource("ConvexPolygonShape3D_8eehy")
 
-[node name="UBCube2" type="MeshInstance3D" parent="drawer 2/drawer/Shape" unique_id=654270557]
+[node name="UBCube2" type="MeshInstance3D" parent="drawer 2/drawer/Shape" unique_id=737679195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42500007, -0.6)
-material_override = ExtResource("1_8eehy")
+material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_0y4ey")
 
-[node name="UBCube3" type="MeshInstance3D" parent="drawer 2/drawer/Shape" unique_id=749536729]
+[node name="UBCube3" type="MeshInstance3D" parent="drawer 2/drawer/Shape" unique_id=2130422621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.42500007, 0.84999996)
-material_override = ExtResource("1_8eehy")
+material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_qxsds")
 
-[node name="joint" type="SliderJoint3D" parent="drawer 2" unique_id=632439994]
+[node name="joint" type="SliderJoint3D" parent="drawer 2" unique_id=931904217]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 1.5, 0)
 node_a = NodePath("../drawer")
 linear_limit/upper_distance = 0.75
 linear_limit/lower_distance = 0.0
 
-[node name="drawer 3" type="Node3D" parent="." unique_id=1069173982]
+[node name="drawer 3" type="Node3D" parent="." unique_id=1623340089 node_paths=PackedStringArray("moving_body", "joint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="behavior" type="Node" parent="drawer 3" unique_id=1293456359 node_paths=PackedStringArray("root", "moving_body", "joint")]
-script = ExtResource("6_0y4ey")
+script = ExtResource("6_lci36")
 motionType = 2
-root = NodePath("../..")
-moving_body = NodePath("../drawer")
-joint = NodePath("../joint")
+moving_body = NodePath("drawer")
+joint = NodePath("joint")
+snapping = true
+snap_points = 2
+soft_snap = true
+soft_snap_threshold = 0.25
+soft_snap_strength = 25
+behavior = 2
+grabs_mouse = true
 
-[node name="Timer" type="Timer" parent="drawer 3" unique_id=550387746]
-
-[node name="drawer" type="RigidBody3D" parent="drawer 3" unique_id=1423785372 node_paths=PackedStringArray("timer", "scripts")]
+[node name="drawer" type="RigidBody3D" parent="drawer 3" unique_id=475827268]
 collision_layer = 2
 collision_mask = 2
 mass = 20.0
 gravity_scale = 0.0
 linear_damp = 10.0
-script = ExtResource("7_qxsds")
-timer = NodePath("../Timer")
-behavior = 2
-grabs_mouse = true
-scripts = [NodePath("../behavior")]
 
-[node name="Shape" type="CollisionShape3D" parent="drawer 3/drawer" unique_id=243220322]
+[node name="Shape" type="CollisionShape3D" parent="drawer 3/drawer" unique_id=568205224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4250001, 0.17500001)
 shape = SubResource("ConvexPolygonShape3D_8eehy")
 
-[node name="UBCube2" type="MeshInstance3D" parent="drawer 3/drawer/Shape" unique_id=2015721350]
+[node name="UBCube2" type="MeshInstance3D" parent="drawer 3/drawer/Shape" unique_id=1073042409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42500007, -0.6)
-material_override = ExtResource("1_8eehy")
+material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_0y4ey")
 
-[node name="UBCube3" type="MeshInstance3D" parent="drawer 3/drawer/Shape" unique_id=1788175145]
+[node name="UBCube3" type="MeshInstance3D" parent="drawer 3/drawer/Shape" unique_id=1955389949]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.42500007, 0.84999996)
-material_override = ExtResource("1_8eehy")
+material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_qxsds")
 
-[node name="joint" type="SliderJoint3D" parent="drawer 3" unique_id=561209798]
+[node name="joint" type="SliderJoint3D" parent="drawer 3" unique_id=1911344695]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 1.5, 0)
 node_a = NodePath("../drawer")
 linear_limit/upper_distance = 0.75

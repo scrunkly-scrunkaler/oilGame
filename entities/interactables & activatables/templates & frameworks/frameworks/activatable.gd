@@ -1,4 +1,4 @@
-extends Node
+extends Node3D
 class_name Activatable
 
 signal activated(player:Node,interactable:Interactable,interact_point:Vector3)

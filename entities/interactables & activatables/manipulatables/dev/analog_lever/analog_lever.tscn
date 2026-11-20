@@ -2,8 +2,7 @@
 
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_03.tres" id="1_4tu70"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_n2gil"]
-[ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactable.gd" id="1_yqdo1"]
-[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/behaviors/behavior_manipulatable.gd" id="2_4ste5"]
+[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/manipulatable.gd" id="2_4ste5"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_5oel3"]
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_4tu70"]
 [ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="4_yqdo1"]
@@ -368,21 +367,19 @@ positions = PackedVector3Array(-1, 0, -6.75, 1, 0, -6.75, 1, 0, 3.25, -1, 0, 3.2
 faces = Array[ExtResource("3_4tu70")]([SubResource("Resource_tgjcd"), SubResource("Resource_1c4sm"), SubResource("Resource_d2035"), SubResource("Resource_lws2q"), SubResource("Resource_i3biq"), SubResource("Resource_l6jxy"), SubResource("Resource_4kak1"), SubResource("Resource_u11i0"), SubResource("Resource_8614p"), SubResource("Resource_cf37o"), SubResource("Resource_6qf0k"), SubResource("Resource_xa6k7"), SubResource("Resource_rsc7x"), SubResource("Resource_fhxwk"), SubResource("Resource_60dwn"), SubResource("Resource_t6fqs"), SubResource("Resource_afhob"), SubResource("Resource_mgias"), SubResource("Resource_jmgty"), SubResource("Resource_mp541"), SubResource("Resource_06r8l"), SubResource("Resource_fmvws"), SubResource("Resource_lhgnk"), SubResource("Resource_rgohf"), SubResource("Resource_ivo5h"), SubResource("Resource_1a3wm"), SubResource("Resource_eln3o"), SubResource("Resource_t48ku"), SubResource("Resource_q3m3h"), SubResource("Resource_5wf4p"), SubResource("Resource_sv2gq"), SubResource("Resource_0hj4c"), SubResource("Resource_ph41v"), SubResource("Resource_s6ifd"), SubResource("Resource_dr7ka"), SubResource("Resource_1q8u8"), SubResource("Resource_7bd0i"), SubResource("Resource_8t0qi")])
 material_slots = Array[Material]([ExtResource("1_n2gil"), ExtResource("6_yqdo1"), ExtResource("1_4tu70")])
 
-[node name="analog_lever" type="Node3D" unique_id=1823623901 node_paths=PackedStringArray("timer", "scripts")]
+[node name="analog_lever" type="Node3D" unique_id=1823623901 node_paths=PackedStringArray("moving_body", "joint")]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
-script = ExtResource("1_yqdo1")
-timer = NodePath("Timer")
+script = ExtResource("2_4ste5")
+moving_body = NodePath("handle")
+joint = NodePath("hinge")
+snapping = true
+snap_points = 3
+hard_snap = true
+soft_snap = true
+soft_snap_threshold = 45.0
+soft_snap_strength = 40
 behavior = 2
 grabs_mouse = true
-scripts = [NodePath("behavior")]
-
-[node name="behavior" type="Node" parent="." unique_id=1709121172 node_paths=PackedStringArray("root", "moving_body", "joint")]
-script = ExtResource("2_4ste5")
-root = NodePath("..")
-moving_body = NodePath("../handle")
-joint = NodePath("../hinge")
-
-[node name="Timer" type="Timer" parent="." unique_id=189735039]
 
 [node name="handle" type="RigidBody3D" parent="." unique_id=1580370280]
 collision_layer = 2

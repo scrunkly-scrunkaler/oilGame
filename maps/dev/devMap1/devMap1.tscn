@@ -21,13 +21,14 @@
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_02.tres" id="19_quviq"]
 [ext_resource type="PackedScene" uid="uid://ciusg3nel3nix" path="res://entities/interactables & activatables/interactables/dev/button/button.tscn" id="21_ebylb"]
 [ext_resource type="PackedScene" uid="uid://do8eyls5f70ar" path="res://entities/interactables & activatables/activatables/monitor/monitor.tscn" id="21_ya0ut"]
-[ext_resource type="PackedScene" uid="uid://djc2eww2wvhi8" path="res://entities/interactables & activatables/interactables/dev/amnesia_door/amnesia_door.tscn" id="22_ebylb"]
+[ext_resource type="PackedScene" uid="uid://djc2eww2wvhi8" path="res://entities/interactables & activatables/manipulatables/dev/amnesia_door/amnesia_door.tscn" id="22_ebylb"]
 [ext_resource type="Script" uid="uid://c8kiywitdqco8" path="res://maps/dev/devMap1/unflip_gravity.gd" id="23_p2uyt"]
 [ext_resource type="Script" uid="uid://crkcfarcu3lbd" path="res://maps/dev/devMap1/flip_gravity.gd" id="24_87t5j"]
-[ext_resource type="PackedScene" uid="uid://ckkgva3hvti1f" path="res://entities/interactables & activatables/interactables/dev/analog_lever/analog_lever.tscn" id="25_87t5j"]
-[ext_resource type="PackedScene" uid="uid://lefmk0m6psty" path="res://entities/interactables & activatables/interactables/dev/crank_wheel/crank_wheel.tscn" id="26_2s02k"]
-[ext_resource type="PackedScene" uid="uid://c0vkqja23hw3i" path="res://entities/interactables & activatables/interactables/dev/joystick/joystick.tscn" id="27_6t77e"]
-[ext_resource type="PackedScene" uid="uid://35wfd72hnx1m" path="res://entities/interactables & activatables/interactables/dev/drawers/drawers.tscn" id="28_k5mu5"]
+[ext_resource type="PackedScene" uid="uid://ckkgva3hvti1f" path="res://entities/interactables & activatables/manipulatables/dev/analog_lever/analog_lever.tscn" id="25_87t5j"]
+[ext_resource type="PackedScene" uid="uid://lefmk0m6psty" path="res://entities/interactables & activatables/manipulatables/dev/crank_wheel/crank_wheel.tscn" id="26_2s02k"]
+[ext_resource type="PackedScene" uid="uid://c0vkqja23hw3i" path="res://entities/interactables & activatables/manipulatables/dev/joystick/joystick.tscn" id="27_6t77e"]
+[ext_resource type="PackedScene" uid="uid://35wfd72hnx1m" path="res://entities/interactables & activatables/manipulatables/dev/drawers/drawers.tscn" id="28_k5mu5"]
+[ext_resource type="PackedScene" uid="uid://q77kh5mwxwsw" path="res://entities/interactables & activatables/interactables/dev/small_button/small_button.tscn" id="29_fjmg7"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_3bwdb"]
 panorama = ExtResource("5_fa11v")
@@ -51243,14 +51244,32 @@ scripts = [NodePath("behavior"), NodePath("../../map events/unflip_gravity")]
 [node name="amnesia_door" parent="entities" unique_id=537649467 instance=ExtResource("22_ebylb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, 20.2)
 
+[node name="small_button" parent="entities" unique_id=2128636769 instance=ExtResource("29_fjmg7")]
+transform = Transform3D(-3.934025e-09, 0, 0.09, 0, 0.09, 0, -0.09, 0, -3.934025e-09, 32.600002, 1.75, 21.800001)
+behavior = 1
+
+[node name="behavior" parent="entities/small_button" index="0" unique_id=1603203494 node_paths=PackedStringArray("manipulatable")]
+manipulatable = NodePath("../../amnesia_door")
+
 [node name="analog_lever" parent="entities" unique_id=1823623901 instance=ExtResource("25_87t5j")]
 transform = Transform3D(-4.371139e-09, 0, 0.1, 0, 0.1, 0, -0.1, 0, -4.371139e-09, 32.5, 0, 23.25)
+hard_snap = false
+hard_snap_threshold = 2.0
 
 [node name="analog_lever2" parent="entities" unique_id=416492691 instance=ExtResource("25_87t5j")]
 transform = Transform3D(1.9106856e-16, 0.1, -4.371139e-09, 4.371139e-09, -4.371139e-09, -0.1, -0.1, 0, -4.371139e-09, 30.55, 1.35, 23.25)
+hard_snap_threshold = 2.0
 
 [node name="crank_wheel" parent="entities" unique_id=1998851515 instance=ExtResource("26_2s02k")]
 transform = Transform3D(-6.993822e-09, 0.16, 0, -0.16, -6.993822e-09, 0, 0, 0, 0.16, 32.5, 1.5, 25)
+snapping = true
+snap_points = 2
+hard_snap = true
+hard_snap_threshold = 2.0
+
+[node name="joystick" parent="entities" unique_id=289689199 instance=ExtResource("27_6t77e")]
+transform = Transform3D(0.25, 8.881784e-16, 0, -8.881784e-16, 0.25, 0, 0, 0, 0.25, 32.5, 1.05, 27)
+hard_snap_threshold = 2.0
 
 [node name="UBCube" type="MeshInstance3D" parent="." unique_id=206271303]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.25, 0, 27)
@@ -51259,8 +51278,7 @@ script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_1861l")
 collision_mode = 1
 
-[node name="joystick" parent="." unique_id=289689199 instance=ExtResource("27_6t77e")]
-transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 32.5, 1.05, 27)
-
 [node name="drawers" parent="." unique_id=2134676971 instance=ExtResource("28_k5mu5")]
 transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.1855694e-08, 32.25, 0, 29.2)
+
+[editable path="entities/small_button"]

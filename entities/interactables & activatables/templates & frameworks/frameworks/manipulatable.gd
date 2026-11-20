@@ -1,9 +1,6 @@
-extends Node
+@tool
+extends Interactable
 class_name Manipulatable
-
-signal activated(player:Node,interactable:Interactable,interact_point:Vector3)
-signal deactivated(player:Node,interactable:Interactable,interact_point:Vector3)
-signal while_held(player:Node,interactable:Interactable,interact_point:Vector3,mouse_delta:Vector2)
 
 enum MOTION_TYPE {
 	ROTATION_ONEAXIS,		# doors, levers, dials, wheels, cranks, etc
@@ -11,8 +8,11 @@ enum MOTION_TYPE {
 	LINEAR,					# drawers, throttles, sliding doors, etc
 }
 @export_group("Core (required for all manipulatables)")
-@export var motionType:MOTION_TYPE = MOTION_TYPE.ROTATION_ONEAXIS
-@export var root:Node3D
+@export var motionType:MOTION_TYPE:
+	set(value):
+		motionType = value
+		grabs_mouse = true
+		behavior = BEHAVIOR.HOLD
 @export var moving_body:RigidBody3D
 @export var joint:Joint3D
 
@@ -25,11 +25,20 @@ enum MOTION_TYPE {
 @export var snapping:bool = false				# does this manipulatable use the snapping system?
 @export var snap_points:int = 1					# how many snap-points should be placed upon the breadth of it's travel? (these are always evenly spaced)
 @export var hard_snap:bool = false				# should the manipulatable lock it's position upon reaching a snap-point?
-@export var hard_snap_threshold:float = 2		# how far can a manipulatable travel when locked into a position?
+@export var hard_snap_threshold:float = 1		# how far can a manipulatable travel when locked into a position?
 @export var soft_snap:bool = false				# should the manipulatable gravitate towards nearby snap-points?
 @export var soft_snap_threshold:float = 10		# how far from a snap-point before it begins gravitating towards it?
-@export var soft_snap_strength:float = 1.0		# how strong should the gravitational force be?
+@export var soft_snap_strength:int = 3			# how strong should the gravitational force be?
 @export var soft_snap_while_held:bool = false	# should the manipulatable gravitate even while the player is actively interacting with it?
+
+@export_subgroup("Initial State")
+@export var locked:bool = false:
+	set(value):
+		if locked == value:
+			return
+		locked = value
+		if is_node_ready() and not locked and is_hard_snapped:
+			_hard_snapping(true)
 
 var grab_point_local:Vector3
 var plane_normal_sign:float = 1.0
@@ -52,20 +61,27 @@ var closest_snap:float # the nearest snap-point
 var snap_offset:Variant # the offset of the manipulatable towards the nearest snap-point
 var snap_distance:float # the distance of the manipulatable from the nearest snap-point
 
+var snap_inertia:bool = false
+var snap_inertia_local:Basis
+var snap_center_of_mass_local:Vector3
+var snap_mass:float
+
+var is_hard_snapped:bool = false
+
 #########################################################################################################################################
 ### ENGINE CALLBACKS ###
 #########################################################################################################################################
 
 func _ready() -> void:
-	# connect the signals
-	activated.connect(_onActivated)
-	deactivated.connect(_onDeactivated)
-	while_held.connect(_whileHeld)
+	if Engine.is_editor_hint():
+		return
+	super._ready()
+	grabs_mouse = true
+	behavior = BEHAVIOR.HOLD
 	
-	# everything else
-	initial_basis_body = (root.global_basis.inverse() * moving_body.global_basis).orthonormalized()
-	initial_basis_joint = (root.global_basis.inverse() * joint.global_basis).orthonormalized()
-	initial_position_body = root.to_local(moving_body.global_position)
+	initial_basis_body = (self.global_basis.inverse() * moving_body.global_basis).orthonormalized()
+	initial_basis_joint = (self.global_basis.inverse() * joint.global_basis).orthonormalized()
+	initial_position_body = self.to_local(moving_body.global_position)
 	match motionType:
 		MOTION_TYPE.ROTATION_ONEAXIS:
 			var hinge:HingeJoint3D = joint as HingeJoint3D
@@ -89,6 +105,9 @@ func _ready() -> void:
 	return
 
 func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	
 	_update_travel_position()
 	if snapping and snap_points > 0:
 		_snapping_handler()
@@ -100,7 +119,7 @@ func _update_travel_position() -> void:
 	## the "travel position" is the coefficient of the manipulatable's travel along it's travel breadth. So a value of 0 represents
 	## that the manipulatable is at the very beginning of it's travel, and a value of 1 represents that it's at the end.
 	
-	var relative_transform:Transform3D = (root.global_transform.affine_inverse() * moving_body.global_transform)
+	var relative_transform:Transform3D = (self.global_transform.affine_inverse() * moving_body.global_transform)
 	match motionType:
 		MOTION_TYPE.ROTATION_ONEAXIS:
 			var relative_rotation:Basis = relative_transform.basis.orthonormalized() * initial_basis_body.inverse()
@@ -132,18 +151,18 @@ func _update_travel_position() -> void:
 				travel_position = Vector2.ZERO
 		MOTION_TYPE.LINEAR:
 			var offset_relative:Vector3 = relative_transform.origin - initial_position_body
-			var offset_world:Vector3 = root.global_basis * offset_relative
-			var axis:Vector3 = (root.global_basis * initial_basis_joint.x).normalized()
+			var offset_world:Vector3 = self.global_basis * offset_relative
+			var axis:Vector3 = (self.global_basis * initial_basis_joint.x).normalized()
 			var travel_distance:float = offset_world.dot(axis)
 			if not is_zero_approx(travel_breadth):
 				travel_position = (travel_distance - travel_lower) / travel_breadth
 	return
 
-func _continuous_rotation_dynamic_limiter() -> void:
+func _continuous_rotation_dynamic_limiter(force:bool = false) -> void:
 	## ONEAXIS manipulatables include ones that can rotate more than 360°, like a crank or a spool. These require that we
-	## dynamically add and remove joint bounds to emulate their endpoints, since Godot/Jolt limits joint bounds to -180/180.
+	## dynamically add and remove joint bounds because the hinge itself does not track complete revolutions.
 	
-	if travel_bounds_enforced or continuousRotations == 0:
+	if is_hard_snapped or travel_bounds_enforced or continuousRotations == 0:
 		return
 	
 	var endpoint:TRAVEL_ENDPOINT
@@ -155,7 +174,7 @@ func _continuous_rotation_dynamic_limiter() -> void:
 	else:
 		endpoint = TRAVEL_ENDPOINT.FREE
 	
-	if endpoint == travel_endpoint: # if the state hasn't changed since last tick, skip the rest; no action is needed.
+	if endpoint == travel_endpoint and not force: # force restores endpoint limits after releasing a hard snap, even if the state is unchanged.
 		return
 	
 	var hinge:HingeJoint3D = joint as HingeJoint3D
@@ -183,9 +202,15 @@ func _continuous_rotation_dynamic_limiter() -> void:
 	travel_endpoint = endpoint
 
 func _snapping_handler() -> void:
+	if is_hard_snapped:
+		_hard_snapping()
+		return
 	if not motionType == MOTION_TYPE.ROTATION_TWOAXIS:
 		_find_closest_snap()
 	_update_snap_offset()
+	_soft_snapping()
+	if hard_snap:
+		_hard_snapping()
 	return
 
 func _find_closest_snap() -> void:
@@ -217,26 +242,161 @@ func _update_snap_offset() -> void:
 			snap_distance = absf(snap_offset)
 	return
 
+func _soft_snapping() -> void:
+	if not soft_snap:
+		return
+	if is_active and not soft_snap_while_held:
+		return
+	if snap_distance > soft_snap_threshold or is_zero_approx(snap_distance):
+		return
+	
+	var strength:float = soft_snap_strength
+	match motionType:
+		MOTION_TYPE.ROTATION_ONEAXIS:
+			var axis:Vector3 = (self.global_basis * -initial_basis_joint.z).normalized()
+			var angular_acceleration:Vector3 = axis * deg_to_rad(snap_offset) * strength
+			var torque:Vector3 = _get_snap_torque(angular_acceleration)
+			if not torque.is_zero_approx():
+				moving_body.sleeping = false
+				moving_body.apply_torque(torque)
+		MOTION_TYPE.ROTATION_TWOAXIS:
+			var direction_center:Vector3 = initial_basis_joint.y * snap_offset.x + initial_basis_joint.z * snap_offset.y
+			var acceleration_relative:Vector3 = initial_basis_joint.x.cross(direction_center) * deg_to_rad(1.0)
+			var angular_acceleration:Vector3 = self.global_basis.orthonormalized() * acceleration_relative * strength
+			var torque:Vector3 = _get_snap_torque(angular_acceleration)
+			if not torque.is_zero_approx():
+				moving_body.sleeping = false
+				moving_body.apply_torque(torque)
+		MOTION_TYPE.LINEAR:
+			var axis:Vector3 = (self.global_basis * initial_basis_joint.x).normalized()
+			var acceleration:Vector3 = axis * snap_offset * strength
+			var force:Vector3 = acceleration * moving_body.mass
+			if not force.is_zero_approx():
+				moving_body.sleeping = false
+				moving_body.apply_central_force(force)
+	return
+
+func _cache_snap_inertia() -> bool:
+	var state:PhysicsDirectBodyState3D = PhysicsServer3D.body_get_direct_state(moving_body.get_rid())
+	if state == null:
+		return false
+	
+	var inverse_inertia:Basis = state.inverse_inertia_tensor
+	if inverse_inertia.determinant() == 0.0:
+		return false
+	
+	var body_rotation:Basis = state.transform.basis.orthonormalized()
+	var body_rotation_inverse:Basis = body_rotation.transposed()
+	snap_inertia_local = body_rotation_inverse * inverse_inertia.inverse() * body_rotation
+	snap_center_of_mass_local = body_rotation_inverse * state.center_of_mass
+	snap_mass = moving_body.mass
+	snap_inertia = true
+	return true
+
+func _get_snap_torque(angular_acceleration:Vector3) -> Vector3:
+	if not snap_inertia:
+		if not _cache_snap_inertia():
+			return Vector3.ZERO
+	
+	var body_rotation:Basis = moving_body.global_basis.orthonormalized()
+	var center_of_mass_world:Vector3 = moving_body.global_position + body_rotation * snap_center_of_mass_local
+	var offset:Vector3 = center_of_mass_world - joint.global_position
+	var torque_center:Vector3 = body_rotation * (snap_inertia_local * (body_rotation.transposed() * angular_acceleration))
+	var torque_pivot:Vector3 = snap_mass * offset.cross(angular_acceleration.cross(offset))
+	return torque_center + torque_pivot
+
+func _hard_snapping(release:bool = false) -> void:
+	if not release and not is_active and not is_hard_snapped and snap_distance <= hard_snap_threshold:
+			match motionType:
+				MOTION_TYPE.ROTATION_ONEAXIS:
+					var threshold:float = deg_to_rad(hard_snap_threshold)
+					var snap_lower:float
+					var snap_upper:float
+					if travel_bounds_enforced:
+						var snap_target:float = lerpf(travel_lower, travel_upper, closest_snap)
+						snap_lower = maxf(travel_lower, snap_target - threshold)
+						snap_upper = minf(travel_upper, snap_target + threshold)
+					else:
+						var direction:float = 1.0 if continuousClockwise else -1.0
+						var snap_target:float = travel_angle_accumulated * direction + deg_to_rad(snap_offset)
+						threshold = minf(threshold, PI)
+						snap_lower = snap_target - threshold
+						snap_upper = snap_target + threshold
+						if continuousRotations > 0:
+							snap_lower = maxf(snap_lower, minf(0.0, travel_breadth * direction))
+							snap_upper = minf(snap_upper, maxf(0.0, travel_breadth * direction))
+						# Shift the whole interval together so snaps across +/-PI retain their full wiggle range.
+						var angle_shift:float = wrapf(snap_target, -PI, PI) - snap_target
+						snap_lower += angle_shift
+						snap_upper += angle_shift
+					joint.set("angular_limit/enable", false)
+					joint.set("angular_limit/lower", snap_lower)
+					joint.set("angular_limit/upper", snap_upper)
+					joint.set("angular_limit/enable", true)
+					is_hard_snapped = true
+					moving_body.sleeping = false
+				MOTION_TYPE.ROTATION_TWOAXIS:
+					var threshold:float = deg_to_rad(hard_snap_threshold)
+					joint.set("swing_span", minf(travel_swing, threshold))
+					is_hard_snapped = true
+					moving_body.sleeping = false
+				MOTION_TYPE.LINEAR:
+					var snap_target:float = lerpf(travel_lower, travel_upper, closest_snap)
+					var snap_lower:float = maxf(travel_lower, snap_target - hard_snap_threshold)
+					var snap_upper:float = minf(travel_upper, snap_target + hard_snap_threshold)
+					joint.set("linear_limit/lower_distance", snap_lower)
+					joint.set("linear_limit/upper_distance", snap_upper)
+					is_hard_snapped = true
+					moving_body.sleeping = false
+	elif is_hard_snapped and (release or (is_active and not locked)):
+		is_hard_snapped = false
+		match motionType:
+			MOTION_TYPE.ROTATION_ONEAXIS:
+				joint.set("angular_limit/enable", false)
+				if travel_bounds_enforced:
+					joint.set("angular_limit/lower", travel_lower)
+					joint.set("angular_limit/upper", travel_upper)
+					joint.set("angular_limit/enable", true)
+				else:
+					_continuous_rotation_dynamic_limiter(true)
+			MOTION_TYPE.ROTATION_TWOAXIS:
+				joint.set("swing_span", travel_swing)
+			MOTION_TYPE.LINEAR:
+				joint.set("linear_limit/lower_distance", travel_lower)
+				joint.set("linear_limit/upper_distance", travel_upper)
+	return
+
 #########################################################################################################################################
 ### SCRIPT CALLBACKS ###
 #########################################################################################################################################
 
-func _onActivated(player:Node,interactable:Interactable,interact_point:Vector3) -> void:
+func _onActivate(player:Node,interactable:Interactable,interact_point:Vector3) -> void:
+	super._onActivate(player,interactable,interact_point)
+	if is_hard_snapped:
+		_hard_snapping()
 	grab_point_local = moving_body.to_local(interact_point)
 	var headEyes:Node3D = player.get_node("%headEyes")
 	var axis:Vector3 = joint.global_basis.z.normalized()
 	if motionType == MOTION_TYPE.ROTATION_TWOAXIS:
 		axis = (interact_point - joint.global_position).normalized()
-	var alignment:float = axis.dot(headEyes.global_basis.z)
+	var view_normal:Vector3 = headEyes.global_basis.z
+	var view_up:Vector3 = headEyes.global_basis.y
+	if motionType == MOTION_TYPE.ROTATION_ONEAXIS:
+		# Choose the plane's side without camera pitch, so looking across the horizon cannot reverse dragging.
+		view_up = player.global_basis.y.normalized()
+		view_normal = headEyes.global_basis.x.cross(view_up).normalized()
+	var alignment:float = axis.dot(view_normal)
 	if is_zero_approx(alignment):
-		alignment = axis.dot(headEyes.global_basis.y)
+		alignment = axis.dot(view_up)
 	plane_normal_sign = -1.0 if alignment < 0.0 else 1.0
 	return
 
-func _onDeactivated(player:Node,interactable:Interactable,interact_point:Vector3) -> void:
+func _onDeactivate(player:Node,interactable:Interactable,interact_point:Vector3) -> void:
+	super._onDeactivate(player,interactable,interact_point)
 	return
 
 func _whileHeld(player:Node,interactable:Interactable,interact_point:Vector3,mouse_delta:Vector2) -> void:
+	super._whileHeld(player,interactable,interact_point,mouse_delta)
 	var grab_point_world:Vector3 = moving_body.to_global(grab_point_local)
 	var headEyes:Node3D = player.get_node("%headEyes")
 	match motionType:

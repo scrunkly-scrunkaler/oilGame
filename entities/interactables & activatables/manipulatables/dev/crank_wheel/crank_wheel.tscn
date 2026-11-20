@@ -1,9 +1,8 @@
 [gd_scene format=4 uid="uid://lefmk0m6psty"]
 
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Red/texture_03.tres" id="1_3qwp6"]
-[ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactable.gd" id="1_qtoqt"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_61fh2"]
-[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/behaviors/behavior_manipulatable.gd" id="2_rf0xg"]
+[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/manipulatable.gd" id="2_rf0xg"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="3_kygri"]
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_qtoqt"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="4_rf0xg"]
@@ -721,23 +720,14 @@ positions = PackedVector3Array(-0.7972267, 0, -0.79722667, -0.7972267, 0.0625, -
 faces = Array[ExtResource("3_qtoqt")]([SubResource("Resource_rf0xg"), SubResource("Resource_kygri"), SubResource("Resource_p61ga"), SubResource("Resource_b3b1o"), SubResource("Resource_gtphv"), SubResource("Resource_qtche"), SubResource("Resource_uyv84"), SubResource("Resource_q1w25"), SubResource("Resource_mpu8c"), SubResource("Resource_wxyfx"), SubResource("Resource_55ee8"), SubResource("Resource_eqpq7"), SubResource("Resource_td3cd"), SubResource("Resource_k1bpw"), SubResource("Resource_6j0pv"), SubResource("Resource_i3vwd"), SubResource("Resource_yx1s1"), SubResource("Resource_wiayc"), SubResource("Resource_xyygi"), SubResource("Resource_2hy6m"), SubResource("Resource_c3wtn"), SubResource("Resource_derbd"), SubResource("Resource_pungt"), SubResource("Resource_8m677"), SubResource("Resource_tpblr"), SubResource("Resource_k1whl"), SubResource("Resource_cmspm"), SubResource("Resource_sj5x7"), SubResource("Resource_2glxt"), SubResource("Resource_sus6o"), SubResource("Resource_1tnww"), SubResource("Resource_1piux"), SubResource("Resource_kyr4e"), SubResource("Resource_nabah"), SubResource("Resource_bj7m0"), SubResource("Resource_6mvtg"), SubResource("Resource_jte4y"), SubResource("Resource_13er0"), SubResource("Resource_pu1s8"), SubResource("Resource_dw3xu"), SubResource("Resource_88bae"), SubResource("Resource_sj802"), SubResource("Resource_s83qw"), SubResource("Resource_12gw5"), SubResource("Resource_o6l7t"), SubResource("Resource_0x8u0"), SubResource("Resource_1rj6p"), SubResource("Resource_cab2u"), SubResource("Resource_uvw3m"), SubResource("Resource_r0qfb"), SubResource("Resource_pm7e5"), SubResource("Resource_kycxn"), SubResource("Resource_2oijt"), SubResource("Resource_2jc7o"), SubResource("Resource_veug7"), SubResource("Resource_hls72"), SubResource("Resource_emooh"), SubResource("Resource_yu28c"), SubResource("Resource_le32g"), SubResource("Resource_p1s1o"), SubResource("Resource_3wqgq"), SubResource("Resource_s1xfw"), SubResource("Resource_yf7eg"), SubResource("Resource_55qsb"), SubResource("Resource_sqgqt"), SubResource("Resource_nnt3s"), SubResource("Resource_x01h7"), SubResource("Resource_jqxhy"), SubResource("Resource_v2pb6"), SubResource("Resource_42wkq"), SubResource("Resource_0twrt"), SubResource("Resource_u1mea"), SubResource("Resource_gh1tq"), SubResource("Resource_5krkg"), SubResource("Resource_4yie2"), SubResource("Resource_vlxf6"), SubResource("Resource_y70mc"), SubResource("Resource_2gnvc"), SubResource("Resource_ntbco"), SubResource("Resource_f77c8"), SubResource("Resource_n3h2e"), SubResource("Resource_5vbny"), SubResource("Resource_gerwq"), SubResource("Resource_y2icd"), SubResource("Resource_in3l2"), SubResource("Resource_pd6r6"), SubResource("Resource_cuir5"), SubResource("Resource_hai4p"), SubResource("Resource_4vank"), SubResource("Resource_ploh8"), SubResource("Resource_6oftu"), SubResource("Resource_wcq1l"), SubResource("Resource_li6pp"), SubResource("Resource_7bmg7"), SubResource("Resource_duppv"), SubResource("Resource_0617c"), SubResource("Resource_fvpku"), SubResource("Resource_a5js2"), SubResource("Resource_3gg6w"), SubResource("Resource_vduhg"), SubResource("Resource_efyub"), SubResource("Resource_2tiht"), SubResource("Resource_q2y5d")])
 material_slots = Array[Material]([ExtResource("4_rf0xg")])
 
-[node name="crank_wheel" type="Node3D" unique_id=1998851515 node_paths=PackedStringArray("timer", "scripts")]
+[node name="crank_wheel" type="Node3D" unique_id=1998851515 node_paths=PackedStringArray("moving_body", "joint")]
 transform = Transform3D(0.16, 0, 0, 0, 0.16, 0, 0, 0, 0.16, 0, 0, 0)
-script = ExtResource("1_qtoqt")
-timer = NodePath("Timer")
+script = ExtResource("2_rf0xg")
+moving_body = NodePath("wheel")
+joint = NodePath("hinge")
+continuousRotations = 3
 behavior = 2
 grabs_mouse = true
-scripts = [NodePath("behavior")]
-
-[node name="behavior" type="Node" parent="." unique_id=1931593786 node_paths=PackedStringArray("root", "moving_body", "joint")]
-script = ExtResource("2_rf0xg")
-root = NodePath("..")
-moving_body = NodePath("../wheel")
-joint = NodePath("../hinge")
-continuousRotations = 3
-continuousClockwise = false
-
-[node name="Timer" type="Timer" parent="." unique_id=667192763]
 
 [node name="wheel" type="RigidBody3D" parent="." unique_id=533957296]
 mass = 30.0

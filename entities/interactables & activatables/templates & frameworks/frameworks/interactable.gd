@@ -5,7 +5,6 @@ class_name Interactable
 signal interacted(is_press:bool,player:Node,interact_point:Vector3)
 
 @export var targets:Array[Node]
-@export var timer:Timer
 @export var duration:float = 0.10
 @export var behavior:BEHAVIOR = BEHAVIOR.PRESS:
 	set(value):
@@ -19,11 +18,21 @@ signal interacted(is_press:bool,player:Node,interact_point:Vector3)
 			behavior = BEHAVIOR.HOLD
 enum BEHAVIOR {PRESS,TOGGLE,HOLD}
 
+var timer:Timer
 var who_is_responsible:Node = null
 var interaction_point:Vector3 = Vector3.ZERO
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	super._ready()
+	if timer == null:
+		timer = Timer.new()
+		timer.name = "InteractionTimer"
+		add_child(timer)
+	timer.one_shot = true
+	if not timer.timeout.is_connected(_on_timeout):
+		timer.timeout.connect(_on_timeout)
 	interacted.connect(_onInteract)
 	return
 

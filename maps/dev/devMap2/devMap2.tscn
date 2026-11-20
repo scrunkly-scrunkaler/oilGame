@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://ci5sacg76savn" path="res://entities/players/player/player.tscn" id="1_28pbd"]
 [ext_resource type="Texture2D" uid="uid://b878kisd2gu03" path="res://assets/textures/skyboxes/kloofendal_48d_partly_cloudy_puresky_1k.hdr" id="2_110bv"]
 [ext_resource type="Material" uid="uid://cgk4glwmc4vk2" path="res://addons/terrain_3d/extras/shaders/M_ocean.tres" id="3_110bv"]
+[ext_resource type="PackedScene" uid="uid://djc2eww2wvhi8" path="res://entities/interactables & activatables/manipulatables/dev/amnesia_door/amnesia_door.tscn" id="4_ewxlg"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_ae2x8"]
 panorama = ExtResource("2_110bv")
@@ -75,3 +76,6 @@ ocean_material = ExtResource("3_110bv")
 show_checkered = true
 top_level = true
 metadata/_edit_lock_ = true
+
+[node name="amnesia_door" parent="." unique_id=537649467 instance=ExtResource("4_ewxlg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9376812, 10.674391, -0.5339489)

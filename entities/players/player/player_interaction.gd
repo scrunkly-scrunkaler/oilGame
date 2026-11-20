@@ -77,6 +77,8 @@ func _find_interactable(collider: Object) -> Interactable:
 	return null
 
 func _find_manipulatable(interactable:Interactable) -> Manipulatable:
+	if interactable is Manipulatable:
+		return interactable
 	for child in interactable.get_children():
 		if child is Manipulatable:
 			return child
