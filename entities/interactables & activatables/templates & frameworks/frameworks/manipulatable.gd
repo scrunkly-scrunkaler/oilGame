@@ -1,6 +1,10 @@
 @tool
 extends Interactable
 class_name Manipulatable
+## "Manipulatables" are a special sect of Interactables that can be physically moved when interacted with. 
+## Think doors, levers, dials, cranks, joysticks, drawers, sliding doors... pretty much whatever.
+## Manipulatables produce an analog signal that can act as the controls for analog activatables, like the position of a 
+## gantry crane, or the throttle of a vehicle.
 
 enum MOTION_TYPE {
 	ROTATION_ONEAXIS,		# doors, levers, dials, wheels, cranks, etc
@@ -27,7 +31,7 @@ enum MOTION_TYPE {
 @export var hard_snap:bool = false				# should the manipulatable lock it's position upon reaching a snap-point?
 @export var hard_snap_threshold:float = 1		# how far can a manipulatable travel when locked into a position?
 @export var soft_snap:bool = false				# should the manipulatable gravitate towards nearby snap-points?
-@export var soft_snap_threshold:float = 10		# how far from a snap-point before it begins gravitating towards it?
+@export var soft_snap_threshold:float = 10		# how far from a snap-point before it begins gravitating towards it? (angular -> degrees, linear -> meters)
 @export var soft_snap_strength:int = 3			# how strong should the gravitational force be?
 @export var soft_snap_while_held:bool = false	# should the manipulatable gravitate even while the player is actively interacting with it?
 
@@ -111,9 +115,17 @@ func _physics_process(delta: float) -> void:
 	_update_travel_position()
 	if snapping and snap_points > 0:
 		_snapping_handler()
+	_update_analog_output()
 	return
 
 ### HELPER FUNCTIONS ###
+
+func _update_analog_output() -> void: # overwriting from Interactable to support fully analog output from manipulatables.
+	if travel_position is float:
+		analog_output = snapped(clamp(travel_position,0,1),0.01)
+	elif travel_position is Vector2:
+		analog_output = travel_position.snapped(Vector2(0.01,0.01)).clamp(Vector2(0,0),Vector2(1,1))
+	return
 
 func _update_travel_position() -> void:
 	## the "travel position" is the coefficient of the manipulatable's travel along it's travel breadth. So a value of 0 represents
@@ -462,11 +474,14 @@ func _whileHeld(player:Node,interactable:Interactable,interact_point:Vector3,mou
 				moving_body.apply_central_impulse(force)
 	return
 
+func _initialize_state() -> void: # overwritten from Interactable because manipulatables cannot start inverted.
+	_update_travel_position()
+	_update_analog_output()
+	return
+
 #########################################################################################################################################
 ### CALLABLES ###
 #########################################################################################################################################
 
 func get_grab_point_world() -> Vector3:
 	return moving_body.to_global(grab_point_local)
-
-### HELPER FUNCTIONS ###

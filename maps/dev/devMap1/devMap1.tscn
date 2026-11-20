@@ -20,13 +20,14 @@
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Blue/texture_09.tres" id="18_146m7"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_02.tres" id="19_quviq"]
 [ext_resource type="PackedScene" uid="uid://ciusg3nel3nix" path="res://entities/interactables & activatables/interactables/dev/button/button.tscn" id="21_ebylb"]
-[ext_resource type="PackedScene" uid="uid://do8eyls5f70ar" path="res://entities/interactables & activatables/activatables/monitor/monitor.tscn" id="21_ya0ut"]
+[ext_resource type="PackedScene" uid="uid://do8eyls5f70ar" path="res://entities/interactables & activatables/activatables/dev/binary/monitor/monitor.tscn" id="21_ya0ut"]
 [ext_resource type="PackedScene" uid="uid://djc2eww2wvhi8" path="res://entities/interactables & activatables/manipulatables/dev/amnesia_door/amnesia_door.tscn" id="22_ebylb"]
 [ext_resource type="Script" uid="uid://c8kiywitdqco8" path="res://maps/dev/devMap1/unflip_gravity.gd" id="23_p2uyt"]
 [ext_resource type="Script" uid="uid://crkcfarcu3lbd" path="res://maps/dev/devMap1/flip_gravity.gd" id="24_87t5j"]
 [ext_resource type="PackedScene" uid="uid://ckkgva3hvti1f" path="res://entities/interactables & activatables/manipulatables/dev/analog_lever/analog_lever.tscn" id="25_87t5j"]
 [ext_resource type="PackedScene" uid="uid://lefmk0m6psty" path="res://entities/interactables & activatables/manipulatables/dev/crank_wheel/crank_wheel.tscn" id="26_2s02k"]
 [ext_resource type="PackedScene" uid="uid://c0vkqja23hw3i" path="res://entities/interactables & activatables/manipulatables/dev/joystick/joystick.tscn" id="27_6t77e"]
+[ext_resource type="PackedScene" uid="uid://d12q0p3kbqw46" path="res://entities/interactables & activatables/activatables/dev/analog/text_display/text_display.tscn" id="27_rpqdk"]
 [ext_resource type="PackedScene" uid="uid://35wfd72hnx1m" path="res://entities/interactables & activatables/manipulatables/dev/drawers/drawers.tscn" id="28_k5mu5"]
 [ext_resource type="PackedScene" uid="uid://q77kh5mwxwsw" path="res://entities/interactables & activatables/interactables/dev/small_button/small_button.tscn" id="29_fjmg7"]
 
@@ -49819,7 +49820,7 @@ positions = PackedVector3Array(-0.25, 0, -0.25, 0.25, 0, -0.25, 0.25, 0, 0.25, -
 faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_jarsi"), SubResource("Resource_gfmlx"), SubResource("Resource_cebqx"), SubResource("Resource_xe08y"), SubResource("Resource_yutyc"), SubResource("Resource_aisit")])
 material_slots = Array[Material]([ExtResource("9_bvr4c")])
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_neghy"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_xaypi"]
 lightmap_size_hint = Vector2i(26, 22)
 _surfaces = [{
 "aabb": AABB(-0.25, 0, -0.25, 0.5, 1.25, 0.5),
@@ -49835,7 +49836,7 @@ _surfaces = [{
 }]
 metadata/ub_uv2_texel = 0.2
 metadata/ub_uv2_scale = Vector3(1, 1, 1)
-metadata/ub_compile_hash = 3304523670
+metadata/ub_compile_hash = 4293904292
 
 [sub_resource type="Resource" id="Resource_fgpls"]
 script = ExtResource("3_3bwdb")
@@ -49877,7 +49878,7 @@ color_corners = PackedColorArray()
 script = ExtResource("4_v5evi")
 positions = PackedVector3Array(-0.25, 0, -0.25, 0.25, 0, -0.25, 0.25, 0, 0.25, -0.25, 0, 0.25, -0.25, 1.25, -0.25, 0.25, 1.25, -0.25, 0.25, 1.25, 0.25, -0.25, 1.25, 0.25)
 faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_fgpls"), SubResource("Resource_ukvnv"), SubResource("Resource_88bb4"), SubResource("Resource_plddw"), SubResource("Resource_ac7h2"), SubResource("Resource_md3te")])
-material_slots = Array[Material]([ExtResource("9_bvr4c")])
+material_slots = Array[Material]([ExtResource("9_bvr4c"), ExtResource("1_k3k3p")])
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_rpqdk"]
 lightmap_size_hint = Vector2i(110, 78)
@@ -50537,6 +50538,330 @@ positions = PackedVector3Array(-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0
 faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_5db6x"), SubResource("Resource_5to6f"), SubResource("Resource_r7xbw"), SubResource("Resource_e0ceh"), SubResource("Resource_opamm"), SubResource("Resource_0a6xa")])
 material_slots = Array[Material]([ExtResource("1_k3k3p")])
 
+[sub_resource type="ArrayMesh" id="ArrayMesh_ytr28"]
+lightmap_size_hint = Vector2i(54, 54)
+_surfaces = [{
+"aabb": AABB(-0.25, 0, -5, 0.5, 2.5, 10),
+"attribute_data": PackedByteArray("/////wAAgD4AAKBAAABAPya0Fzz/////AACAvgAAoEAmtFc/JrQXPP////8AAIC+AACgwCa0Vz8voX0//////wAAgD4AAKDAAABAPy+hfT//////AACAvgAAoED3Eho/L6F9P/////8AAIC+AACgwPcSGj8mtBc8/////wAAgD4AAKDAHMcxPya0Fzz/////AACAPgAAoEAcxzE/L6F9P/////8AAIA+AAAgwC+hfT8T2gs//////wAAgD4AAAAAL6F9P8dxnD7/////AACAvgAAAAAJ7WU/x3GcPv////8AAIC+AAAgwAntZT8T2gs//////wAAgD4AACDAL6F9PwAAgD7/////AACAPgAAAAAvoX0/JrQXPP////8AAIC+AAAAAAntZT8mtBc8/////wAAgL4AACDACe1lPwAAgD7/////AACgQAAAIMAmtBc8JrQXPP////8AAKBAAAAAAAAAgD4mtBc8/////wAAoMAAAAAAAACAPi+hfT//////AACgwAAAIMAmtBc8L6F9P/////8AAKBAAAAAABPaCz8voX0//////wAAoMAAAAAAE9oLPya0Fzz/////AACgwAAAIMDHcZw+JrQXPP////8AAKBAAAAgwMdxnD4voX0/"),
+"format": 34359742527,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
+"material": ExtResource("9_bvr4c"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AACAPgAAAAAAAKDAAACAvgAAAAAAAKDAAACAvgAAAAAAAKBAAACAPgAAAAAAAKBAAACAvgAAIEAAAKBAAACAvgAAIEAAAKDAAACAPgAAIEAAAKDAAACAPgAAIEAAAKBAAACAvgAAIEAAAKDAAACAvgAAAAAAAKDAAACAPgAAAAAAAKDAAACAPgAAIEAAAKDAAACAPgAAIEAAAKBAAACAPgAAAAAAAKBAAACAvgAAAAAAAKBAAACAvgAAIEAAAKBAAACAPgAAIEAAAKDAAACAPgAAAAAAAKDAAACAPgAAAAAAAKBAAACAPgAAIEAAAKBAAACAvgAAAAAAAKBAAACAvgAAAAAAAKDAAACAvgAAIEAAAKDAAACAvgAAIEAAAKBAAIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
+}]
+metadata/ub_uv2_texel = 0.2
+metadata/ub_uv2_scale = Vector3(1, 1, 1)
+metadata/ub_compile_hash = 449489995
+
+[sub_resource type="Resource" id="Resource_laq66"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 3, 2, 1)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_cq7gc"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(4, 5, 6, 7)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_4cd65"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 1, 5, 4)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_772bo"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(2, 3, 7, 6)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_cvrfk"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(1, 2, 6, 5)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_j18tf"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 4, 7, 3)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_hcyj5"]
+script = ExtResource("4_v5evi")
+positions = PackedVector3Array(-0.25, 0, -5, 0.25, 0, -5, 0.25, 0, 5, -0.25, 0, 5, -0.25, 2.5, -5, 0.25, 2.5, -5, 0.25, 2.5, 5, -0.25, 2.5, 5)
+faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_laq66"), SubResource("Resource_cq7gc"), SubResource("Resource_4cd65"), SubResource("Resource_772bo"), SubResource("Resource_cvrfk"), SubResource("Resource_j18tf")])
+material_slots = Array[Material]([ExtResource("1_k3k3p"), ExtResource("9_bvr4c")])
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_mqqjd"]
+lightmap_size_hint = Vector2i(54, 54)
+_surfaces = [{
+"aabb": AABB(-0.25, 0, -5, 0.5, 2.5, 10),
+"attribute_data": PackedByteArray("/////wAAgD4AAKBAAABAPya0Fzz/////AACAvgAAoEAmtFc/JrQXPP////8AAIC+AACgwCa0Vz8voX0//////wAAgD4AAKDAAABAPy+hfT//////AACAvgAAoED3Eho/L6F9P/////8AAIC+AACgwPcSGj8mtBc8/////wAAgD4AAKDAHMcxPya0Fzz/////AACAPgAAoEAcxzE/L6F9P/////8AAIA+AAAgwC+hfT8T2gs//////wAAgD4AAAAAL6F9P8dxnD7/////AACAvgAAAAAJ7WU/x3GcPv////8AAIC+AAAgwAntZT8T2gs//////wAAgD4AACDAL6F9PwAAgD7/////AACAPgAAAAAvoX0/JrQXPP////8AAIC+AAAAAAntZT8mtBc8/////wAAgL4AACDACe1lPwAAgD7/////AACgQAAAIMAmtBc8JrQXPP////8AAKBAAAAAAAAAgD4mtBc8/////wAAoMAAAAAAAACAPi+hfT//////AACgwAAAIMAmtBc8L6F9P/////8AAKBAAAAAABPaCz8voX0//////wAAoMAAAAAAE9oLPya0Fzz/////AACgwAAAIMDHcZw+JrQXPP////8AAKBAAAAgwMdxnD4voX0/"),
+"format": 34359742527,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
+"material": ExtResource("9_bvr4c"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AACAPgAAAAAAAKDAAACAvgAAAAAAAKDAAACAvgAAAAAAAKBAAACAPgAAAAAAAKBAAACAvgAAIEAAAKBAAACAvgAAIEAAAKDAAACAPgAAIEAAAKDAAACAPgAAIEAAAKBAAACAvgAAIEAAAKDAAACAvgAAAAAAAKDAAACAPgAAAAAAAKDAAACAPgAAIEAAAKDAAACAPgAAIEAAAKBAAACAPgAAAAAAAKBAAACAvgAAAAAAAKBAAACAvgAAIEAAAKBAAACAPgAAIEAAAKDAAACAPgAAAAAAAKDAAACAPgAAAAAAAKBAAACAPgAAIEAAAKBAAACAvgAAAAAAAKBAAACAvgAAAAAAAKDAAACAvgAAIEAAAKDAAACAvgAAIEAAAKBAAIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
+}]
+metadata/ub_uv2_texel = 0.2
+metadata/ub_uv2_scale = Vector3(1, 1, 1)
+metadata/ub_compile_hash = 449489995
+
+[sub_resource type="Resource" id="Resource_20fjk"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 3, 2, 1)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_j6342"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(4, 5, 6, 7)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_an7xs"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 1, 5, 4)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_juv0c"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(2, 3, 7, 6)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_1oawi"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(1, 2, 6, 5)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_xw754"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 4, 7, 3)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_f20bs"]
+script = ExtResource("4_v5evi")
+positions = PackedVector3Array(-0.25, 0, -5, 0.25, 0, -5, 0.25, 0, 5, -0.25, 0, 5, -0.25, 2.5, -5, 0.25, 2.5, -5, 0.25, 2.5, 5, -0.25, 2.5, 5)
+faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_20fjk"), SubResource("Resource_j6342"), SubResource("Resource_an7xs"), SubResource("Resource_juv0c"), SubResource("Resource_1oawi"), SubResource("Resource_xw754")])
+material_slots = Array[Material]([ExtResource("1_k3k3p"), ExtResource("9_bvr4c")])
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_6f7uc"]
+lightmap_size_hint = Vector2i(54, 54)
+_surfaces = [{
+"aabb": AABB(-0.25, 0, -5, 0.5, 2.5, 10),
+"attribute_data": PackedByteArray("/////wAAgD4AAKBAAABAPya0Fzz/////AACAvgAAoEAmtFc/JrQXPP////8AAIC+AACgwCa0Vz8voX0//////wAAgD4AAKDAAABAPy+hfT//////AACAvgAAoED3Eho/L6F9P/////8AAIC+AACgwPcSGj8mtBc8/////wAAgD4AAKDAHMcxPya0Fzz/////AACAPgAAoEAcxzE/L6F9P/////8AAIA+AAAgwC+hfT8T2gs//////wAAgD4AAAAAL6F9P8dxnD7/////AACAvgAAAAAJ7WU/x3GcPv////8AAIC+AAAgwAntZT8T2gs//////wAAgD4AACDAL6F9PwAAgD7/////AACAPgAAAAAvoX0/JrQXPP////8AAIC+AAAAAAntZT8mtBc8/////wAAgL4AACDACe1lPwAAgD7/////AACgQAAAIMAmtBc8JrQXPP////8AAKBAAAAAAAAAgD4mtBc8/////wAAoMAAAAAAAACAPi+hfT//////AACgwAAAIMAmtBc8L6F9P/////8AAKBAAAAAABPaCz8voX0//////wAAoMAAAAAAE9oLPya0Fzz/////AACgwAAAIMDHcZw+JrQXPP////8AAKBAAAAgwMdxnD4voX0/"),
+"format": 34359742527,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
+"material": ExtResource("9_bvr4c"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AACAPgAAAAAAAKDAAACAvgAAAAAAAKDAAACAvgAAAAAAAKBAAACAPgAAAAAAAKBAAACAvgAAIEAAAKBAAACAvgAAIEAAAKDAAACAPgAAIEAAAKDAAACAPgAAIEAAAKBAAACAvgAAIEAAAKDAAACAvgAAAAAAAKDAAACAPgAAAAAAAKDAAACAPgAAIEAAAKDAAACAPgAAIEAAAKBAAACAPgAAAAAAAKBAAACAvgAAAAAAAKBAAACAvgAAIEAAAKBAAACAPgAAIEAAAKDAAACAPgAAAAAAAKDAAACAPgAAAAAAAKBAAACAPgAAIEAAAKBAAACAvgAAAAAAAKBAAACAvgAAAAAAAKDAAACAvgAAIEAAAKDAAACAvgAAIEAAAKBAAIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
+}]
+metadata/ub_uv2_texel = 0.2
+metadata/ub_uv2_scale = Vector3(1, 1, 1)
+metadata/ub_compile_hash = 449489995
+
+[sub_resource type="Resource" id="Resource_wd5b6"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 3, 2, 1)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_gok7s"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(4, 5, 6, 7)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_rpo0y"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 1, 5, 4)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_v6tuh"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(2, 3, 7, 6)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_8w0j4"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(1, 2, 6, 5)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_xnd5g"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 4, 7, 3)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_x4fq7"]
+script = ExtResource("4_v5evi")
+positions = PackedVector3Array(-0.25, 0, -5, 0.25, 0, -5, 0.25, 0, 5, -0.25, 0, 5, -0.25, 2.5, -5, 0.25, 2.5, -5, 0.25, 2.5, 5, -0.25, 2.5, 5)
+faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_wd5b6"), SubResource("Resource_gok7s"), SubResource("Resource_rpo0y"), SubResource("Resource_v6tuh"), SubResource("Resource_8w0j4"), SubResource("Resource_xnd5g")])
+material_slots = Array[Material]([ExtResource("1_k3k3p"), ExtResource("9_bvr4c")])
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_vsxbn"]
+lightmap_size_hint = Vector2i(22, 14)
+_surfaces = [{
+"aabb": AABB(-0.5, 0, -0.5, 1, 0.75037575, 1),
+"attribute_data": PackedByteArray("/////wAAAD8AAAA/AABAP7dtGz//////AAAAvwAAAD+MLno/t20bP/////8AAAC/AAAAv4wuej9u23Y//////wAAAD8AAAC/AABAP27bdj//////AAAAvwAAAD+MLro8kiTJPv////8AAAC/AAAAv4wuujwlSRI9/////wAAAD8AAAC/AACAPiVJEj3/////AAAAPwAAAD8AAIA+kiTJPv////8AAAA/oBhAv4wuej+SJMk+/////wAAAD8AAAAAAABAP5IkyT7/////AAAAvwAAAAAAAEA/JUkSPf////8AAAC/oBhAv4wuej8lSRI9/////wAAAD+gGEC/AACAPm7bdj//////AAAAPwAAAACMLro8btt2P/////8AAAC/AAAAAIwuujy3bRs//////wAAAL+gGEC/AACAPrdtGz//////AAAAP6AYQL900cU+JUkSPf////8AAAA/AAAAAEYXHT8lSRI9/////wAAAL8AAAAARhcdP5IkyT7/////AAAAv6AYQL900cU+kiTJPv////8AAAA/AAAAAEYXHT9u23Y//////wAAAL8AAAAAdNHFPm7bdj//////AAAAv6AYQL900cU+t20bP/////8AAAA/oBhAv0YXHT+3bRs/"),
+"format": 34359742527,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
+"material": ExtResource("1_k3k3p"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AAAAPwAAAAAAAAC/AAAAvwAAAAAAAAC/AAAAvwAAAAAAAAA/AAAAPwAAAAAAAAA/AAAAv6AYQD8AAAA/AAAAv6AYQD8AAAC/AAAAP6AYQD8AAAC/AAAAP6AYQD8AAAA/AAAAv6AYQD8AAAC/AAAAvwAAAAAAAAC/AAAAPwAAAAAAAAC/AAAAP6AYQD8AAAC/AAAAP6AYQD8AAAA/AAAAPwAAAAAAAAA/AAAAvwAAAAAAAAA/AAAAv6AYQD8AAAA/AAAAP6AYQD8AAAC/AAAAPwAAAAAAAAC/AAAAPwAAAAAAAAA/AAAAP6AYQD8AAAA/AAAAvwAAAAAAAAA/AAAAvwAAAAAAAAC/AAAAv6AYQD8AAAC/AAAAv6AYQD8AAAA/AIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
+}]
+metadata/ub_uv2_texel = 0.2
+metadata/ub_uv2_scale = Vector3(1, 1, 1)
+metadata/ub_compile_hash = 1683341279
+
+[sub_resource type="Resource" id="Resource_5d284"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 3, 2, 1)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_xpccx"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(4, 5, 6, 7)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_cba17"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 1, 5, 4)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_4soxn"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(2, 3, 7, 6)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_6ilfm"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(1, 2, 6, 5)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_a57yi"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 4, 7, 3)
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_j0xou"]
+script = ExtResource("4_v5evi")
+positions = PackedVector3Array(-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0, 0.5, -0.5, 0.75037575, -0.5, 0.5, 0.75037575, -0.5, 0.5, 0.75037575, 0.5, -0.5, 0.75037575, 0.5)
+faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_5d284"), SubResource("Resource_xpccx"), SubResource("Resource_cba17"), SubResource("Resource_4soxn"), SubResource("Resource_6ilfm"), SubResource("Resource_a57yi")])
+material_slots = Array[Material]([ExtResource("1_k3k3p")])
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_uxkyk"]
+lightmap_size_hint = Vector2i(22, 14)
+_surfaces = [{
+"aabb": AABB(-0.25, 0, -0.25, 0.5, 1, 0.5),
+"attribute_data": PackedByteArray("/////wAAgD4AAIA+AABAP7dtGz//////AACAvgAAgD6MLno/t20bP/////8AAIC+AACAvowuej9u23Y//////wAAgD4AAIC+AABAP27bdj//////AACAvgAAgD6MLro8kiTJPv////8AAIC+AACAvowuujwlSRI9/////wAAgD4AAIC+AACAPiVJEj3/////AACAPgAAgD4AAIA+kiTJPv////8AAIA+AACAv4wuej+SJMk+/////wAAgD4AAAAAAABAP5IkyT7/////AACAvgAAAAAAAEA/JUkSPf////8AAIC+AACAv4wuej8lSRI9/////wAAgD4AAIC/AACAPm7bdj//////AACAPgAAAACMLro8btt2P/////8AAIC+AAAAAIwuujy3bRs//////wAAgL4AAIC/AACAPrdtGz//////AACAPgAAgL900cU+JUkSPf////8AAIA+AAAAAEYXHT8lSRI9/////wAAgL4AAAAARhcdP5IkyT7/////AACAvgAAgL900cU+kiTJPv////8AAIA+AAAAAEYXHT9u23Y//////wAAgL4AAAAAdNHFPm7bdj//////AACAvgAAgL900cU+t20bP/////8AAIA+AACAv0YXHT+3bRs/"),
+"format": 34359742527,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQA"),
+"material": ExtResource("9_bvr4c"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("AACAPgAAAAAAAIC+AACAvgAAAAAAAIC+AACAvgAAAAAAAIA+AACAPgAAAAAAAIA+AACAvgAAgD8AAIA+AACAvgAAgD8AAIC+AACAPgAAgD8AAIC+AACAPgAAgD8AAIA+AACAvgAAgD8AAIC+AACAvgAAAAAAAIC+AACAPgAAAAAAAIC+AACAPgAAgD8AAIC+AACAPgAAgD8AAIA+AACAPgAAAAAAAIA+AACAvgAAAAAAAIA+AACAvgAAgD8AAIA+AACAPgAAgD8AAIC+AACAPgAAAAAAAIC+AACAPgAAAAAAAIA+AACAPgAAgD8AAIA+AACAvgAAAAAAAIA+AACAvgAAAAAAAIC+AACAvgAAgD8AAIC+AACAvgAAgD8AAIA+AIAAAP///78AgAAA////vwCAAAD///+/AIAAAP///78AgP//////vwCA//////+/AID//////78AgP//////v/////8AAP+//////wAA/7//////AAD/v/////8AAP+//3//f////7//f/9/////v/9//3////+//3//f////7///wCA////////AID///////8AgP///////wCA/////wAAAID/f/+/AAAAgP9//78AAACA/3//vwAAAID/f/+/")
+}]
+metadata/ub_uv2_texel = 0.2
+metadata/ub_uv2_scale = Vector3(1, 1, 1)
+metadata/ub_compile_hash = 3191267595
+
+[sub_resource type="Resource" id="Resource_i18xv"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 3, 2, 1)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_5v3u6"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(4, 5, 6, 7)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_y10eh"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 1, 5, 4)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_c6bkw"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(2, 3, 7, 6)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_72pyi"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(1, 2, 6, 5)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_jowjr"]
+script = ExtResource("3_3bwdb")
+vertices = PackedInt32Array(0, 4, 7, 3)
+material_index = 1
+uv_coords = PackedVector2Array()
+color_corners = PackedColorArray()
+
+[sub_resource type="Resource" id="Resource_v6ybi"]
+script = ExtResource("4_v5evi")
+positions = PackedVector3Array(-0.25, 0, -0.25, 0.25, 0, -0.25, 0.25, 0, 0.25, -0.25, 0, 0.25, -0.25, 1, -0.25, 0.25, 1, -0.25, 0.25, 1, 0.25, -0.25, 1, 0.25)
+faces = Array[ExtResource("3_3bwdb")]([SubResource("Resource_i18xv"), SubResource("Resource_5v3u6"), SubResource("Resource_y10eh"), SubResource("Resource_c6bkw"), SubResource("Resource_72pyi"), SubResource("Resource_jowjr")])
+material_slots = Array[Material]([ExtResource("1_k3k3p"), ExtResource("9_bvr4c")])
+
 [node name="Origin" type="Node3D" unique_id=216392848]
 
 [node name="player" parent="." unique_id=909067725 instance=ExtResource("1_5t2mu")]
@@ -51037,57 +51362,57 @@ mesh_data = SubResource("Resource_r3f4o")
 collision_mode = 1
 
 [node name="UBCube39" type="MeshInstance3D" parent="map geometry" unique_id=2018946316]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.25, 0, 18.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.724998, 20, 21.249994)
 mesh = SubResource("ArrayMesh_p2uyt")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_dwsna")
 collision_mode = 1
 
 [node name="UBCube40" type="MeshInstance3D" parent="map geometry" unique_id=158105974]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.75, 0, 18.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.724998, 20, 22.749994)
 mesh = SubResource("ArrayMesh_87t5j")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_spida")
 collision_mode = 1
 
 [node name="UBCube41" type="MeshInstance3D" parent="map geometry" unique_id=881487434]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.25, 0, 18.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.724998, 20, 24.249994)
 mesh = SubResource("ArrayMesh_v2tta")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_4bkaa")
 collision_mode = 1
 
 [node name="UBCube42" type="MeshInstance3D" parent="map geometry" unique_id=936275753]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 0, 17.5)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -26.974998, 20, 25.749994)
 mesh = SubResource("ArrayMesh_2s02k")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_i5o75")
 collision_mode = 1
 
 [node name="UBCube43" type="MeshInstance3D" parent="map geometry" unique_id=1054316381]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.75, 0, 18.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.724998, 20, 25.749994)
 mesh = SubResource("ArrayMesh_5fuyg")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_suu3n")
 collision_mode = 1
 
 [node name="UBCube44" type="MeshInstance3D" parent="map geometry" unique_id=697820566]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 0, 18.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.724998, 20, 27.249994)
 mesh = SubResource("ArrayMesh_6t77e")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_s80dt")
 collision_mode = 1
 
 [node name="UBCube45" type="MeshInstance3D" parent="map geometry" unique_id=1354121633]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 18.25)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.724998, 20, 27.999994)
 mesh = SubResource("ArrayMesh_q12f1")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_wfa3q")
 collision_mode = 1
 
 [node name="UBCube46" type="MeshInstance3D" parent="map geometry" unique_id=1990788394]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.75, 0, 18.25)
-mesh = SubResource("ArrayMesh_neghy")
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -27.724998, 20, 28.749994)
+mesh = SubResource("ArrayMesh_xaypi")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_i8cuh")
 collision_mode = 1
@@ -51121,17 +51446,52 @@ mesh_data = SubResource("Resource_cue12")
 collision_mode = 1
 
 [node name="UBCube47" type="MeshInstance3D" parent="map geometry" unique_id=1517375154]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.3, 0, 23.25)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 29.250008, 20.000002, 26.73334)
 mesh = SubResource("ArrayMesh_k5mu5")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_d5tty")
 collision_mode = 1
 
 [node name="UBCube48" type="MeshInstance3D" parent="map geometry" unique_id=1586884827]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.25, 0, 25)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 27.300007, 20.000002, 24.98334)
 mesh = SubResource("ArrayMesh_qsyyc")
 script = ExtResource("2_fa11v")
 mesh_data = SubResource("Resource_6hxly")
+collision_mode = 1
+
+[node name="UBCube51" type="MeshInstance3D" parent="map geometry" unique_id=206271303]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 27.300007, 20.000002, 22.98334)
+mesh = SubResource("ArrayMesh_r0utu")
+script = ExtResource("2_fa11v")
+mesh_data = SubResource("Resource_1861l")
+collision_mode = 1
+
+[node name="UBCube52" type="MeshInstance3D" parent="map geometry" unique_id=1664601592]
+transform = Transform3D(1, -1.5799424e-07, 0, 1.5799424e-07, 1, 3.2827666e-07, -5.186582e-14, -3.2827666e-07, 1, -29.750004, 20.000002, 24.999994)
+mesh = SubResource("ArrayMesh_ytr28")
+script = ExtResource("2_fa11v")
+mesh_data = SubResource("Resource_hcyj5")
+collision_mode = 1
+
+[node name="UBCube53" type="MeshInstance3D" parent="map geometry" unique_id=1963869160]
+transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 29.75, 19.999624, 25)
+mesh = SubResource("ArrayMesh_mqqjd")
+script = ExtResource("2_fa11v")
+mesh_data = SubResource("Resource_f20bs")
+collision_mode = 1
+
+[node name="UBCube54" type="MeshInstance3D" parent="map geometry" unique_id=1160459223]
+transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 29.75, 19.999624, -25)
+mesh = SubResource("ArrayMesh_6f7uc")
+script = ExtResource("2_fa11v")
+mesh_data = SubResource("Resource_x4fq7")
+collision_mode = 1
+
+[node name="UBCube55" type="MeshInstance3D" parent="map geometry" unique_id=384089142]
+transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 28.25, 19.999624, -24.75)
+mesh = SubResource("ArrayMesh_vsxbn")
+script = ExtResource("2_fa11v")
+mesh_data = SubResource("Resource_j0xou")
 collision_mode = 1
 
 [node name="entities" type="Node" parent="." unique_id=1276828109]
@@ -51180,105 +51540,172 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 3
 [node name="TestPlatform4" parent="entities" unique_id=123866028 instance=ExtResource("14_platform")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.25, 25)
 
-[node name="button" parent="entities" unique_id=1651532447 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 21.25, 1.3000001, 18.25)
-targets = [NodePath("../monitor")]
+[node name="button" parent="entities" unique_id=1651532447 instance=ExtResource("21_ebylb")]
+transform = Transform3D(-8.742278e-09, 0, -0.2, 0, 0.2, 0, 0.2, 0, -8.742278e-09, -27.724998, 21.300001, 21.249994)
+analog_on = 0.0
 
-[node name="button2" parent="entities" unique_id=1059741714 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 22.75, 1.3000001, 18.25)
-targets = [NodePath("../monitor2")]
+[node name="button2" parent="entities" unique_id=1059741714 instance=ExtResource("21_ebylb")]
+transform = Transform3D(-8.742278e-09, 0, -0.2, 0, 0.2, 0, 0.2, 0, -8.742278e-09, -27.724998, 21.300001, 22.749994)
 behavior = 1
+analog_on = 0.0
 
-[node name="button3" parent="entities" unique_id=957827030 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 24.25, 1.3000001, 18.25)
-targets = [NodePath("../monitor3")]
+[node name="button3" parent="entities" unique_id=957827030 instance=ExtResource("21_ebylb")]
+transform = Transform3D(-8.742278e-09, 0, -0.2, 0, 0.2, 0, 0.2, 0, -8.742278e-09, -27.724998, 21.300001, 24.249994)
 behavior = 2
+analog_on = 0.0
 
-[node name="button4" parent="entities" unique_id=194848667 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 25.75, 1.3000001, 18.25)
-targets = [NodePath("../monitor4")]
+[node name="button4" parent="entities" unique_id=194848667 instance=ExtResource("21_ebylb")]
+transform = Transform3D(-8.742278e-09, 0, -0.2, 0, 0.2, 0, 0.2, 0, -8.742278e-09, -27.724998, 21.300001, 25.749994)
 behavior = 1
+analog_on = 0.0
 
-[node name="button5" parent="entities" unique_id=921521389 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 25.75, 1.3000001, 17.5)
-targets = [NodePath("../button4")]
+[node name="button5" parent="entities" unique_id=921521389 instance=ExtResource("21_ebylb")]
+transform = Transform3D(-8.742278e-09, 0, -0.2, 0, 0.2, 0, 0.2, 0, -8.742278e-09, -26.974998, 21.300001, 25.749994)
+analog_on = 0.0
 
-[node name="button6" parent="entities" unique_id=1840285376 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 27.25, 1.3000001, 18.25)
-targets = [NodePath("../monitor5")]
+[node name="button6" parent="entities" unique_id=1840285376 instance=ExtResource("21_ebylb")]
+transform = Transform3D(-8.742278e-09, 0, -0.2, 0, 0.2, 0, 0.2, 0, -8.742278e-09, -27.699999, 21.300001, 27.25)
 behavior = 2
+analog_on = 0.0
 
-[node name="button7" parent="entities" unique_id=1273884693 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 28, 1.3000001, 18.25)
-targets = [NodePath("../button6")]
+[node name="button7" parent="entities" unique_id=1273884693 instance=ExtResource("21_ebylb")]
+transform = Transform3D(-8.742278e-09, 0, -0.2, 0, 0.2, 0, 0.2, 0, -8.742278e-09, -27.724998, 21.300001, 27.999994)
 behavior = 2
+analog_on = 0.0
 
-[node name="button8" parent="entities" unique_id=1052343230 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
-transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 28.75, 1.3000001, 18.25)
-targets = [NodePath("../button7")]
+[node name="button8" parent="entities" unique_id=1052343230 instance=ExtResource("21_ebylb")]
+transform = Transform3D(-8.742278e-09, 0, -0.2, 0, 0.2, 0, 0.2, 0, -8.742278e-09, -27.724998, 21.300001, 28.749994)
 behavior = 2
+analog_on = 0.0
 
 [node name="monitor" parent="entities" unique_id=800234434 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 21.25, 1.75, 20.000002)
+transform = Transform3D(-2.1855694e-08, 0.5, -2.1855694e-08, 0, -2.1855694e-08, -0.5, -0.5, -2.1855694e-08, 9.553427e-16, -29.475, 21.75, 21.249994)
 
 [node name="monitor2" parent="entities" unique_id=804935870 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 22.75, 1.75, 20.000002)
+transform = Transform3D(-2.1855694e-08, 0.5, -2.1855694e-08, 0, -2.1855694e-08, -0.5, -0.5, -2.1855694e-08, 9.553427e-16, -29.475, 21.75, 22.749994)
 
 [node name="monitor3" parent="entities" unique_id=101346602 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 24.25, 1.75, 20.000002)
+transform = Transform3D(-2.1855694e-08, 0.5, -2.1855694e-08, 0, -2.1855694e-08, -0.5, -0.5, -2.1855694e-08, 9.553427e-16, -29.475, 21.75, 24.249994)
 
 [node name="monitor4" parent="entities" unique_id=1769912631 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 25.75, 1.75, 20.000002)
+transform = Transform3D(-2.1855694e-08, 0.5, -2.1855694e-08, 0, -2.1855694e-08, -0.5, -0.5, -2.1855694e-08, 9.553427e-16, -29.475, 21.75, 25.749994)
 
 [node name="monitor5" parent="entities" unique_id=1389909023 instance=ExtResource("21_ya0ut")]
-transform = Transform3D(-0.5, -4.371139e-08, 1.9106855e-15, 0, -2.1855694e-08, -0.5, 4.371139e-08, -0.5, 2.1855694e-08, 28, 1.75, 20.000002)
+transform = Transform3D(-2.1855694e-08, 0.5, -2.1855694e-08, 0, -2.1855694e-08, -0.5, -0.5, -2.1855694e-08, 9.553427e-16, -29.475, 21.75, 27.999994)
 
-[node name="button9" parent="entities" unique_id=1736016112 node_paths=PackedStringArray("scripts") instance=ExtResource("21_ebylb")]
+[node name="button9" parent="entities" unique_id=1736016112 instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 14.95, 1.3000001, 34.3)
-scripts = [NodePath("behavior"), NodePath("../../map events/flip_gravity")]
+analog_on = 0.0
 
-[node name="button10" parent="entities" unique_id=519093908 node_paths=PackedStringArray("scripts") instance=ExtResource("21_ebylb")]
+[node name="button10" parent="entities" unique_id=519093908 instance=ExtResource("21_ebylb")]
 transform = Transform3D(0.2, 0, 0, 0, -0.2, -1.7484556e-08, 0, 1.7484556e-08, -0.2, 14.95, 3.4500003, 34.3)
-scripts = [NodePath("behavior"), NodePath("../../map events/unflip_gravity")]
+analog_on = 0.0
+
+[node name="small_button" parent="entities" unique_id=2128636769 node_paths=PackedStringArray("targets") instance=ExtResource("29_fjmg7")]
+transform = Transform3D(-3.9340255e-09, 0, -0.09, 0, 0.09, 0, 0.09, 0, -3.9340255e-09, 26.950005, 21.700003, 28.18334)
+behavior = 1
+analog_on = 0.0
+targets = [NodePath("behavior"), NodePath("../amnesia_door")]
 
 [node name="amnesia_door" parent="entities" unique_id=537649467 instance=ExtResource("22_ebylb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 0, 20.2)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 27.050007, 20.000002, 29.783339)
+behavior = 0
+duration = 0.0
+inverted = true
+grabs_mouse = false
+analog_off = 1.0
+analog_on = 0.0
 
-[node name="small_button" parent="entities" unique_id=2128636769 instance=ExtResource("29_fjmg7")]
-transform = Transform3D(-3.934025e-09, 0, 0.09, 0, 0.09, 0, -0.09, 0, -3.934025e-09, 32.600002, 1.75, 21.800001)
+[node name="small_button3" parent="entities" unique_id=1152205036 node_paths=PackedStringArray("targets") instance=ExtResource("29_fjmg7")]
+transform = Transform3D(-9.730696e-09, 0, -0.09000001, 0, 0.09000001, 0, 0.09000001, 0, -9.730696e-09, 29.000008, 21.800001, 27.13334)
 behavior = 1
-
-[node name="behavior" parent="entities/small_button" index="0" unique_id=1603203494 node_paths=PackedStringArray("manipulatable")]
-manipulatable = NodePath("../../amnesia_door")
+analog_on = 0.0
+targets = [NodePath("behavior"), NodePath("../analog_lever"), NodePath("../analog_lever2")]
 
 [node name="analog_lever" parent="entities" unique_id=1823623901 instance=ExtResource("25_87t5j")]
-transform = Transform3D(-4.371139e-09, 0, 0.1, 0, 0.1, 0, -0.1, 0, -4.371139e-09, 32.5, 0, 23.25)
-hard_snap = false
+transform = Transform3D(-4.371139e-09, 0, -0.1, 0, 0.1, 0, 0.1, 0, -4.371139e-09, 27.050007, 20.000002, 26.73334)
 hard_snap_threshold = 2.0
+behavior = 0
+duration = 0.0
+inverted = true
+grabs_mouse = false
+analog_off = 1.0
+analog_on = 0.0
 
 [node name="analog_lever2" parent="entities" unique_id=416492691 instance=ExtResource("25_87t5j")]
-transform = Transform3D(1.9106856e-16, 0.1, -4.371139e-09, 4.371139e-09, -4.371139e-09, -0.1, -0.1, 0, -4.371139e-09, 30.55, 1.35, 23.25)
+transform = Transform3D(-8.742278e-09, -0.1, 4.371139e-09, 4.371139e-09, -4.371139e-09, -0.1, 0.1, -8.742278e-09, 4.371139e-09, 29.000008, 21.350002, 26.73334)
 hard_snap_threshold = 2.0
+behavior = 0
+duration = 0.0
+inverted = true
+grabs_mouse = false
+analog_off = 1.0
+analog_on = 0.0
+
+[node name="small_button2" parent="entities" unique_id=2008317745 node_paths=PackedStringArray("targets") instance=ExtResource("29_fjmg7")]
+transform = Transform3D(-3.9340255e-09, 0, -0.09, 0, 0.09, 0, 0.09, 0, -3.9340255e-09, 27.050007, 21.800001, 25.38334)
+behavior = 1
+analog_on = 0.0
+targets = [NodePath("behavior"), NodePath("../crank_wheel")]
 
 [node name="crank_wheel" parent="entities" unique_id=1998851515 instance=ExtResource("26_2s02k")]
-transform = Transform3D(-6.993822e-09, 0.16, 0, -0.16, -6.993822e-09, 0, 0, 0, 0.16, 32.5, 1.5, 25)
+transform = Transform3D(6.9938224e-09, -0.16, 1.3987645e-08, -0.16, -6.9938224e-09, 3.3881314e-23, 6.1141935e-16, -1.3987645e-08, -0.16, 27.050007, 21.500002, 24.98334)
 snapping = true
 snap_points = 2
 hard_snap = true
 hard_snap_threshold = 2.0
+behavior = 0
+duration = 0.0
+inverted = true
+grabs_mouse = false
+analog_off = 1.0
+analog_on = 0.0
 
 [node name="joystick" parent="entities" unique_id=289689199 instance=ExtResource("27_6t77e")]
-transform = Transform3D(0.25, 8.881784e-16, 0, -8.881784e-16, 0.25, 0, 0, 0, 0.25, 32.5, 1.05, 27)
+transform = Transform3D(-0.25, -8.881784e-16, 2.1855694e-08, -8.881784e-16, 0.25, 0, -2.1855694e-08, -7.7647024e-23, -0.25, 27.050007, 21.050001, 22.98334)
 hard_snap_threshold = 2.0
+behavior = 0
+duration = 0.0
+inverted = true
+grabs_mouse = false
+analog_off = 1.0
+analog_on = 0.0
 
-[node name="UBCube" type="MeshInstance3D" parent="." unique_id=206271303]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.25, 0, 27)
-mesh = SubResource("ArrayMesh_r0utu")
+[node name="drawers" parent="entities" unique_id=2134676971 instance=ExtResource("28_k5mu5")]
+transform = Transform3D(-2.1855694e-08, 0, -0.5, 0, 0.5, 0, 0.5, 0, -2.1855694e-08, 27.300007, 20.000002, 20.783339)
+
+[node name="text_display" parent="entities" unique_id=1567911640 instance=ExtResource("27_rpqdk")]
+transform = Transform3D(-2.1855694e-08, -0.5, 2.1855694e-08, 0, -2.1855694e-08, -0.5, 0.5, -2.1855694e-08, 9.553427e-16, 29.5, 21.5, -24.75)
+
+[node name="crank_wheel2" parent="entities" unique_id=206552323 node_paths=PackedStringArray("targets") instance=ExtResource("26_2s02k")]
+transform = Transform3D(0.16, 0, 0, 0, 0.16, 0, 0, 0, 0.16, 28.25, 20.75, -24.75)
+behavior = 0
+duration = 0.0
+grabs_mouse = false
+targets = [NodePath("../text_display")]
+
+[node name="text_display2" parent="entities" unique_id=1222255019 instance=ExtResource("27_rpqdk")]
+transform = Transform3D(-2.1855694e-08, -0.5, 2.1855694e-08, 0, -2.1855694e-08, -0.5, 0.5, -2.1855694e-08, 9.553427e-16, 29.5, 21.5, -22.75)
+
+[node name="analog_lever3" parent="entities" unique_id=539943891 node_paths=PackedStringArray("targets") instance=ExtResource("25_87t5j")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 28.25, 20, -22.75)
+snap_points = 4
+behavior = 0
+duration = 0.0
+grabs_mouse = false
+targets = [NodePath("../text_display2")]
+
+[node name="text_display2" parent="." unique_id=37233205 instance=ExtResource("27_rpqdk")]
+transform = Transform3D(-2.1855694e-08, -0.5, 2.1855694e-08, 0, -2.1855694e-08, -0.5, 0.5, -2.1855694e-08, 9.553427e-16, 29.5, 21.5, -20.75)
+
+[node name="UBCube" type="MeshInstance3D" parent="." unique_id=1180424346]
+transform = Transform3D(1, 0, 0, 0, 1, -1.5071823e-14, 0, 1.5071823e-14, 1, 28.25, 19.999624, -20.75)
+mesh = SubResource("ArrayMesh_uxkyk")
 script = ExtResource("2_fa11v")
-mesh_data = SubResource("Resource_1861l")
+mesh_data = SubResource("Resource_v6ybi")
 collision_mode = 1
 
-[node name="drawers" parent="." unique_id=2134676971 instance=ExtResource("28_k5mu5")]
-transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.1855694e-08, 32.25, 0, 29.2)
-
-[editable path="entities/small_button"]
+[node name="button" parent="." unique_id=2076903725 node_paths=PackedStringArray("targets") instance=ExtResource("21_ebylb")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 28.25, 21.05, -20.75)
+behavior = 1
+targets = [NodePath("behavior"), NodePath("../text_display2")]

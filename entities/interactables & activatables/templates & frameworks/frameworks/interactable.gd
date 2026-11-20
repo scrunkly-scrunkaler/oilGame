@@ -1,26 +1,40 @@
 @tool
 extends Activatable
 class_name Interactable
+## "Interactables" are Activatables that can be directly interacted with. Interactables can activate Activatables.
+## They can also target other Interactables, so you can have a button that toggles the state of another button, or something.
 
 signal interacted(is_press:bool,player:Node,interact_point:Vector3)
 
-@export var targets:Array[Node]
-@export var duration:float = 0.10
 @export var behavior:BEHAVIOR = BEHAVIOR.PRESS:
 	set(value):
 		behavior = value
 		if behavior in [BEHAVIOR.PRESS, BEHAVIOR.TOGGLE]:
 			grabs_mouse = false
+@export var duration:float = 0.10
+@export var inverted:bool = false:
+	set(value):
+		if self is not Manipulatable:
+			inverted = value
 @export var grabs_mouse:bool = false:
 	set(value):
 		grabs_mouse = value
 		if grabs_mouse:
 			behavior = BEHAVIOR.HOLD
+@export_group("Analog")
+@export_range(0,1,0.01) var analog_off:float = 0.00
+@export_range(0,1,0.01) var analog_on:float = 1.00
+
 enum BEHAVIOR {PRESS,TOGGLE,HOLD}
 
 var timer:Timer
 var who_is_responsible:Node = null
 var interaction_point:Vector3 = Vector3.ZERO
+var analog_output:Variant:
+	set(value):
+		if analog_output != value:
+			analog_output = value
+			analog_value_changed.emit(self,value)
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -45,8 +59,10 @@ func _onInteract(is_press:bool,player:Node,interact_point:Vector3) -> void:
 				timer.start(duration)
 				who_is_responsible = player
 				interaction_point = interact_point
-				self.activated.emit(who_is_responsible,self,interact_point)
-				_activate_targets()
+				if not inverted:
+					self.activated.emit(who_is_responsible,self,interact_point)
+				else:
+					self.deactivated.emit(who_is_responsible,self,interact_point)
 				
 		BEHAVIOR.TOGGLE:
 			if not is_press:
@@ -57,21 +73,39 @@ func _onInteract(is_press:bool,player:Node,interact_point:Vector3) -> void:
 				interaction_point = interact_point
 				if is_active:
 					self.deactivated.emit(who_is_responsible,self,interaction_point)
-					_deactivate_targets()
 				else:
 					self.activated.emit(who_is_responsible,self,interaction_point)
-					_activate_targets()
 					
 		BEHAVIOR.HOLD:
 			if is_press:
 				who_is_responsible = player
 				interaction_point = interact_point
-				self.activated.emit(who_is_responsible,self,interaction_point)
-				_activate_targets()
-				
+				if not inverted:
+					self.activated.emit(who_is_responsible,self,interaction_point)
+				else:
+					self.deactivated.emit(who_is_responsible,self,interaction_point)
 			else:
-				self.deactivated.emit(who_is_responsible,self,interaction_point)
-				_deactivate_targets()
+				if not inverted:
+					self.deactivated.emit(who_is_responsible,self,interaction_point)
+				else:
+					self.activated.emit(who_is_responsible,self,interaction_point)
+	return
+
+func _onActivate(player:Node,source:Interactable,interact_point:Vector3) -> void: # overwriting from Activatable to include analog support
+	super._onActivate(player,source,interact_point)
+	_update_analog_output()
+	return
+
+func _onDeactivate(player:Node,source:Interactable,interact_point:Vector3) -> void: # overwriting from Activatable to include analog support
+	super._onDeactivate(player,source,interact_point)
+	_update_analog_output()
+	return
+
+func _initialize_state() -> void: # overwriting from Activatable to respect inversion state
+	if inverted:
+		activated.emit(null, self, global_position)
+	else:
+		deactivated.emit(null, self, global_position)
 	return
 
 ### HELPER FUNCTIONS ###
@@ -79,29 +113,16 @@ func _onInteract(is_press:bool,player:Node,interact_point:Vector3) -> void:
 func _on_timeout() -> void:
 	match behavior:
 		BEHAVIOR.PRESS:
-			self.deactivated.emit(who_is_responsible,self,interaction_point)
-			_deactivate_targets()
+			if not inverted:
+				self.deactivated.emit(who_is_responsible,self,interaction_point)
+			else:
+				self.activated.emit(who_is_responsible,self,interaction_point)
 		BEHAVIOR.TOGGLE:
 			pass
 		BEHAVIOR.HOLD:
 			pass
 	return
 
-func _on_mouse_moved() -> void:
-	return
-
-func _activate_targets() -> void:
-	for target in targets:
-		if target is Interactable:
-			target.interacted.emit(true,who_is_responsible,interaction_point)
-		elif target is Activatable:
-			target.activated.emit(who_is_responsible,self,interaction_point)
-	return
-
-func _deactivate_targets() -> void:
-	for target in targets:
-		if target is Interactable:
-			target.interacted.emit(false,who_is_responsible,interaction_point)
-		elif target is Activatable:
-			target.deactivated.emit(who_is_responsible,self,interaction_point)
+func _update_analog_output() -> void:
+	analog_output = analog_on if is_active else analog_off
 	return

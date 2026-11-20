@@ -474,10 +474,10 @@ positions = PackedVector3Array(0.69290966, 0.125, -0.28701258, 0.75, 0.125, 0, 0
 faces = Array[ExtResource("5_qafy7")]([SubResource("Resource_rh0pj"), SubResource("Resource_854op"), SubResource("Resource_tmygy"), SubResource("Resource_mlmir"), SubResource("Resource_8ugtu"), SubResource("Resource_f34b0"), SubResource("Resource_qtrdw"), SubResource("Resource_0q6pg"), SubResource("Resource_bkkbt"), SubResource("Resource_c3tvo"), SubResource("Resource_ir1gn"), SubResource("Resource_drwjy"), SubResource("Resource_68nff"), SubResource("Resource_wmgml"), SubResource("Resource_o3olp"), SubResource("Resource_7d64t"), SubResource("Resource_0ib2f"), SubResource("Resource_1fife")])
 material_slots = Array[Material]([ExtResource("7_s6fyk")])
 
-[node name="button" type="Node3D" unique_id=1651532447 node_paths=PackedStringArray("scripts")]
+[node name="button" type="Node3D" unique_id=1651532447 node_paths=PackedStringArray("targets")]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
 script = ExtResource("1_8wvtn")
-scripts = [NodePath("behavior")]
+targets = [NodePath("behavior")]
 
 [node name="behavior" type="Node" parent="." unique_id=1400948992]
 script = ExtResource("2_o7eab")

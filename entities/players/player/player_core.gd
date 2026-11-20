@@ -8,7 +8,7 @@ extends Node
 # the player's collision hull is made from a custom "gem" collision shape, which is effectively a cylinder with a pointed tip at each end.
 var playerHeight:float = 1.75 				# (def: 1.75) the total height of the player's collision hull (in meters)
 var playerWidth:float = 0.50 				# (def: 0.50) the total width of the player's collision hull (in meters)
-var playerSides:int = 8						# (def: 8.0) the total number of sides of the player's collision hull
+var playerSides:int = 10					# (def: 10) the total number of sides of the player's collision hull
 var playerTipAngle:float = 25				# (def: 25.0) the angle of the tips of the player's collision hull (in degrees, with respect to a horitzontal plane)
 
 var playerMass:float = 60					# (def: 60.0) the mass of the player's rigidbody (in kilograms)
@@ -64,7 +64,7 @@ var physCrouchSpeedCoef:float = 0.40		# (def: 0.40) the coefficient of the playe
 var physWalkSpeedCoef:float = 0.50			# (def: 0.50) the coefficient of the player's base movespeed applied while the player is walking
 var physLowCrouchSpeedCoef:float = 0.25		# (def: 0.25) the coefficient of the player's base movespeed applied while the player is low-crouching
 
-var physStepHeightPID = PID.new(150,0,7.5)	# (def: 150,0,7.5) the player's "hover" height is managed by a PID loop. Don't touch this unless you know what you're doing.
+var physStepHeightPID = PID.new(150,0,10)	# (def: 150,0,7.5) the player's "hover" height is managed by a PID loop. Don't touch this unless you know what you're doing.
 var physStepRadiusTrim = -0.04				# (def: -0.04) how far to bring the stepshapes in from the edge of the player's collision shape.
 var physStepTargetHeightCoef = 0.50			# (def: 0.50) a coefficient of the legRays' total breadth which acts as the target height for physStepHeightPID
 
@@ -640,8 +640,8 @@ func _grounded_locomotion(delta:float) -> void:
 	var slopeAng:float = rad_to_deg(legRays["virtual normal"].angle_to(player_up)) # get the angle of the slope in degrees
 	var slopeAngCoef:float = clamp(slopeAng / physMaxFloorAng, 0, 1) # create a coefficient comparing the slope angle against the player's physMaxFloorAng
 	if targetDir != Vector3(0,0,0) and slopeAngCoef > 0: # don't touch the player's slope coef if they're not moving on a slope.
-		var downhillDir:Vector3 = -player_up.slide(legRays["virtual normal"])		# ]--- establish, horizontally, which direction is considered downhill
-		downhillDir = downhillDir.slide(player_up).normalized()						# ]
+		var downhillDir:Vector3 = -player_up.slide(legRays["virtual normal"]).normalized()	# ]--- establish, horizontally, which direction is considered downhill
+		downhillDir = downhillDir.slide(player_up).normalized()								# ]
 		var relativeDir:float = targetDir.dot(downhillDir) # compare the player's target direction against the direction of the slope.
 		if relativeDir > 0: # if traveling downhill
 			slopeSpeedCoef = lerp(1.0, physSlopeSpeedupCoef, relativeDir * slopeAngCoef)
@@ -1034,7 +1034,7 @@ func _get_virtual_normal() -> Vector3:
 
 func _get_surface_velocity(legRay:RayCast3D) -> Vector3:
 	## the "surface velocity" is the velocity of the legRay's collision point in relation to worldspace.
-	## this figure is useful because, for example, a platform rotating along one it's axes technically has a velocity of zero, but any particular
+	## this figure is useful because, for example, a platform rotating around it's origin technically has a velocity of zero, but any particular
 	## (off-axis) point on that platform still has a velocity, which is important when you're trying to have the player inherit that velocity.
 	
 	if legRay == null or not legRay.is_colliding():
@@ -1083,7 +1083,7 @@ func _is_clamberable_ledge() -> bool:
 	var test := PhysicsTestMotionParameters3D.new()
 	var result := PhysicsTestMotionResult3D.new()
 	
-	# find a ledge in front of the player
+	# attempt to find a valid ledge ahead of the player
 	test.from = player.global_transform
 	test.motion = forward
 	if not PhysicsServer3D.body_test_motion(body,test,result):
@@ -1091,7 +1091,7 @@ func _is_clamberable_ledge() -> bool:
 	if rad_to_deg(result.get_collision_normal().angle_to(player_up)) <= physMaxFloorAng:
 		return false
 	
-	# check clearance above the player and over the ledge
+	# if a ledge is found, check the clearance above to confirm if the player would be able to fit over top of it
 	test.motion = lift
 	if PhysicsServer3D.body_test_motion(body,test):
 		return false
@@ -1100,7 +1100,7 @@ func _is_clamberable_ledge() -> bool:
 	if PhysicsServer3D.body_test_motion(body,test):
 		return false
 	
-	# check for a walkable floor in the prospective area
+	# if there's clearance, check that there's a walkable surface for the player to stand on
 	test.from = test.from.translated(forward)
 	test.motion = -lift
 	if not PhysicsServer3D.body_test_motion(body,test,result):

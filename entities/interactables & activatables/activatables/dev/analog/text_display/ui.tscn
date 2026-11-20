@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://b2xl06vf6sco4"]
+
+[node name="display UI" type="Control" unique_id=636351604]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 256.0
+offset_bottom = 256.0
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1703427134]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.058187023, 0.051518142, 0.06472637, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1567917896]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="CenterContainer" unique_id=2003511517]
+layout_mode = 2
+theme_override_font_sizes/font_size = 100
+text = "Test"
+horizontal_alignment = 1
+vertical_alignment = 1
