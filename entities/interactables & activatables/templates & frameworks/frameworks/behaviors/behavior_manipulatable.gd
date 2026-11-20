@@ -48,7 +48,9 @@ var initial_basis_body:Basis
 var initial_position_body:Vector3
 var initial_basis_joint:Basis
 
-var closest_snap:float
+var closest_snap:float # the nearest snap-point
+var snap_offset:Variant # the offset of the manipulatable towards the nearest snap-point
+var snap_distance:float # the distance of the manipulatable from the nearest snap-point
 
 #########################################################################################################################################
 ### ENGINE CALLBACKS ###
@@ -93,21 +95,6 @@ func _physics_process(delta: float) -> void:
 	return
 
 ### HELPER FUNCTIONS ###
-
-func _snapping_handler() -> void:
-	if not motionType == MOTION_TYPE.ROTATION_TWOAXIS:
-		_find_closest_snap()
-	return
-
-func _find_closest_snap() -> void:
-	if motionType == MOTION_TYPE.ROTATION_ONEAXIS and not travel_bounds_enforced and continuousRotations == 0:
-		closest_snap = wrapf(roundf(travel_position * snap_points) / snap_points, 0.0, 1.0)
-	elif snap_points == 1:
-		closest_snap = 0.5
-	else:
-		var snap_interval:float = 1.0 / float(snap_points - 1)
-		closest_snap = clampf(roundf(travel_position / snap_interval) * snap_interval, 0.0, 1.0)
-	return
 
 func _update_travel_position() -> void:
 	## the "travel position" is the coefficient of the manipulatable's travel along it's travel breadth. So a value of 0 represents
@@ -194,6 +181,41 @@ func _continuous_rotation_dynamic_limiter() -> void:
 				hinge.set("angular_limit/upper", PI)
 				hinge.set("angular_limit/enable", true)
 	travel_endpoint = endpoint
+
+func _snapping_handler() -> void:
+	if not motionType == MOTION_TYPE.ROTATION_TWOAXIS:
+		_find_closest_snap()
+	_update_snap_offset()
+	return
+
+func _find_closest_snap() -> void:
+	if motionType == MOTION_TYPE.ROTATION_ONEAXIS and not travel_bounds_enforced and continuousRotations == 0:
+		closest_snap = wrapf(roundf(travel_position * snap_points) / snap_points, 0.0, 1.0)
+	elif snap_points == 1:
+		closest_snap = 0.5
+	else:
+		var snap_interval:float = 1.0 / float(snap_points - 1)
+		closest_snap = clampf(roundf(travel_position / snap_interval) * snap_interval, 0.0, 1.0)
+	return
+
+func _update_snap_offset() -> void:
+	match motionType:
+		MOTION_TYPE.ROTATION_ONEAXIS:
+			if not travel_bounds_enforced and continuousRotations == 0:
+				snap_offset = wrapf(closest_snap - travel_position, -0.5, 0.5) * TAU
+			else:
+				snap_offset = (closest_snap - travel_position) * travel_breadth
+			if not travel_bounds_enforced and not continuousClockwise:
+				snap_offset = -snap_offset
+			snap_offset = rad_to_deg(snap_offset)
+			snap_distance = absf(snap_offset)
+		MOTION_TYPE.ROTATION_TWOAXIS:
+			snap_offset = -travel_position * rad_to_deg(travel_swing)
+			snap_distance = snap_offset.length()
+		MOTION_TYPE.LINEAR:
+			snap_offset = (closest_snap - travel_position) * travel_breadth
+			snap_distance = absf(snap_offset)
+	return
 
 #########################################################################################################################################
 ### SCRIPT CALLBACKS ###
