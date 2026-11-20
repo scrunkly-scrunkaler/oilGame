@@ -376,8 +376,9 @@ behavior = 2
 grabs_mouse = true
 scripts = [NodePath("behavior")]
 
-[node name="behavior" type="Node" parent="." unique_id=1709121172 node_paths=PackedStringArray("moving_body", "joint")]
+[node name="behavior" type="Node" parent="." unique_id=1709121172 node_paths=PackedStringArray("root", "moving_body", "joint")]
 script = ExtResource("2_4ste5")
+root = NodePath("..")
 moving_body = NodePath("../handle")
 joint = NodePath("../hinge")
 
@@ -387,6 +388,7 @@ joint = NodePath("../hinge")
 collision_layer = 2
 collision_mask = 2
 mass = 10.0
+gravity_scale = 0.0
 angular_damp = 50.0
 
 [node name="Shape" type="CollisionShape3D" parent="handle" unique_id=1335256590]

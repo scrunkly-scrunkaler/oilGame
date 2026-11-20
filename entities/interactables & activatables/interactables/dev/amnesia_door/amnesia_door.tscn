@@ -297,8 +297,9 @@ behavior = 2
 grabs_mouse = true
 scripts = [NodePath("behavior")]
 
-[node name="behavior" type="Node" parent="." unique_id=725791540 node_paths=PackedStringArray("moving_body", "joint")]
+[node name="behavior" type="Node" parent="." unique_id=725791540 node_paths=PackedStringArray("root", "moving_body", "joint")]
 script = ExtResource("2_yuycb")
+root = NodePath("..")
 moving_body = NodePath("../door")
 joint = NodePath("../door/hinge")
 

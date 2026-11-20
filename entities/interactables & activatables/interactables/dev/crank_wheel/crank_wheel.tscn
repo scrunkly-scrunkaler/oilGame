@@ -729,10 +729,13 @@ behavior = 2
 grabs_mouse = true
 scripts = [NodePath("behavior")]
 
-[node name="behavior" type="Node" parent="." unique_id=1931593786 node_paths=PackedStringArray("moving_body", "joint")]
+[node name="behavior" type="Node" parent="." unique_id=1931593786 node_paths=PackedStringArray("root", "moving_body", "joint")]
 script = ExtResource("2_rf0xg")
+root = NodePath("..")
 moving_body = NodePath("../wheel")
 joint = NodePath("../hinge")
+continuousRotations = 3
+continuousClockwise = false
 
 [node name="Timer" type="Timer" parent="." unique_id=667192763]
 
