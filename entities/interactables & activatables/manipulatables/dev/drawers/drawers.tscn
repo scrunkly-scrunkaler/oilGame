@@ -244,8 +244,10 @@ hard_snap_threshold = 0.1
 soft_snap = true
 soft_snap_threshold = 0.25
 soft_snap_strength = 25
+follow_strength = 35
 behavior = 2
 grabs_mouse = true
+outputs_analog_signal = false
 
 [node name="drawer" type="RigidBody3D" parent="drawer 1" unique_id=917206314]
 collision_layer = 2
@@ -285,8 +287,10 @@ snap_points = 2
 soft_snap = true
 soft_snap_threshold = 0.25
 soft_snap_strength = 25
+follow_strength = 35
 behavior = 2
 grabs_mouse = true
+outputs_analog_signal = false
 
 [node name="drawer" type="RigidBody3D" parent="drawer 2" unique_id=1327538911]
 collision_layer = 2
@@ -326,8 +330,10 @@ snap_points = 2
 soft_snap = true
 soft_snap_threshold = 0.25
 soft_snap_strength = 25
+follow_strength = 35
 behavior = 2
 grabs_mouse = true
+outputs_analog_signal = false
 
 [node name="drawer" type="RigidBody3D" parent="drawer 3" unique_id=475827268]
 collision_layer = 2

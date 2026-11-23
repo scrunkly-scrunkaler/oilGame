@@ -31,11 +31,16 @@ class Probe extends Node:
 class LockProbe extends Manipulatable:
 	var held_events:int = 0
 	func _ready() -> void:
-		pass
+		analog_value_changed.connect(_onAnalogChange)
 	func _physics_process(_delta:float) -> void:
 		pass
 	func _whileHeld(_player:Node,_source:Interactable,_point:Vector3,_delta:Vector2) -> void:
 		held_events += 1
+
+class RoutingButton extends Interactable:
+	# Test interaction routing independently of deferred startup broadcasts.
+	func _initialize_state() -> void:
+		pass
 
 var failures:int = 0
 var checks:int = 0
@@ -51,7 +56,7 @@ func _check(condition:bool,message:String) -> void:
 		push_error(message)
 
 func _button(mode:Interactable.BEHAVIOR) -> Interactable:
-	var button := Interactable.new()
+	var button := RoutingButton.new()
 	button.behavior = mode
 	root.add_child(button)
 	return button
@@ -122,6 +127,39 @@ func _run() -> void:
 	_check(lock_target.held_events == 0,"Lock targets do not receive player dragging")
 	relay.deactivated.emit(player,button,point)
 	_check(not lock_target.locked,"Manipulatable targets unlock on deactivation")
+
+	var mute_button := _button(Interactable.BEHAVIOR.HOLD)
+	mute_button.outputs_analog_signal = false
+	var mute_behavior := Probe.new()
+	root.add_child(mute_behavior)
+	var direct_listener := Probe.new()
+	root.add_child(direct_listener)
+	mute_button.analog_value_changed.connect(func(source,value):
+		direct_listener.analog_value_changed.emit(source,value))
+	lock_target.snapping = true
+	lock_target.motionType = Manipulatable.MOTION_TYPE.LINEAR
+	mute_button.targets = [mute_behavior,lock_target]
+	mute_button.interacted.emit(true,player,point)
+	_check(mute_button.analog_output == 1.0,"Disabled analog transmission still updates the internal output")
+	_check(mute_behavior.activations == 1 and lock_target.locked,"Disabled analog transmission preserves activation and locking")
+	_check(mute_behavior.analog_events == 0 and direct_listener.analog_events == 0 and lock_target.follow_position == null,"Disabled analog transmission sends no event or following command")
+	mute_button.interacted.emit(false,player,point)
+	_check(mute_button.analog_output == 0.0 and not lock_target.locked and mute_behavior.deactivations == 1,"Disabled analog transmission preserves release and unlocking")
+	var startup_button := Interactable.new()
+	startup_button.outputs_analog_signal = false
+	startup_button.targets = [mute_behavior]
+	root.add_child(startup_button)
+	startup_button._initialize_state()
+	_check(startup_button.analog_output == 0.0 and mute_behavior.analog_events == 0,"Startup initializes the internal output without transmitting when disabled")
+	lock_target.locked = true
+	mute_button.outputs_analog_signal = true
+	mute_button.analog_output = 0.75
+	_check(mute_behavior.analog_events == 1 and direct_listener.analog_events == 1 and lock_target.follow_position == 0.75,"Enabled sender commands a locked follower without a receiver opt-in")
+	lock_target.outputs_analog_signal = false
+	mute_button.analog_output = 0.25
+	_check(lock_target.follow_position == 0.25 and lock_target._is_following(),"Follower's output toggle does not disable incoming commands")
+	lock_target._onAnalogChange(lock_target,0.9)
+	_check(lock_target.follow_position == 0.25,"Follower still ignores its own analog signal as a command")
 
 	var unsupported := Node.new()
 	root.add_child(unsupported)

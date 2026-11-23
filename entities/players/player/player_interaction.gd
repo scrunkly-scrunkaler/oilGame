@@ -11,75 +11,48 @@ var interactAssistCoef:float = 0.040	# (def: 0.028) the coeffiecient that dictat
 
 var active_interactable:Interactable
 var active_interaction_point:Vector3
-var active_manipulatable:Manipulatable
-var manipulatable_interact_point:Vector3
 
 #########################################################################################################################################
 
 func try_interact() -> void:
+	if ACTIONS.interact_pressed:
+		if not is_instance_valid(active_interactable):
+			active_interactable = _find_interactable()
+			if is_instance_valid(active_interactable):
+				active_interactable.initiate_interaction(player,active_interaction_point)
+	
 	if ACTIONS.interact:
-		# if there's somehow still an active interactable when starting a new interaction, release it.
 		if is_instance_valid(active_interactable):
-			active_interactable.interacted.emit(false,player,active_interaction_point)
-		active_interactable = null
-		active_manipulatable = null
-		active_interaction_point = Vector3.ZERO
-		manipulatable_interact_point = Vector3.ZERO
-		%mouselook.mouseState = %mouselook.MOUSE_STATE.LOOK
-		# locate the new interaction target and attempt to interact with it.
-		active_interactable = _get_interaction_target()
-		if active_interactable != null:
-			active_interactable.interacted.emit(true,player,active_interaction_point)
-			# if the interaction is supposed to grab your mouse (chiefly, levers and doors), do it now
-			if active_interactable.grabs_mouse:
-				%mouselook.mouseState = %mouselook.MOUSE_STATE.INTERACT
-				active_manipulatable = _find_manipulatable(active_interactable)
+			active_interactable.update_interaction(%mouselook.mouse_delta)
 	
-	var out_of_range:bool = false
-	if is_instance_valid(active_interactable) and active_interactable.behavior == Interactable.BEHAVIOR.HOLD:
-		var hold_reach:float = interactReach * interactReachHoldCoef
-		out_of_range = %interactRay.global_position.distance_to(active_interaction_point) > hold_reach
-	
-	if not ACTIONS.interact_held or out_of_range or not is_instance_valid(active_interactable):
-		# release the interaction once the player lets go of interact or travels too far from the interactable.
+	if ACTIONS.interact_released or not ACTIONS.interact:
 		if is_instance_valid(active_interactable):
-			active_interactable.interacted.emit(false,player,active_interaction_point)
+			active_interactable.terminate_interaction()
 		active_interactable = null
-		active_manipulatable = null
 		active_interaction_point = Vector3.ZERO
-		manipulatable_interact_point = Vector3.ZERO
-		%mouselook.mouseState = %mouselook.MOUSE_STATE.LOOK
-	elif active_interactable.grabs_mouse:
-		# if the interaction is supposed to capture mouse movement, send the data over as long as the grab is still valid.
-		active_interactable.while_held.emit(player,active_interactable,active_interaction_point,%mouselook.mouse_delta)
-		if is_instance_valid(active_manipulatable):
-			manipulatable_interact_point = active_manipulatable.get_grab_point_world()
-
-func _get_interaction_target() -> Interactable:
-	var target := _find_interactable(%interactRay.get_collider())
-	if target != null:
-		active_interaction_point = %interactRay.get_collision_point()
-		return target
 	
-	for collision in range(%interactShape.get_collision_count()):
-		target = _find_interactable(%interactShape.get_collider(collision))
-		if target != null:
-			active_interaction_point = %interactShape.get_collision_point(collision)
-			return target
-	return null
+	return
 
-func _find_interactable(collider: Object) -> Interactable:
-	var node := collider as Node
-	while node != null:
-		if node is Interactable:
-			return node
-		node = node.get_parent()
-	return null
-
-func _find_manipulatable(interactable:Interactable) -> Manipulatable:
-	if interactable is Manipulatable:
-		return interactable
-	for child in interactable.get_children():
-		if child is Manipulatable:
-			return child
-	return null
+func _find_interactable() -> Interactable:
+	var target:Interactable
+	if %interactRay.is_colliding(): # first, check the raycast
+		var node := %interactRay.get_collider() as Node # get the node the raycast is colliding with
+		while node != null:
+			if node is Interactable: # check if it's an interactable
+				target = node
+				active_interaction_point = %interactRay.get_collision_point()
+				break
+			node = node.get_parent() # if it isn't, go one node up the tree and check again.
+	
+	if target == null: # if the raycast fails to produce a valid target, check the shapecast
+		for collision in range(%interactShape.get_collision_count()):
+			var node := %interactShape.get_collider(collision) as Node # get the node the shapecast is colliding with
+			while node != null:
+				if node is Interactable: # check if it's an interactable
+					target = node
+					active_interaction_point = %interactShape.get_collision_point(collision)
+					break
+				node = node.get_parent() # if it isn't, go one node up the tree and check again.
+			if target != null:
+				break
+	return target

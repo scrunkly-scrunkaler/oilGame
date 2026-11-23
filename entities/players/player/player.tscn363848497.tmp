@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://ci5sacg76savn"]
+
+[ext_resource type="Script" uid="uid://ch8ie7lai8cm6" path="res://entities/players/player/player_controller.gd" id="1_jsajr"]
+[ext_resource type="PackedScene" uid="uid://dvse1kjbiej43" path="res://ui/HUD/hud.tscn" id="2_1am2m"]
+[ext_resource type="Script" uid="uid://ko6m5h61ofoa" path="res://entities/players/player/player_core.gd" id="3_jsajr"]
+[ext_resource type="Script" uid="uid://g82hd2x4k538" path="res://entities/players/player/player_interaction.gd" id="3_spwt4"]
+[ext_resource type="Script" uid="uid://dk47e01yk7iry" path="res://entities/players/player/player_mouselook.gd" id="4_51vrr"]
+[ext_resource type="Script" uid="uid://d0a8pwxnowvp3" path="res://entities/players/player/player_cameffects.gd" id="6_rkt4c"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ns05f"]
+friction = 0.0
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ns05f"]
+radius = 0.25
+height = 1.2248535
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1am2m"]
+radius = 0.25
+height = 0.5
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ghobn"]
+height = 0.525
+radius = 0.25
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1am2m"]
+resource_local_to_scene = true
+height = 0.1
+radius = 0.05
+
+[node name="player" type="RigidBody3D" unique_id=909067725]
+collision_layer = 2
+collision_mask = 3
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+mass = 60.0
+physics_material_override = SubResource("PhysicsMaterial_ns05f")
+can_sleep = false
+script = ExtResource("1_jsajr")
+
+[node name="standHull" type="CollisionShape3D" parent="." unique_id=1496056107]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1375732, 0)
+shape = SubResource("CapsuleShape3D_ns05f")
+
+[node name="crouchHull" type="CollisionShape3D" parent="." unique_id=2098291631]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8757198, 0)
+shape = SubResource("CapsuleShape3D_1am2m")
+
+[node name="lowcrouchHull" type="CollisionShape3D" parent="." unique_id=1919710464]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.768658, 0)
+shape = SubResource("CapsuleShape3D_1am2m")
+
+[node name="uncrouchShape" type="ShapeCast3D" parent="." unique_id=1476317885]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.488, 0)
+shape = SubResource("CylinderShape3D_ghobn")
+target_position = Vector3(0, 0, 0)
+
+[node name="unlowcrouchShape" type="ShapeCast3D" parent="." unique_id=1543322398]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.976, 0)
+shape = SubResource("CylinderShape3D_ghobn")
+target_position = Vector3(0, 0, 0)
+
+[node name="waterRay" type="RayCast3D" parent="." unique_id=391795772]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.628, 0)
+visible = false
+collision_mask = 4
+hit_back_faces = false
+collide_with_areas = true
+collide_with_bodies = false
+
+[node name="headNeck" type="Node3D" parent="." unique_id=1127730015]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.628, 0)
+
+[node name="headPivot" type="Node3D" parent="headNeck" unique_id=188658230]
+unique_name_in_owner = true
+
+[node name="headEyes" type="Camera3D" parent="headNeck/headPivot" unique_id=231676558]
+unique_name_in_owner = true
+
+[node name="interactRay" type="RayCast3D" parent="headNeck/headPivot" unique_id=526619929]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+visible = false
+
+[node name="interactShape" type="ShapeCast3D" parent="headNeck/headPivot" unique_id=677026616]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+shape = SubResource("CylinderShape3D_1am2m")
+target_position = Vector3(0, -0.95, 0)
+
+[node name="waterProbe" type="Marker3D" parent="headNeck" unique_id=1891660027]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.403, 0)
+
+[node name="core" type="Node" parent="." unique_id=2048977121 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("3_jsajr")
+player = NodePath("..")
+
+[node name="mouselook" type="Node" parent="." unique_id=947222613 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("4_51vrr")
+player = NodePath("..")
+
+[node name="cameffects" type="Node" parent="." unique_id=1408774466 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("6_rkt4c")
+player = NodePath("..")
+
+[node name="interaction" type="Node" parent="." unique_id=1808480609 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("3_spwt4")
+player = NodePath("..")
+
+[node name="HUD" parent="." unique_id=1690177178 node_paths=PackedStringArray("player") instance=ExtResource("2_1am2m")]
+player = NodePath("..")

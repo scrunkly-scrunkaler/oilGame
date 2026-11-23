@@ -40,12 +40,12 @@ func zoom_cam_transitioner(delta:float) -> void:
 	var targetFov:float = noZoom
 
 	if ACTIONS.secondaryfire:
-		if ACTIONS.zoomin:
+		if ACTIONS.zoomin_pressed:
 			if zoomStep <= zoomSteps:
 				zoomStep += 1
 			elif SETTINGS.cycle_zoom:
 				zoomStep = 0
-		elif ACTIONS.zoomout and zoomStep > 0:
+		elif ACTIONS.zoomout_pressed and zoomStep > 0:
 			zoomStep -= 1
 
 		var maxZoom:float = noZoom / zoomMax

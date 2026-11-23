@@ -136,7 +136,7 @@ positions = PackedVector3Array(-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1, -1, 0.375
 faces = Array[ExtResource("3_d5oah")]([SubResource("Resource_p8tyo"), SubResource("Resource_sa0f4"), SubResource("Resource_57tc3"), SubResource("Resource_xw1er"), SubResource("Resource_a6ryk"), SubResource("Resource_pclin"), SubResource("Resource_tceaw"), SubResource("Resource_yww4v"), SubResource("Resource_idpyr"), SubResource("Resource_safwn"), SubResource("Resource_f0lgo"), SubResource("Resource_ofu0s"), SubResource("Resource_85kij"), SubResource("Resource_peghm")])
 material_slots = Array[Material]([ExtResource("4_75l61"), ExtResource("5_18rl4"), ExtResource("1_l4fuh")])
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_75l61"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_biopp"]
 lightmap_size_hint = Vector2i(14, 14)
 _surfaces = [{
 "aabb": AABB(-0.875, 0, -0.875, 1.75, 0.125, 1.75),
@@ -154,42 +154,42 @@ metadata/ub_uv2_texel = 0.2
 metadata/ub_uv2_scale = Vector3(0.5, 0.5, 0.5)
 metadata/ub_compile_hash = 1027400558
 
-[sub_resource type="Resource" id="Resource_oy1sk"]
+[sub_resource type="Resource" id="Resource_gggyk"]
 script = ExtResource("3_d5oah")
 vertices = PackedInt32Array(0, 3, 2, 1)
 material_index = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
-[sub_resource type="Resource" id="Resource_ka5df"]
+[sub_resource type="Resource" id="Resource_shst4"]
 script = ExtResource("3_d5oah")
 vertices = PackedInt32Array(4, 5, 6, 7)
 material_index = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
-[sub_resource type="Resource" id="Resource_ynaq7"]
+[sub_resource type="Resource" id="Resource_8ewdq"]
 script = ExtResource("3_d5oah")
 vertices = PackedInt32Array(0, 1, 5, 4)
 material_index = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
-[sub_resource type="Resource" id="Resource_eo5xu"]
+[sub_resource type="Resource" id="Resource_legrc"]
 script = ExtResource("3_d5oah")
 vertices = PackedInt32Array(2, 3, 7, 6)
 material_index = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
-[sub_resource type="Resource" id="Resource_cksm8"]
+[sub_resource type="Resource" id="Resource_085ue"]
 script = ExtResource("3_d5oah")
 vertices = PackedInt32Array(1, 2, 6, 5)
 material_index = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
-[sub_resource type="Resource" id="Resource_oiaw4"]
+[sub_resource type="Resource" id="Resource_u13r3"]
 script = ExtResource("3_d5oah")
 vertices = PackedInt32Array(0, 4, 7, 3)
 material_index = 1
@@ -199,16 +199,17 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_o6ff1"]
 script = ExtResource("6_7831e")
 positions = PackedVector3Array(-0.875, 0, -0.875, 0.875, 0, -0.875, 0.875, 0, 0.875, -0.875, 0, 0.875, -0.875, 0.125, -0.875, 0.875, 0.125, -0.875, 0.875, 0.125, 0.875, -0.875, 0.125, 0.875)
-faces = Array[ExtResource("3_d5oah")]([SubResource("Resource_oy1sk"), SubResource("Resource_ka5df"), SubResource("Resource_ynaq7"), SubResource("Resource_eo5xu"), SubResource("Resource_cksm8"), SubResource("Resource_oiaw4")])
+faces = Array[ExtResource("3_d5oah")]([SubResource("Resource_gggyk"), SubResource("Resource_shst4"), SubResource("Resource_8ewdq"), SubResource("Resource_legrc"), SubResource("Resource_085ue"), SubResource("Resource_u13r3")])
 material_slots = Array[Material]([ExtResource("4_75l61"), ExtResource("7_yc720")])
 
-[node name="monitor" type="Node3D" unique_id=800234434 node_paths=PackedStringArray("targets")]
+[node name="monitor" type="Node3D" unique_id=800234434]
 transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, -0.5, 0, 0.5, -2.1855694e-08, 0, 0, 0)
 script = ExtResource("1_75l61")
-targets = [NodePath("behavior")]
 
-[node name="behavior" type="Node" parent="." unique_id=1459157040]
+[node name="behavior" type="Node" parent="." unique_id=1459157040 node_paths=PackedStringArray("activatable", "mesh")]
 script = ExtResource("12_7831e")
+activatable = NodePath("..")
+mesh = NodePath("../screen")
 material = ExtResource("10_18rl4")
 
 [node name="frame" type="MeshInstance3D" parent="." unique_id=580553213]
@@ -220,7 +221,7 @@ collision_mode = 1
 [node name="screen" type="MeshInstance3D" parent="." unique_id=1869830498]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
-mesh = SubResource("ArrayMesh_75l61")
+mesh = SubResource("ArrayMesh_biopp")
 script = ExtResource("2_kcowh")
 mesh_data = SubResource("Resource_o6ff1")
 collision_mode = 1

@@ -1,24 +1,20 @@
 extends Node
 
-signal activated(player:Node,interactable:Interactable,interact_point:Vector3)
-signal deactivated(player:Node,interactable:Interactable,interact_point:Vector3)
-signal while_held(player:Node,interactable:Interactable,interact_point:Vector3,mouse_delta:Vector2)
-
+@export var activatable:Activatable
+@export var mesh:MeshInstance3D
 @export var material:Material
 
+
 func _ready() -> void:
-	activated.connect(_onActivated)
-	deactivated.connect(_onDeactivated)
-	while_held.connect(_whileHeld)
+	activatable.state_changed.connect(_onStateChange)
+	activatable.value_changed.connect(_onValueChange)
+	_onStateChange(activatable.state)
+	_onValueChange(activatable.value)
+
+
+func _onStateChange(state:bool) -> void:
+	mesh.set_surface_override_material(0,material if state else null)
 	return
 
-func _onActivated(player:Node,interactable:Interactable,interact_point:Vector3) -> void:
-	%screen.set_surface_override_material(0, material)
-	return
-
-func _onDeactivated(player:Node,interactable:Interactable,interact_point:Vector3) -> void:
-	%screen.set_surface_override_material(0, null)
-	return
-
-func _whileHeld(player:Node,interactable:Interactable,interact_point:Vector3,mouse_delta:Vector2) -> void:	
+func _onValueChange(value:float) -> void:
 	return

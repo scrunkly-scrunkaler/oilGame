@@ -3,13 +3,14 @@
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="1_h1gip"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_p55s7"]
 [ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactable.gd" id="1_swyqc"]
-[ext_resource type="Script" uid="uid://ixdqkbfrf0bh" path="res://entities/interactables & activatables/interactables/dev/small_button/behavior.gd" id="2_47gya"]
+[ext_resource type="Script" uid="uid://dcolkvek3gdg" path="res://entities/interactables & activatables/interactables/dev/small_button/behavior.gd" id="2_47gya"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_u1evq"]
 [ext_resource type="Material" path="res://assets/materials/dev/emissive/Red.tres" id="3_47gya"]
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_h1gip"]
 [ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="4_uu1ao"]
 [ext_resource type="Material" uid="uid://ytnp8lx72pk7" path="res://assets/materials/dev/emissive/Green.tres" id="5_swyqc"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_03.tres" id="7_uu1ao"]
+[ext_resource type="Material" path="res://assets/materials/dev/matte/Red/texture_03.tres" id="9_oui84"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_47gya"]
 lightmap_size_hint = Vector2i(18, 14)
@@ -324,7 +325,7 @@ material_slots = Array[Material]([ExtResource("1_h1gip"), ExtResource("7_uu1ao")
 lightmap_size_hint = Vector2i(10, 6)
 _surfaces = [{
 "aabb": AABB(-0.625, 0, -0.625, 1.25, 0.375, 1.25),
-"attribute_data": PackedByteArray("/////xvSEz/b6nS+MzNzP6mTWT//////AAAgPwAAAABWQHE/7WphP/////8b0hM/2+p0Po6mbT87a2c//////zBG4j4wRuI+M/JoP6uqaj//////2+p0PhvSEz+b2mM/q6pqP/////8AfDAkAAAgPz4mXz87a2c//////9vqdL4b0hM/doxbP+1qYT//////MEbivjBG4j6amVk/qZNZP/////8b0hO/2+p0PpqZWT8BF1E//////wAAIL8AfLAkdoxbP70/ST//////G9ITv9vqdL4+Jl8/cD9DP/////8wRuK+MEbivpvaYz8AAEA//////9vqdL4b0hO/M/JoPwAAQD//////AF0EpQAAIL+Opm0/cD9DP//////b6nQ+G9ITv1ZAcT+9P0k//////zBG4j4wRuK+MzNzPwEXUT//////AAAgPwAAAAB2jFs/kKj0Pf////8b0hM/2+p0Pj4mXz8rpsQ9/////zBG4j4wRuI+m9pjP6uqqj3/////2+p0PhvSEz8z8mg/q6qqPf////8AXQSlAAAgP46mbT8tpsQ9/////9vqdL4b0hM/VkBxP5Co9D3/////MEbivjBG4j4zM3M/XbEZPv////8b0hO/2+p0PjMzcz/7ozs+/////wAAIL8AfLCkVkBxPw0BWz7/////G9ITv9vqdL6Opm0/QAJzPv////8wRuK+MEbivjPyaD8AAIA+/////9vqdL4b0hO/m9pjPwAAgD7/////AHwwJAAAIL8+Jl8/QAJzPv/////b6nQ+G9ITv3aMWz8NAVs+/////zBG4j4wRuK+mplZP/ujOz7/////G9ITP9vqdL6amVk/XLEZPv////8AAACAAABAvql+BD8AAEA//////wAAAIAAAEA+qX4EP6uqaj//////Mrd5vgAAQD6uAvc+q6pqP/////8yt3m+AABAvq4C9z4AAEA//////zK3eb4AAEC+rgL3PgAAQD//////Mrd5vgAAQD6uAvc+q6pqP/////8yt/m+AABAPmZm5j6rqmo//////zK3+b4AAEC+ZmbmPgAAQD//////Mrf5vgAAQL6amRk+AABAP/////8yt/m+AABAPpqZGT6rqmo//////2ZJO78AAEA+E8LwPauqaj//////Zkk7vwAAQL4TwvA9AABAP/////9mSTu/AABAvhPC8D0AAEA//////2ZJO78AAEA+E8LwPauqaj//////Mrd5vwAAQD6G16g9q6pqP/////8yt3m/AABAvobXqD0AAEA//////zK3eb8AAEC+hteoPQAAQD//////Mrd5vwAAQD6G16g9q6pqP/////9/Epy/AABAPs3MTD2rqmo//////38SnL8AAEC+zcxMPQAAQD//////fxKcvwAAQL7NzAw/raqqPf////9/Epy/AABAPs3MDD8AAIA+/////2ZJu78AAEA+Fa4HPwAAgD7/////Zkm7vwAAQL4Vrgc/q6qqPf////9mSbu/AABAvhWuBz+rqqo9/////2ZJu78AAEA+Fa4HPwAAgD7/////TIDavwAAQD5cjwI/AACAPv////9MgNq/AABAvlyPAj+rqqo9/////0yA2r8AAEC+XI8CP6uqqj3/////TIDavwAAQD5cjwI/AACAPv////8yt/m/AABAPkjh+j4AAIA+/////zK3+b8AAEC+SOH6Pquqqj3/////Mrf5vwAAQL5I4fo+q6qqPf////8yt/m/AABAPkjh+j4AAIA+/////wx3DMAAAEA+1qPwPgAAgD7/////DHcMwAAAQL7Wo/A+raqqPf////8MdwzAAABAvtaj8D6tqqo9/////wx3DMAAAEA+1qPwPgAAgD7/////fxIcwAAAQD5mZuY+AACAPv////9/EhzAAABAvmZm5j6rqqo9/////38SHMAAAEC+0MxMPauqqj3/////fxIcwAAAQD6amRk+q6qqPf/////zrSvAAABAPpqZGT7w7u49//////OtK8AAAEC+zcxMPfDu7j3/////860rwAAAQL7NzEw98O7uPf/////zrSvAAABAPpqZGT7w7u49/////2ZJO8AAAEA+mpkZPpuZGT7/////Zkk7wAAAQL7QzEw9m5kZPv////9mSTvAAABAvtDMTD2bmRk+/////2ZJO8AAAEA+mpkZPpuZGT7/////2eRKwAAAQD6amRk+u7s7Pv/////Z5ErAAABAvtDMTD27uzs+/////9nkSsAAAEC+0MxMPbu7Oz7/////2eRKwAAAQD6amRk+u7s7Pv////9MgFrAAABAPpiZGT7g3V0+/////0yAWsAAAEC+zcxMPeDdXT7/////TIBawAAAQL7NzEw94N1dPv////9MgFrAAABAPpiZGT7g3V0+/////78basAAAEA+mJkZPgAAgD7/////vxtqwAAAQL7NzEw9AACAPv////+/G2rAAABAvs3MDD8AAEA//////78basAAAEA+zcwMP6uqaj//////Mrd5wAAAQD6pfgQ/q6pqP/////8yt3nAAABAvql+BD8AAEA/"),
+"attribute_data": PackedByteArray("/////xvSEz/b6nS+MzNzP6mTWT//////AAAgPwAAAABWQHE/7WphP/////8b0hM/2+p0Po6mbT87a2c//////zBG4j4wRuI+M/JoP6uqaj//////2+p0PhvSEz+b2mM/q6pqP/////8AfDAkAAAgPz4mXz87a2c//////9vqdL4b0hM/doxbP+1qYT//////MEbivjBG4j6amVk/qZNZP/////8b0hO/2+p0PpqZWT8BF1E//////wAAIL8AfLAkdoxbP70/ST//////G9ITv9vqdL4+Jl8/cD9DP/////8wRuK+MEbivpvaYz8AAEA//////9vqdL4b0hO/M/JoPwAAQD//////AF0EpQAAIL+Opm0/cD9DP//////b6nQ+G9ITv1ZAcT+9P0k//////zBG4j4wRuK+MzNzPwEXUT//////AAAgPwAAAAB2jFs/kKj0Pf////8b0hM/2+p0Pj4mXz8rpsQ9/////zBG4j4wRuI+m9pjP6uqqj3/////2+p0PhvSEz8z8mg/q6qqPf////8AXQSlAAAgP46mbT8tpsQ9/////9vqdL4b0hM/VkBxP5Co9D3/////MEbivjBG4j4zM3M/XbEZPv////8b0hO/2+p0PjMzcz/7ozs+/////wAAIL8AfLCkVkBxPw0BWz7/////G9ITv9vqdL6Opm0/QAJzPv////8wRuK+MEbivjPyaD8AAIA+/////9vqdL4b0hO/m9pjPwAAgD7/////AHwwJAAAIL8+Jl8/QAJzPv/////b6nQ+G9ITv3aMWz8NAVs+/////zBG4j4wRuK+mplZP/ujOz7/////G9ITP9vqdL6amVk/XLEZPv////8AAAAAAABAvql+BD8AAEA//////wAAAAAAAEA+qX4EP6uqaj//////Mrd5vgAAQD6uAvc+q6pqP/////8yt3m+AABAvq4C9z4AAEA//////zK3eb4AAEC+rgL3PgAAQD//////Mrd5vgAAQD6uAvc+q6pqP/////8yt/m+AABAPmZm5j6rqmo//////zK3+b4AAEC+ZmbmPgAAQD//////Mrf5vgAAQL6amRk+AABAP/////8yt/m+AABAPpqZGT6rqmo//////2ZJO78AAEA+E8LwPauqaj//////Zkk7vwAAQL4TwvA9AABAP/////9mSTu/AABAvhPC8D0AAEA//////2ZJO78AAEA+E8LwPauqaj//////Mrd5vwAAQD6G16g9q6pqP/////8yt3m/AABAvobXqD0AAEA//////zK3eb8AAEC+hteoPQAAQD//////Mrd5vwAAQD6G16g9q6pqP/////9/Epy/AABAPs3MTD2rqmo//////38SnL8AAEC+zcxMPQAAQD//////fxKcvwAAQL7NzAw/raqqPf////9/Epy/AABAPs3MDD8AAIA+/////2ZJu78AAEA+Fa4HPwAAgD7/////Zkm7vwAAQL4Vrgc/q6qqPf////9mSbu/AABAvhWuBz+rqqo9/////2ZJu78AAEA+Fa4HPwAAgD7/////TIDavwAAQD5cjwI/AACAPv////9MgNq/AABAvlyPAj+rqqo9/////0yA2r8AAEC+XI8CP6uqqj3/////TIDavwAAQD5cjwI/AACAPv////8yt/m/AABAPkjh+j4AAIA+/////zK3+b8AAEC+SOH6Pquqqj3/////Mrf5vwAAQL5I4fo+q6qqPf////8yt/m/AABAPkjh+j4AAIA+/////wx3DMAAAEA+1qPwPgAAgD7/////DHcMwAAAQL7Wo/A+raqqPf////8MdwzAAABAvtaj8D6tqqo9/////wx3DMAAAEA+1qPwPgAAgD7/////fxIcwAAAQD5mZuY+AACAPv////9/EhzAAABAvmZm5j6rqqo9/////38SHMAAAEC+0MxMPauqqj3/////fxIcwAAAQD6amRk+q6qqPf/////zrSvAAABAPpqZGT7w7u49//////OtK8AAAEC+zcxMPfDu7j3/////860rwAAAQL7NzEw98O7uPf/////zrSvAAABAPpqZGT7w7u49/////2ZJO8AAAEA+mpkZPpuZGT7/////Zkk7wAAAQL7QzEw9m5kZPv////9mSTvAAABAvtDMTD2bmRk+/////2ZJO8AAAEA+mpkZPpuZGT7/////2eRKwAAAQD6amRk+u7s7Pv/////Z5ErAAABAvtDMTD27uzs+/////9nkSsAAAEC+0MxMPbu7Oz7/////2eRKwAAAQD6amRk+u7s7Pv////9MgFrAAABAPpiZGT7g3V0+/////0yAWsAAAEC+zcxMPeDdXT7/////TIBawAAAQL7NzEw94N1dPv////9MgFrAAABAPpiZGT7g3V0+/////78basAAAEA+mJkZPgAAgD7/////vxtqwAAAQL7NzEw9AACAPv////+/G2rAAABAvs3MDD8AAEA//////78basAAAEA+zcwMP6uqaj//////Mrd5wAAAQD6pfgQ/q6pqP/////8yt3nAAABAvql+BD8AAEA/"),
 "format": 34359742527,
 "index_count": 180,
 "index_data": PackedByteArray("AAABAAIAAAACAAMAAAADAAQAAAAEAAUAAAAFAAYAAAAGAAcAAAAHAAgAAAAIAAkAAAAJAAoAAAAKAAsAAAALAAwAAAAMAA0AAAANAA4ADgAPAAAAEAARABIAEAASABMAEAATABQAEAAUABUAEAAVABYAEAAWABcAEAAXABgAEAAYABkAEAAZABoAEAAaABsAEAAbABwAEAAcAB0AEAAdAB4AHgAfABAAIAAhACIAIgAjACAAJAAlACYAJgAnACQAKAApACoAKgArACgALAAtAC4ALgAvACwAMAAxADIAMgAzADAANAA1ADYANgA3ADQAOAA5ADoAOgA7ADgAPAA9AD4APgA/ADwAQABBAEIAQgBDAEAARABFAEYARgBHAEQASABJAEoASgBLAEgATABNAE4ATgBPAEwAUABRAFIAUgBTAFAAVABVAFYAVgBXAFQAWABZAFoAWgBbAFgAXABdAF4AXgBfAFwA"),
@@ -336,7 +337,7 @@ _surfaces = [{
 }]
 metadata/ub_uv2_texel = 0.2
 metadata/ub_uv2_scale = Vector3(0.09, 0.09, 0.09)
-metadata/ub_compile_hash = 3098246625
+metadata/ub_compile_hash = 1681480169
 
 [sub_resource type="Resource" id="Resource_7f7gc"]
 script = ExtResource("3_h1gip")
@@ -484,7 +485,7 @@ color_corners = PackedColorArray()
 script = ExtResource("4_uu1ao")
 positions = PackedVector3Array(0.625, 0, 0, 0.5774247, 0, 0.23917715, 0.44194174, 0, 0.44194174, 0.23917715, 0, 0.5774247, 3.826895e-17, 0, 0.625, -0.23917715, 0, 0.5774247, -0.44194174, 0, 0.44194174, -0.5774247, 0, 0.23917715, -0.625, 0, 7.65379e-17, -0.5774247, 0, -0.23917715, -0.44194174, 0, -0.44194174, -0.23917715, 0, -0.5774247, -1.1480685e-16, 0, -0.625, 0.23917715, 0, -0.5774247, 0.44194174, 0, -0.44194174, 0.5774247, 0, -0.23917715, 0.625, 0.375, 0, 0.5774247, 0.375, 0.23917715, 0.44194174, 0.375, 0.44194174, 0.23917715, 0.375, 0.5774247, 3.826895e-17, 0.375, 0.625, -0.23917715, 0.375, 0.5774247, -0.44194174, 0.375, 0.44194174, -0.5774247, 0.375, 0.23917715, -0.625, 0.375, 7.65379e-17, -0.5774247, 0.375, -0.23917715, -0.44194174, 0.375, -0.44194174, -0.23917715, 0.375, -0.5774247, -1.1480685e-16, 0.375, -0.625, 0.23917715, 0.375, -0.5774247, 0.44194174, 0.375, -0.44194174, 0.5774247, 0.375, -0.23917715)
 faces = Array[ExtResource("3_h1gip")]([SubResource("Resource_7f7gc"), SubResource("Resource_vtyg5"), SubResource("Resource_hdc0f"), SubResource("Resource_fpwtj"), SubResource("Resource_emuob"), SubResource("Resource_r1ndy"), SubResource("Resource_lvng4"), SubResource("Resource_l73my"), SubResource("Resource_d3r2p"), SubResource("Resource_fpytl"), SubResource("Resource_gvoyh"), SubResource("Resource_qv0j1"), SubResource("Resource_lxbns"), SubResource("Resource_httj4"), SubResource("Resource_t47ua"), SubResource("Resource_u541f"), SubResource("Resource_31woy"), SubResource("Resource_coxj3")])
-material_slots = Array[Material]([ExtResource("1_p55s7"), ExtResource("5_swyqc")])
+material_slots = Array[Material]([ExtResource("1_p55s7"), ExtResource("5_swyqc"), ExtResource("9_oui84"), ExtResource("1_h1gip")])
 shape_spec = {
 "base": true,
 "dims": {
@@ -499,13 +500,14 @@ shape_spec = {
 }
 }
 
-[node name="small_button" type="Node3D" unique_id=2128636769 node_paths=PackedStringArray("targets")]
+[node name="small_button" type="Node3D" unique_id=2128636769]
 transform = Transform3D(0.09, 0, 0, 0, 0.09, 0, 0, 0, 0.09, 0, 0, 0)
 script = ExtResource("1_swyqc")
-targets = [NodePath("behavior")]
 
-[node name="behavior" type="Node" parent="." unique_id=1603203494]
+[node name="behavior" type="Node" parent="." unique_id=1603203494 node_paths=PackedStringArray("activatable", "mesh")]
 script = ExtResource("2_47gya")
+activatable = NodePath("..")
+mesh = NodePath("../pad/button")
 material = ExtResource("3_47gya")
 
 [node name="pad" type="MeshInstance3D" parent="." unique_id=1129468992]

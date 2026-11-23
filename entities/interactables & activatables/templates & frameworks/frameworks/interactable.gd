@@ -1,128 +1,94 @@
-@tool
 extends Activatable
 class_name Interactable
 ## "Interactables" are Activatables that can be directly interacted with. Interactables can activate Activatables.
 ## They can also target other Interactables, so you can have a button that toggles the state of another button, or something.
 
-signal interacted(is_press:bool,player:Node,interact_point:Vector3)
-
-@export var behavior:BEHAVIOR = BEHAVIOR.PRESS:
-	set(value):
-		behavior = value
-		if behavior in [BEHAVIOR.PRESS, BEHAVIOR.TOGGLE]:
-			grabs_mouse = false
-@export var duration:float = 0.10
-@export var inverted:bool = false:
-	set(value):
-		if self is not Manipulatable:
-			inverted = value
-@export var grabs_mouse:bool = false:
-	set(value):
-		grabs_mouse = value
-		if grabs_mouse:
-			behavior = BEHAVIOR.HOLD
-@export_group("Analog")
-@export_range(0,1,0.01) var analog_off:float = 0.00
-@export_range(0,1,0.01) var analog_on:float = 1.00
+signal interaction_initiated(player:Node,point:Vector3)
+signal interaction_updated(mouse_delta:Vector2)
+signal interaction_terminated
 
 enum BEHAVIOR {PRESS,TOGGLE,HOLD}
+@export var behavior:BEHAVIOR = BEHAVIOR.PRESS
+@export var duration:float = 0.15
+@export var inverted:bool = false
+@export var on_value:float = 1.0
+@export var off_value:float = 0.0
 
-var timer:Timer
-var who_is_responsible:Node = null
-var interaction_point:Vector3 = Vector3.ZERO
-var analog_output:Variant:
-	set(value):
-		if analog_output != value:
-			analog_output = value
-			analog_value_changed.emit(self,value)
+var timer:Timer = Timer.new()
+var interacting:bool = false
+var on_state:bool
+var off_state:bool
+var release_queued:bool = false
+
+#########################################################################################################################################
 
 func _ready() -> void:
-	if Engine.is_editor_hint():
-		return
-	super._ready()
-	if timer == null:
-		timer = Timer.new()
-		timer.name = "InteractionTimer"
-		add_child(timer)
+	on_state = not inverted
+	off_state = inverted
+	
+	add_child(timer)
 	timer.one_shot = true
-	if not timer.timeout.is_connected(_on_timeout):
-		timer.timeout.connect(_on_timeout)
-	interacted.connect(_onInteract)
+	timer.timeout.connect(_onTimeout)
+	_set_state_and_value(off_state)
 	return
 
-func _onInteract(is_press:bool,player:Node,interact_point:Vector3) -> void:
+#########################################################################################################################################
+
+func initiate_interaction(player:Node,point:Vector3) -> void:
+	if not interacting:
+		interacting = true
+		release_queued = false
+		match behavior:
+			BEHAVIOR.PRESS:
+				if timer.is_stopped():
+					timer.start(duration)
+					_set_state_and_value(on_state)
+			BEHAVIOR.TOGGLE:
+				if timer.is_stopped():
+					timer.start(duration)
+					_set_state_and_value(not state)
+			BEHAVIOR.HOLD:
+				if timer.is_stopped():
+					timer.start(duration)
+					_set_state_and_value(on_state)
+		interaction_initiated.emit(player,point)
+	return
+
+func update_interaction(mouse_delta:Vector2) -> void:
+	if interacting:
+		interaction_updated.emit(mouse_delta)
+	return
+
+func terminate_interaction() -> void:
+	if interacting:
+		match behavior:
+			BEHAVIOR.PRESS:
+				pass
+			BEHAVIOR.TOGGLE:
+				pass
+			BEHAVIOR.HOLD:
+				if timer.is_stopped():
+					_set_state_and_value(off_state)
+				else:
+					release_queued = true
+		interacting = false
+		interaction_terminated.emit()
+
+#########################################################################################################################################
+
+func _onTimeout() -> void:
 	match behavior:
 		BEHAVIOR.PRESS:
-			if not is_press:
-				return
-			if timer.is_stopped():
-				timer.start(duration)
-				who_is_responsible = player
-				interaction_point = interact_point
-				if not inverted:
-					self.activated.emit(who_is_responsible,self,interact_point)
-				else:
-					self.deactivated.emit(who_is_responsible,self,interact_point)
-				
-		BEHAVIOR.TOGGLE:
-			if not is_press:
-				return
-			if timer.is_stopped():
-				timer.start(duration)
-				who_is_responsible = player
-				interaction_point = interact_point
-				if is_active:
-					self.deactivated.emit(who_is_responsible,self,interaction_point)
-				else:
-					self.activated.emit(who_is_responsible,self,interaction_point)
-					
-		BEHAVIOR.HOLD:
-			if is_press:
-				who_is_responsible = player
-				interaction_point = interact_point
-				if not inverted:
-					self.activated.emit(who_is_responsible,self,interaction_point)
-				else:
-					self.deactivated.emit(who_is_responsible,self,interaction_point)
-			else:
-				if not inverted:
-					self.deactivated.emit(who_is_responsible,self,interaction_point)
-				else:
-					self.activated.emit(who_is_responsible,self,interaction_point)
-	return
-
-func _onActivate(player:Node,source:Interactable,interact_point:Vector3) -> void: # overwriting from Activatable to include analog support
-	super._onActivate(player,source,interact_point)
-	_update_analog_output()
-	return
-
-func _onDeactivate(player:Node,source:Interactable,interact_point:Vector3) -> void: # overwriting from Activatable to include analog support
-	super._onDeactivate(player,source,interact_point)
-	_update_analog_output()
-	return
-
-func _initialize_state() -> void: # overwriting from Activatable to respect inversion state
-	if inverted:
-		activated.emit(null, self, global_position)
-	else:
-		deactivated.emit(null, self, global_position)
-	return
-
-### HELPER FUNCTIONS ###
-
-func _on_timeout() -> void:
-	match behavior:
-		BEHAVIOR.PRESS:
-			if not inverted:
-				self.deactivated.emit(who_is_responsible,self,interaction_point)
-			else:
-				self.activated.emit(who_is_responsible,self,interaction_point)
+			_set_state_and_value(off_state)
 		BEHAVIOR.TOGGLE:
 			pass
 		BEHAVIOR.HOLD:
-			pass
+			if release_queued:
+				release_queued = false
+				_set_state_and_value(off_state)
 	return
 
-func _update_analog_output() -> void:
-	analog_output = analog_on if is_active else analog_off
+func _set_state_and_value(new_state:bool) -> void:
+	set_state(new_state)
+	set_value(on_value if new_state else off_value)
 	return

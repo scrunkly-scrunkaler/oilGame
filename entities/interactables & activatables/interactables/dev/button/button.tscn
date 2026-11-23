@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://ciusg3nel3nix"]
 
 [ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactable.gd" id="1_8wvtn"]
-[ext_resource type="Script" uid="uid://nm3rf3la8eso" path="res://entities/interactables & activatables/interactables/dev/button/behavior.gd" id="2_o7eab"]
+[ext_resource type="Script" uid="uid://c1vc12plrsual" path="res://entities/interactables & activatables/interactables/dev/button/behavior.gd" id="2_o7eab"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="2_v17qb"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_02.tres" id="3_7w3x5"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="4_5ie61"]
@@ -474,13 +474,14 @@ positions = PackedVector3Array(0.69290966, 0.125, -0.28701258, 0.75, 0.125, 0, 0
 faces = Array[ExtResource("5_qafy7")]([SubResource("Resource_rh0pj"), SubResource("Resource_854op"), SubResource("Resource_tmygy"), SubResource("Resource_mlmir"), SubResource("Resource_8ugtu"), SubResource("Resource_f34b0"), SubResource("Resource_qtrdw"), SubResource("Resource_0q6pg"), SubResource("Resource_bkkbt"), SubResource("Resource_c3tvo"), SubResource("Resource_ir1gn"), SubResource("Resource_drwjy"), SubResource("Resource_68nff"), SubResource("Resource_wmgml"), SubResource("Resource_o3olp"), SubResource("Resource_7d64t"), SubResource("Resource_0ib2f"), SubResource("Resource_1fife")])
 material_slots = Array[Material]([ExtResource("7_s6fyk")])
 
-[node name="button" type="Node3D" unique_id=1651532447 node_paths=PackedStringArray("targets")]
+[node name="button" type="Node3D" unique_id=1651532447]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
 script = ExtResource("1_8wvtn")
-targets = [NodePath("behavior")]
 
-[node name="behavior" type="Node" parent="." unique_id=1400948992]
+[node name="behavior" type="Node" parent="." unique_id=545501054 node_paths=PackedStringArray("activatable", "mesh")]
 script = ExtResource("2_o7eab")
+activatable = NodePath("..")
+mesh = NodePath("../button")
 material = ExtResource("8_5ie61")
 
 [node name="pad" type="MeshInstance3D" parent="." unique_id=761101]

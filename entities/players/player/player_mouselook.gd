@@ -33,7 +33,7 @@ func mouse_movement(event:InputEvent) -> void:
 func mouse_physics_handler() -> void:
 	mouse_delta = Vector2.ZERO
 	
-	if ACTIONS.pause:
+	if ACTIONS.pause_pressed:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	return
 

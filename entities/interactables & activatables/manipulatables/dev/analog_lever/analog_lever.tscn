@@ -378,6 +378,7 @@ hard_snap = true
 soft_snap = true
 soft_snap_threshold = 45.0
 soft_snap_strength = 40
+follow_strength = 60
 behavior = 2
 grabs_mouse = true
 

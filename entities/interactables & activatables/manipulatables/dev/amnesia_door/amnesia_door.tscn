@@ -289,16 +289,8 @@ positions = PackedVector3Array(-0.1, 0, -0.1, -0.1, 2.5, -0.1, -0.1, 0, 0.1, 0.1
 faces = Array[ExtResource("7_gdjat")]([SubResource("Resource_imh2x"), SubResource("Resource_v4pdb"), SubResource("Resource_5ssju"), SubResource("Resource_c6kms"), SubResource("Resource_5xy8h"), SubResource("Resource_pvdd5"), SubResource("Resource_ut8bf"), SubResource("Resource_sluuj"), SubResource("Resource_es1rh"), SubResource("Resource_8hula"), SubResource("Resource_03lut"), SubResource("Resource_eckkg"), SubResource("Resource_6adc1"), SubResource("Resource_cqmxf"), SubResource("Resource_cb2jb"), SubResource("Resource_yicuh"), SubResource("Resource_0vash"), SubResource("Resource_yic1a"), SubResource("Resource_s5cka"), SubResource("Resource_isswt"), SubResource("Resource_npgi2"), SubResource("Resource_rr8qq"), SubResource("Resource_sfbff"), SubResource("Resource_gp0u8"), SubResource("Resource_kawwv"), SubResource("Resource_y40id"), SubResource("Resource_26kgk"), SubResource("Resource_6x1ef"), SubResource("Resource_jo8sn"), SubResource("Resource_e3o2y"), SubResource("Resource_pv06t")])
 material_slots = Array[Material]([ExtResource("5_6moma")])
 
-[node name="amnesia_door" type="Node3D" unique_id=537649467 node_paths=PackedStringArray("moving_body", "joint")]
+[node name="amnesia_door" type="Node3D" unique_id=537649467]
 script = ExtResource("1_yr4jc")
-moving_body = NodePath("door")
-joint = NodePath("hinge")
-snapping = true
-hard_snap = true
-soft_snap = true
-soft_snap_threshold = 12.0
-behavior = 2
-grabs_mouse = true
 
 [node name="door" type="RigidBody3D" parent="." unique_id=524555825]
 collision_layer = 2
