@@ -4,13 +4,14 @@ extends Node
 ### adjustables ###
 
 var interactReach:float = 1.9			# (def: 1.9) the maximum distance from which the player can interact with an interactable (in meters)
-var interactReachHoldCoef:float = 1.5	# (def: 1.5) the coefficient of interactReach that the player can travel from a held interaction before it is considered out of range and automatically released.
+var interactReachHoldCoef:float = 1.25	# (def: 1.5) the coefficient of interactReach that the player can travel from a held interaction before it is considered out of range and automatically released.
 var interactAssistCoef:float = 0.040	# (def: 0.028) the coeffiecient that dictates the size of the player's shapecast interaction assister
 
 ### intermediaries ###
 
 var active_interactable:Interactable
 var active_interaction_point:Vector3
+var out_of_range:bool
 
 #########################################################################################################################################
 
@@ -20,13 +21,18 @@ func try_interact() -> void:
 			active_interactable = _find_interactable()
 			if is_instance_valid(active_interactable):
 				active_interactable.initiate_interaction(player,active_interaction_point)
+				if active_interactable is Manipulatable and active_interactable.interacting:
+					%mouselook.mouseState = %mouselook.MOUSE_STATE.INTERACT
 	
 	if ACTIONS.interact:
+		out_of_range = %interactRay.global_position.distance_to(active_interaction_point) > (interactReach * interactReachHoldCoef)
 		if is_instance_valid(active_interactable):
 			active_interactable.update_interaction(%mouselook.mouse_delta)
 	
-	if ACTIONS.interact_released or not ACTIONS.interact:
+	if ACTIONS.interact_released or not ACTIONS.interact or out_of_range:
 		if is_instance_valid(active_interactable):
+			if active_interactable is Manipulatable:
+				%mouselook.mouseState = %mouselook.MOUSE_STATE.LOOK
 			active_interactable.terminate_interaction()
 		active_interactable = null
 		active_interaction_point = Vector3.ZERO

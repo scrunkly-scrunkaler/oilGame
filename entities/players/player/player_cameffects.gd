@@ -79,8 +79,9 @@ func view_roll(delta:float) -> void:
 	return
 
 func manipulatable_cam_tracking(delta:float) -> void:
-	if %mouselook.mouseState == %mouselook.MOUSE_STATE.INTERACT and is_instance_valid(%interaction.active_manipulatable):
-		var targetPoint:Vector3 = %interaction.manipulatable_interact_point
+	var target:Manipulatable = %interaction.active_interactable as Manipulatable
+	if %mouselook.mouseState == %mouselook.MOUSE_STATE.INTERACT and is_instance_valid(%interaction.active_interactable):
+		var targetPoint:Vector3 = target.moving_body.to_global(target.manip_point)
 		var targetDir:Vector3 = targetPoint - %headEyes.global_position
 		if not targetDir.is_zero_approx():
 			var eyesForward:Vector3 = -%headEyes.global_basis.z.normalized()

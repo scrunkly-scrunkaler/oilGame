@@ -215,10 +215,11 @@ material_slots = Array[Material]([ExtResource("7_7n4rh"), ExtResource("10_6rvh3"
 [node name="text_display" type="Node3D" unique_id=800234434 node_paths=PackedStringArray("targets")]
 transform = Transform3D(0.5, 0, 0, 0, -2.1855694e-08, -0.5, 0, 0.5, -2.1855694e-08, 0, 0, 0)
 script = ExtResource("1_el4th")
-targets = [NodePath("behavior")]
+targets = [null]
 
-[node name="behavior" type="Node" parent="." unique_id=1459157040 node_paths=PackedStringArray("number_label")]
+[node name="behavior" type="Node" parent="." unique_id=1459157040 node_paths=PackedStringArray("activatable", "number_label")]
 script = ExtResource("2_bqcah")
+activatable = NodePath("..")
 number_label = NodePath("../screen/SubViewport/display UI/CenterContainer/Label")
 
 [node name="frame" type="MeshInstance3D" parent="." unique_id=580553213]

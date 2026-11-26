@@ -2,7 +2,7 @@
 
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="1_h1gip"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_p55s7"]
-[ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactable.gd" id="1_swyqc"]
+[ext_resource type="Script" uid="uid://chf4hen6g30x7" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactables/buttonswitch.gd" id="1_swyqc"]
 [ext_resource type="Script" uid="uid://dcolkvek3gdg" path="res://entities/interactables & activatables/interactables/dev/small_button/behavior.gd" id="2_47gya"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_u1evq"]
 [ext_resource type="Material" path="res://assets/materials/dev/emissive/Red.tres" id="3_47gya"]
@@ -329,7 +329,7 @@ _surfaces = [{
 "format": 34359742527,
 "index_count": 180,
 "index_data": PackedByteArray("AAABAAIAAAACAAMAAAADAAQAAAAEAAUAAAAFAAYAAAAGAAcAAAAHAAgAAAAIAAkAAAAJAAoAAAAKAAsAAAALAAwAAAAMAA0AAAANAA4ADgAPAAAAEAARABIAEAASABMAEAATABQAEAAUABUAEAAVABYAEAAWABcAEAAXABgAEAAYABkAEAAZABoAEAAaABsAEAAbABwAEAAcAB0AEAAdAB4AHgAfABAAIAAhACIAIgAjACAAJAAlACYAJgAnACQAKAApACoAKgArACgALAAtAC4ALgAvACwAMAAxADIAMgAzADAANAA1ADYANgA3ADQAOAA5ADoAOgA7ADgAPAA9AD4APgA/ADwAQABBAEIAQgBDAEAARABFAEYARgBHAEQASABJAEoASgBLAEgATABNAE4ATgBPAEwAUABRAFIAUgBTAFAAVABVAFYAVgBXAFQAWABZAFoAWgBbAFgAXABdAF4AXgBfAFwA"),
-"material": ExtResource("5_swyqc"),
+"material": ExtResource("3_47gya"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 96,
@@ -337,26 +337,26 @@ _surfaces = [{
 }]
 metadata/ub_uv2_texel = 0.2
 metadata/ub_uv2_scale = Vector3(0.09, 0.09, 0.09)
-metadata/ub_compile_hash = 1681480169
+metadata/ub_compile_hash = 281391046
 
 [sub_resource type="Resource" id="Resource_7f7gc"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31)
-material_index = 1
+material_index = 4
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_vtyg5"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)
-material_index = 1
+material_index = 4
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_hdc0f"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(0, 1, 17, 16)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(0, 0.1875, -0.2438629, 0.1875, -0.2438629, -0.1875, 0, -0.1875)
 color_corners = PackedColorArray()
@@ -364,7 +364,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_fpwtj"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(1, 2, 18, 17)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-0.2438629, 0.1875, -0.4877258, 0.1875, -0.4877258, -0.1875, -0.2438629, -0.1875)
 color_corners = PackedColorArray()
@@ -372,7 +372,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_emuob"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(2, 3, 19, 18)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-0.4877258, 0.1875, -0.7315887, 0.1875, -0.7315887, -0.1875, -0.4877258, -0.1875)
 color_corners = PackedColorArray()
@@ -380,7 +380,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_r1ndy"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(3, 4, 20, 19)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-0.7315887, 0.1875, -0.9754516, 0.1875, -0.9754516, -0.1875, -0.7315887, -0.1875)
 color_corners = PackedColorArray()
@@ -388,7 +388,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_lvng4"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(4, 5, 21, 20)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-0.9754516, 0.1875, -1.2193145, 0.1875, -1.2193145, -0.1875, -0.9754516, -0.1875)
 color_corners = PackedColorArray()
@@ -396,7 +396,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_l73my"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(5, 6, 22, 21)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-1.2193145, 0.1875, -1.4631774, 0.1875, -1.4631774, -0.1875, -1.2193145, -0.1875)
 color_corners = PackedColorArray()
@@ -404,7 +404,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_d3r2p"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(6, 7, 23, 22)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-1.4631774, 0.1875, -1.7070403, 0.1875, -1.7070403, -0.1875, -1.4631774, -0.1875)
 color_corners = PackedColorArray()
@@ -412,7 +412,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_fpytl"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(7, 8, 24, 23)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-1.7070403, 0.1875, -1.9509032, 0.1875, -1.9509032, -0.1875, -1.7070403, -0.1875)
 color_corners = PackedColorArray()
@@ -420,7 +420,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_gvoyh"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(8, 9, 25, 24)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-1.9509032, 0.1875, -2.194766, 0.1875, -2.194766, -0.1875, -1.9509032, -0.1875)
 color_corners = PackedColorArray()
@@ -428,7 +428,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_qv0j1"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(9, 10, 26, 25)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-2.194766, 0.1875, -2.438629, 0.1875, -2.438629, -0.1875, -2.194766, -0.1875)
 color_corners = PackedColorArray()
@@ -436,7 +436,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_lxbns"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(10, 11, 27, 26)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-2.438629, 0.1875, -2.682492, 0.1875, -2.682492, -0.1875, -2.438629, -0.1875)
 color_corners = PackedColorArray()
@@ -444,7 +444,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_httj4"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(11, 12, 28, 27)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-2.682492, 0.1875, -2.926355, 0.1875, -2.926355, -0.1875, -2.682492, -0.1875)
 color_corners = PackedColorArray()
@@ -452,7 +452,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_t47ua"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(12, 13, 29, 28)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-2.926355, 0.1875, -3.1702178, 0.1875, -3.1702178, -0.1875, -2.926355, -0.1875)
 color_corners = PackedColorArray()
@@ -460,7 +460,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_u541f"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(13, 14, 30, 29)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-3.1702178, 0.1875, -3.4140806, 0.1875, -3.4140806, -0.1875, -3.1702178, -0.1875)
 color_corners = PackedColorArray()
@@ -468,7 +468,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_31woy"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(14, 15, 31, 30)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-3.4140806, 0.1875, -3.6579435, 0.1875, -3.6579435, -0.1875, -3.4140806, -0.1875)
 color_corners = PackedColorArray()
@@ -476,7 +476,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_coxj3"]
 script = ExtResource("3_h1gip")
 vertices = PackedInt32Array(15, 0, 16, 31)
-material_index = 1
+material_index = 4
 uv_manual = true
 uv_coords = PackedVector2Array(-3.6579435, 0.1875, -3.9018064, 0.1875, -3.9018064, -0.1875, -3.6579435, -0.1875)
 color_corners = PackedColorArray()
@@ -485,7 +485,7 @@ color_corners = PackedColorArray()
 script = ExtResource("4_uu1ao")
 positions = PackedVector3Array(0.625, 0, 0, 0.5774247, 0, 0.23917715, 0.44194174, 0, 0.44194174, 0.23917715, 0, 0.5774247, 3.826895e-17, 0, 0.625, -0.23917715, 0, 0.5774247, -0.44194174, 0, 0.44194174, -0.5774247, 0, 0.23917715, -0.625, 0, 7.65379e-17, -0.5774247, 0, -0.23917715, -0.44194174, 0, -0.44194174, -0.23917715, 0, -0.5774247, -1.1480685e-16, 0, -0.625, 0.23917715, 0, -0.5774247, 0.44194174, 0, -0.44194174, 0.5774247, 0, -0.23917715, 0.625, 0.375, 0, 0.5774247, 0.375, 0.23917715, 0.44194174, 0.375, 0.44194174, 0.23917715, 0.375, 0.5774247, 3.826895e-17, 0.375, 0.625, -0.23917715, 0.375, 0.5774247, -0.44194174, 0.375, 0.44194174, -0.5774247, 0.375, 0.23917715, -0.625, 0.375, 7.65379e-17, -0.5774247, 0.375, -0.23917715, -0.44194174, 0.375, -0.44194174, -0.23917715, 0.375, -0.5774247, -1.1480685e-16, 0.375, -0.625, 0.23917715, 0.375, -0.5774247, 0.44194174, 0.375, -0.44194174, 0.5774247, 0.375, -0.23917715)
 faces = Array[ExtResource("3_h1gip")]([SubResource("Resource_7f7gc"), SubResource("Resource_vtyg5"), SubResource("Resource_hdc0f"), SubResource("Resource_fpwtj"), SubResource("Resource_emuob"), SubResource("Resource_r1ndy"), SubResource("Resource_lvng4"), SubResource("Resource_l73my"), SubResource("Resource_d3r2p"), SubResource("Resource_fpytl"), SubResource("Resource_gvoyh"), SubResource("Resource_qv0j1"), SubResource("Resource_lxbns"), SubResource("Resource_httj4"), SubResource("Resource_t47ua"), SubResource("Resource_u541f"), SubResource("Resource_31woy"), SubResource("Resource_coxj3")])
-material_slots = Array[Material]([ExtResource("1_p55s7"), ExtResource("5_swyqc"), ExtResource("9_oui84"), ExtResource("1_h1gip")])
+material_slots = Array[Material]([ExtResource("1_p55s7"), ExtResource("5_swyqc"), ExtResource("9_oui84"), ExtResource("1_h1gip"), ExtResource("3_47gya")])
 shape_spec = {
 "base": true,
 "dims": {
@@ -508,7 +508,7 @@ script = ExtResource("1_swyqc")
 script = ExtResource("2_47gya")
 activatable = NodePath("..")
 mesh = NodePath("../pad/button")
-material = ExtResource("3_47gya")
+material = ExtResource("5_swyqc")
 
 [node name="pad" type="MeshInstance3D" parent="." unique_id=1129468992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.063)

@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://djc2eww2wvhi8"]
 
-[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/manipulatable.gd" id="1_yr4jc"]
+[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactables/manipulatable.gd" id="1_yr4jc"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="3_sm2m2"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_03.tres" id="4_wpbk1"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="5_6moma"]
@@ -289,8 +289,15 @@ positions = PackedVector3Array(-0.1, 0, -0.1, -0.1, 2.5, -0.1, -0.1, 0, 0.1, 0.1
 faces = Array[ExtResource("7_gdjat")]([SubResource("Resource_imh2x"), SubResource("Resource_v4pdb"), SubResource("Resource_5ssju"), SubResource("Resource_c6kms"), SubResource("Resource_5xy8h"), SubResource("Resource_pvdd5"), SubResource("Resource_ut8bf"), SubResource("Resource_sluuj"), SubResource("Resource_es1rh"), SubResource("Resource_8hula"), SubResource("Resource_03lut"), SubResource("Resource_eckkg"), SubResource("Resource_6adc1"), SubResource("Resource_cqmxf"), SubResource("Resource_cb2jb"), SubResource("Resource_yicuh"), SubResource("Resource_0vash"), SubResource("Resource_yic1a"), SubResource("Resource_s5cka"), SubResource("Resource_isswt"), SubResource("Resource_npgi2"), SubResource("Resource_rr8qq"), SubResource("Resource_sfbff"), SubResource("Resource_gp0u8"), SubResource("Resource_kawwv"), SubResource("Resource_y40id"), SubResource("Resource_26kgk"), SubResource("Resource_6x1ef"), SubResource("Resource_jo8sn"), SubResource("Resource_e3o2y"), SubResource("Resource_pv06t")])
 material_slots = Array[Material]([ExtResource("5_6moma")])
 
-[node name="amnesia_door" type="Node3D" unique_id=537649467]
+[node name="amnesia_door" type="Node3D" unique_id=537649467 node_paths=PackedStringArray("moving_body", "joint")]
 script = ExtResource("1_yr4jc")
+moving_body = NodePath("door")
+joint = NodePath("hinge")
+snap_points = 1
+soft_snapping = true
+soft_snap_threshold = 12.0
+soft_snap_strength = 3.0
+hard_snapping = true
 
 [node name="door" type="RigidBody3D" parent="." unique_id=524555825]
 collision_layer = 2

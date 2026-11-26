@@ -4,12 +4,12 @@ class_name Activatable
 ## How do you activate them? With an Interactable.
 
 signal state_changed(state:bool)
-signal value_changed(value:float)
+signal value_changed(value:Variant)
 
 @export var targets:Array[Activatable] = []
 
 var state:bool = false
-var value:float = 0.0
+var value:Variant = 0.0
 
 #########################################################################################################################################
 
@@ -29,13 +29,15 @@ func set_state(new_state:bool) -> void:
 					target.set_state(state)
 	return
 
-func set_value(new_value:float) -> void:
-	if value != new_value:
+func set_value(new_value:Variant) -> void:
+	if typeof(value) != typeof(new_value) or value != new_value:
 		value = new_value
 		value_changed.emit(value)
 	
 		for target in targets:
 			if is_instance_valid(target) and target != self:
-				if not (target is Interactable):
+				if target is Manipulatable:
+					target.receive_value(value)
+				elif not (target is Interactable):
 					target.set_value(value)
 	return

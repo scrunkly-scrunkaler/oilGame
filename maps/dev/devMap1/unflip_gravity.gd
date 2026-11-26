@@ -1,16 +1,18 @@
 extends Node
 
-signal activated(player:Node,interactable:Interactable,interact_point:Vector3)
-signal deactivated(player:Node,interactable:Interactable,interact_point:Vector3)
-signal while_held(player:Node,interactable:Interactable,interact_point:Vector3,mouse_delta:Vector2)
+@export var activatable:Activatable
 
 func _ready() -> void:
-	activated.connect(_onActivated)
-	deactivated.connect(_onDeactivated)
-	while_held.connect(_whileHeld)
-	return
+	activatable.state_changed.connect(_onStateChange)
+	activatable.value_changed.connect(_onValueChange)
+	_onStateChange(activatable.state)
+	_onValueChange(activatable.value)
 
-func _onActivated(player:Node,interactable:Interactable,interact_point:Vector3) -> void:
+
+func _onStateChange(state:bool) -> void:
+	if not state:
+		return
+		
 	PhysicsServer3D.area_set_param(
 		get_viewport().get_world_3d().space,
 		PhysicsServer3D.AREA_PARAM_GRAVITY_VECTOR,
@@ -18,8 +20,5 @@ func _onActivated(player:Node,interactable:Interactable,interact_point:Vector3) 
 	)
 	return
 
-func _onDeactivated(player:Node,interactable:Interactable,interact_point:Vector3) -> void:
-	return
-
-func _whileHeld(player:Node,interactable:Interactable,interact_point:Vector3,mouse_delta:Vector2) -> void:	
+func _onValueChange(value:float) -> void:
 	return

@@ -2,7 +2,7 @@
 
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Red/texture_03.tres" id="1_3qwp6"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_61fh2"]
-[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/manipulatable.gd" id="2_rf0xg"]
+[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactables/manipulatable.gd" id="2_rf0xg"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="3_kygri"]
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_qtoqt"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="4_rf0xg"]
@@ -725,9 +725,12 @@ transform = Transform3D(0.16, 0, 0, 0, 0.16, 0, 0, 0, 0.16, 0, 0, 0)
 script = ExtResource("2_rf0xg")
 moving_body = NodePath("wheel")
 joint = NodePath("hinge")
-continuousRotations = 3
-behavior = 2
-grabs_mouse = true
+snap_points = 3
+soft_snapping = true
+soft_snap_strength = 500.0
+hard_snapping = true
+multirotate = true
+lock_immediately = true
 
 [node name="wheel" type="RigidBody3D" parent="." unique_id=533957296]
 mass = 30.0

@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://ciusg3nel3nix"]
 
-[ext_resource type="Script" uid="uid://chd6r0kxwjt1q" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactable.gd" id="1_8wvtn"]
+[ext_resource type="Script" uid="uid://chf4hen6g30x7" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactables/buttonswitch.gd" id="1_8wvtn"]
 [ext_resource type="Script" uid="uid://c1vc12plrsual" path="res://entities/interactables & activatables/interactables/dev/button/behavior.gd" id="2_o7eab"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="2_v17qb"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_02.tres" id="3_7w3x5"]
@@ -9,8 +9,9 @@
 [ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="6_au7x6"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Red/texture_03.tres" id="7_s6fyk"]
 [ext_resource type="Material" uid="uid://ytnp8lx72pk7" path="res://assets/materials/dev/emissive/Green.tres" id="8_5ie61"]
+[ext_resource type="Material" path="res://assets/materials/dev/emissive/Red.tres" id="9_gm0yy"]
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_xjx7d"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_srl65"]
 lightmap_size_hint = Vector2i(22, 18)
 _surfaces = [{
 "aabb": AABB(-1, 0, -1, 2, 0.25, 2),
@@ -326,7 +327,7 @@ positions = PackedVector3Array(-1, 0, 1, -1, 0, -1, -1, 0.25, -1, -1, 0.25, 1, 1
 faces = Array[ExtResource("5_qafy7")]([SubResource("Resource_lch1h"), SubResource("Resource_yky8y"), SubResource("Resource_gw2gp"), SubResource("Resource_dm8g7"), SubResource("Resource_rw66t"), SubResource("Resource_27u3f"), SubResource("Resource_5g0i7"), SubResource("Resource_koqy2"), SubResource("Resource_j4pt2"), SubResource("Resource_vpj88"), SubResource("Resource_3ck33"), SubResource("Resource_gpsk5"), SubResource("Resource_xw6m1"), SubResource("Resource_5venq"), SubResource("Resource_iopvi"), SubResource("Resource_iy2mr"), SubResource("Resource_l0wha"), SubResource("Resource_mpqrk"), SubResource("Resource_l1yb7"), SubResource("Resource_6c2ym"), SubResource("Resource_i14ou"), SubResource("Resource_jpfjs"), SubResource("Resource_ry1ds"), SubResource("Resource_mlu8k"), SubResource("Resource_eud4l"), SubResource("Resource_wqcm8"), SubResource("Resource_ogm7b"), SubResource("Resource_0lnbl"), SubResource("Resource_46cnv"), SubResource("Resource_kb1wu"), SubResource("Resource_5rrjx"), SubResource("Resource_kiuhy"), SubResource("Resource_ptf26"), SubResource("Resource_6u1w3"), SubResource("Resource_b1fso"), SubResource("Resource_7pb03"), SubResource("Resource_q3m1u"), SubResource("Resource_gsjry")])
 material_slots = Array[Material]([ExtResource("2_v17qb"), ExtResource("3_7w3x5")])
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_lch1h"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_gm0yy"]
 lightmap_size_hint = Vector2i(14, 14)
 _surfaces = [{
 "aabb": AABB(-0.75, 0, -0.75, 1.5, 0.125, 1.5),
@@ -334,7 +335,7 @@ _surfaces = [{
 "format": 34359742527,
 "index_count": 180,
 "index_data": PackedByteArray("AAABAAIAAAACAAMAAAADAAQAAAAEAAUAAAAFAAYAAAAGAAcAAAAHAAgAAAAIAAkAAAAJAAoAAAAKAAsAAAALAAwAAAAMAA0AAAANAA4ADgAPAAAAEAARABIAEAASABMAEAATABQAEAAUABUAEAAVABYAEAAWABcAEAAXABgAEAAYABkAEAAZABoAEAAaABsAEAAbABwAEAAcAB0AEAAdAB4AHgAfABAAIAAhACIAIgAjACAAJAAlACYAJgAnACQAKAApACoAKgArACgALAAtAC4ALgAvACwAMAAxADIAMgAzADAANAA1ADYANgA3ADQAOAA5ADoAOgA7ADgAPAA9AD4APgA/ADwAQABBAEIAQgBDAEAARABFAEYARgBHAEQASABJAEoASgBLAEgATABNAE4ATgBPAEwAUABRAFIAUgBTAFAAVABVAFYAVgBXAFQAWABZAFoAWgBbAFgAXABdAF4AXgBfAFwA"),
-"material": ExtResource("7_s6fyk"),
+"material": ExtResource("9_gm0yy"),
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
 "vertex_count": 96,
@@ -342,23 +343,26 @@ _surfaces = [{
 }]
 metadata/ub_uv2_texel = 0.2
 metadata/ub_uv2_scale = Vector3(0.2, 0.2, 0.2)
-metadata/ub_compile_hash = 103490833
+metadata/ub_compile_hash = 3092294163
 
 [sub_resource type="Resource" id="Resource_rh0pj"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+material_index = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_854op"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31)
+material_index = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_tmygy"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(1, 16, 31, 2)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -366,6 +370,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_mlmir"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(2, 31, 30, 3)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -373,6 +378,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_8ugtu"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(3, 30, 29, 4)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -380,6 +386,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_f34b0"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(4, 29, 28, 5)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -387,6 +394,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_qtrdw"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(5, 28, 27, 6)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -394,6 +402,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_0q6pg"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(6, 27, 26, 7)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -401,6 +410,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_bkkbt"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(7, 26, 25, 8)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -408,6 +418,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_c3tvo"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(8, 25, 24, 9)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -415,6 +426,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_ir1gn"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(9, 24, 23, 10)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -422,6 +434,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_drwjy"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(10, 23, 22, 11)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -429,6 +442,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_68nff"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(11, 22, 21, 12)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -436,6 +450,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_wmgml"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(12, 21, 20, 13)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -443,6 +458,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_o3olp"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(13, 20, 19, 14)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -450,6 +466,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_7d64t"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(14, 19, 18, 15)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -457,6 +474,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_0ib2f"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(15, 18, 17, 0)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -464,6 +482,7 @@ color_corners = PackedColorArray()
 [sub_resource type="Resource" id="Resource_1fife"]
 script = ExtResource("5_qafy7")
 vertices = PackedInt32Array(0, 17, 16, 1)
+material_index = 1
 smoothing_group = 1
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
@@ -472,7 +491,7 @@ color_corners = PackedColorArray()
 script = ExtResource("6_au7x6")
 positions = PackedVector3Array(0.69290966, 0.125, -0.28701258, 0.75, 0.125, 0, 0.69290966, 0.125, 0.28701258, 0.53033006, 0.125, 0.53033006, 0.28701258, 0.125, 0.69290966, 4.5922738e-17, 0.125, 0.75, -0.28701258, 0.125, 0.69290966, -0.53033006, 0.125, 0.53033006, -0.69290966, 0.125, 0.28701258, -0.75, 0.125, 9.1845477e-17, -0.69290966, 0.125, -0.28701258, -0.53033006, 0.125, -0.53033006, -0.28701258, 0.125, -0.69290966, -1.3776821e-16, 0.125, -0.75, 0.28701258, 0.125, -0.69290966, 0.53033006, 0.125, -0.53033006, 0.75, 0, 0, 0.69290966, 0, -0.28701258, 0.53033006, 0, -0.53033006, 0.28701258, 0, -0.69290966, -1.3776821e-16, 0, -0.75, -0.28701258, 0, -0.69290966, -0.53033006, 0, -0.53033006, -0.69290966, 0, -0.28701258, -0.75, 0, 9.1845477e-17, -0.69290966, 0, 0.28701258, -0.53033006, 0, 0.53033006, -0.28701258, 0, 0.69290966, 4.5922738e-17, 0, 0.75, 0.28701258, 0, 0.69290966, 0.53033006, 0, 0.53033006, 0.69290966, 0, 0.28701258)
 faces = Array[ExtResource("5_qafy7")]([SubResource("Resource_rh0pj"), SubResource("Resource_854op"), SubResource("Resource_tmygy"), SubResource("Resource_mlmir"), SubResource("Resource_8ugtu"), SubResource("Resource_f34b0"), SubResource("Resource_qtrdw"), SubResource("Resource_0q6pg"), SubResource("Resource_bkkbt"), SubResource("Resource_c3tvo"), SubResource("Resource_ir1gn"), SubResource("Resource_drwjy"), SubResource("Resource_68nff"), SubResource("Resource_wmgml"), SubResource("Resource_o3olp"), SubResource("Resource_7d64t"), SubResource("Resource_0ib2f"), SubResource("Resource_1fife")])
-material_slots = Array[Material]([ExtResource("7_s6fyk")])
+material_slots = Array[Material]([ExtResource("7_s6fyk"), ExtResource("9_gm0yy")])
 
 [node name="button" type="Node3D" unique_id=1651532447]
 transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
@@ -486,7 +505,7 @@ material = ExtResource("8_5ie61")
 
 [node name="pad" type="MeshInstance3D" parent="." unique_id=761101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
-mesh = SubResource("ArrayMesh_xjx7d")
+mesh = SubResource("ArrayMesh_srl65")
 script = ExtResource("4_5ie61")
 mesh_data = SubResource("Resource_wtvqr")
 collision_mask = 0
@@ -494,7 +513,7 @@ collision_mask = 0
 [node name="button" type="MeshInstance3D" parent="." unique_id=2099242611]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
-mesh = SubResource("ArrayMesh_lch1h")
+mesh = SubResource("ArrayMesh_gm0yy")
 script = ExtResource("4_5ie61")
 mesh_data = SubResource("Resource_ufs83")
 collision_mode = 1

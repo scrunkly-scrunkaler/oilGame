@@ -2,7 +2,7 @@
 
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="1_h3qsv"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_dtrb7"]
-[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/manipulatable.gd" id="2_wxvp1"]
+[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactables/manipulatable.gd" id="2_wxvp1"]
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_lo748"]
 [ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="4_bs0ht"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_03.tres" id="6_1yisu"]
@@ -1085,14 +1085,11 @@ script = ExtResource("2_wxvp1")
 motionType = 1
 moving_body = NodePath("stick")
 joint = NodePath("joint")
-snapping = true
-hard_snap = true
-soft_snap = true
-soft_snap_threshold = 100.0
-soft_snap_strength = 35
-soft_snap_while_held = true
-behavior = 2
-grabs_mouse = true
+snap_points = 1
+soft_snapping = true
+soft_snap_threshold = 90.0
+soft_snap_during_interaction = true
+hard_snapping = true
 
 [node name="stick" type="RigidBody3D" parent="." unique_id=352243347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)

@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_a3kii"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="4_jq2hh"]
 [ext_resource type="Script" uid="uid://dnaqomcyqdloo" path="res://addons/unibuilder/core/ub_mesh_data.gd" id="5_mluv6"]
-[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/manipulatable.gd" id="6_lci36"]
+[ext_resource type="Script" uid="uid://dfhb47yvme560" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactables/manipulatable.gd" id="6_lci36"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_lci36"]
 lightmap_size_hint = Vector2i(38, 38)
@@ -238,16 +238,11 @@ script = ExtResource("6_lci36")
 motionType = 2
 moving_body = NodePath("drawer")
 joint = NodePath("joint")
-snapping = true
 snap_points = 2
+soft_snapping = true
+soft_snap_threshold = 0.1
+hard_snapping = true
 hard_snap_threshold = 0.1
-soft_snap = true
-soft_snap_threshold = 0.25
-soft_snap_strength = 25
-follow_strength = 35
-behavior = 2
-grabs_mouse = true
-outputs_analog_signal = false
 
 [node name="drawer" type="RigidBody3D" parent="drawer 1" unique_id=917206314]
 collision_layer = 2
@@ -276,87 +271,79 @@ node_a = NodePath("../drawer")
 linear_limit/upper_distance = 0.75
 linear_limit/lower_distance = 0.0
 
-[node name="drawer 2" type="Node3D" parent="." unique_id=418737825 node_paths=PackedStringArray("moving_body", "joint")]
+[node name="drawer 2" type="Node3D" parent="." unique_id=75933339 node_paths=PackedStringArray("moving_body", "joint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("6_lci36")
 motionType = 2
 moving_body = NodePath("drawer")
 joint = NodePath("joint")
-snapping = true
 snap_points = 2
-soft_snap = true
-soft_snap_threshold = 0.25
-soft_snap_strength = 25
-follow_strength = 35
-behavior = 2
-grabs_mouse = true
-outputs_analog_signal = false
+soft_snapping = true
+soft_snap_threshold = 0.1
+hard_snapping = true
+hard_snap_threshold = 0.1
 
-[node name="drawer" type="RigidBody3D" parent="drawer 2" unique_id=1327538911]
+[node name="drawer" type="RigidBody3D" parent="drawer 2" unique_id=718091264]
 collision_layer = 2
 collision_mask = 2
 mass = 20.0
 gravity_scale = 0.0
 linear_damp = 10.0
 
-[node name="Shape" type="CollisionShape3D" parent="drawer 2/drawer" unique_id=1365607376]
+[node name="Shape" type="CollisionShape3D" parent="drawer 2/drawer" unique_id=1284432309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4250001, 0.17500001)
 shape = SubResource("ConvexPolygonShape3D_8eehy")
 
-[node name="UBCube2" type="MeshInstance3D" parent="drawer 2/drawer/Shape" unique_id=737679195]
+[node name="UBCube2" type="MeshInstance3D" parent="drawer 2/drawer/Shape" unique_id=1395849548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42500007, -0.6)
 material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_0y4ey")
 
-[node name="UBCube3" type="MeshInstance3D" parent="drawer 2/drawer/Shape" unique_id=2130422621]
+[node name="UBCube3" type="MeshInstance3D" parent="drawer 2/drawer/Shape" unique_id=1719491443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.42500007, 0.84999996)
 material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_qxsds")
 
-[node name="joint" type="SliderJoint3D" parent="drawer 2" unique_id=931904217]
+[node name="joint" type="SliderJoint3D" parent="drawer 2" unique_id=833875583]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 1.5, 0)
 node_a = NodePath("../drawer")
 linear_limit/upper_distance = 0.75
 linear_limit/lower_distance = 0.0
 
-[node name="drawer 3" type="Node3D" parent="." unique_id=1623340089 node_paths=PackedStringArray("moving_body", "joint")]
+[node name="drawer 3" type="Node3D" parent="." unique_id=1720148627 node_paths=PackedStringArray("moving_body", "joint")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 script = ExtResource("6_lci36")
 motionType = 2
 moving_body = NodePath("drawer")
 joint = NodePath("joint")
-snapping = true
 snap_points = 2
-soft_snap = true
-soft_snap_threshold = 0.25
-soft_snap_strength = 25
-follow_strength = 35
-behavior = 2
-grabs_mouse = true
-outputs_analog_signal = false
+soft_snapping = true
+soft_snap_threshold = 0.1
+hard_snapping = true
+hard_snap_threshold = 0.1
 
-[node name="drawer" type="RigidBody3D" parent="drawer 3" unique_id=475827268]
+[node name="drawer" type="RigidBody3D" parent="drawer 3" unique_id=7951945]
 collision_layer = 2
 collision_mask = 2
 mass = 20.0
 gravity_scale = 0.0
 linear_damp = 10.0
 
-[node name="Shape" type="CollisionShape3D" parent="drawer 3/drawer" unique_id=568205224]
+[node name="Shape" type="CollisionShape3D" parent="drawer 3/drawer" unique_id=107934338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4250001, 0.17500001)
 shape = SubResource("ConvexPolygonShape3D_8eehy")
 
-[node name="UBCube2" type="MeshInstance3D" parent="drawer 3/drawer/Shape" unique_id=1073042409]
+[node name="UBCube2" type="MeshInstance3D" parent="drawer 3/drawer/Shape" unique_id=1597869432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42500007, -0.6)
 material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_0y4ey")
 
-[node name="UBCube3" type="MeshInstance3D" parent="drawer 3/drawer/Shape" unique_id=1955389949]
+[node name="UBCube3" type="MeshInstance3D" parent="drawer 3/drawer/Shape" unique_id=1549706295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 0.42500007, 0.84999996)
 material_override = ExtResource("4_jq2hh")
 mesh = SubResource("ArrayMesh_qxsds")
 
-[node name="joint" type="SliderJoint3D" parent="drawer 3" unique_id=1911344695]
+[node name="joint" type="SliderJoint3D" parent="drawer 3" unique_id=1909039383]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 1.5, 0)
 node_a = NodePath("../drawer")
 linear_limit/upper_distance = 0.75
