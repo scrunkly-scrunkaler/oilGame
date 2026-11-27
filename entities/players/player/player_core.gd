@@ -1,5 +1,7 @@
 extends Node
 @export var player:RigidBody3D
+## player_core includes everything pertaining to player movement and instantiation/assembly.
+
 
 ### adjustables ###
 
@@ -922,7 +924,7 @@ func _noclip_locomotion(delta:float) -> void:
 ### HELPER FUNCTIONS ####################################################################################################################
 
 func _can_stand() -> bool:
-	if %uncrouchShape.is_colliding():
+	if %uncrouchShape.is_colliding() or %unlowcrouchShape.is_colliding():
 		return false
 	return true
 

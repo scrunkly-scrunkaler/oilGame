@@ -2,6 +2,7 @@ extends Activatable
 class_name Interactable
 ## "Interactables" are Activatables that can be directly interacted with. Interactables can activate Activatables.
 ## They can also target other Interactables, so you can have a button that toggles the state of another button, or something.
+## This is the framework upon which more complex, readily usable interactables are built upon.
 
 signal interaction_initiated(player:Node,point:Vector3)
 signal interaction_updated(mouse_delta:Vector2)

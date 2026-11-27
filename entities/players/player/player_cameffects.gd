@@ -1,5 +1,6 @@
 extends Node
 @export var player:RigidBody3D
+## player_cameffects includes everything pertaining to the camera (besides looking around, which is contained in mouselook)
 
 ### adjustables ###
 

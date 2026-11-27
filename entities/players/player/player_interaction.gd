@@ -1,11 +1,12 @@
 extends Node
 @export var player:RigidBody3D
+## player_interaction includes everything pertaining to the player's ability to interact with interactables.
 
 ### adjustables ###
 
 var interactReach:float = 1.9			# (def: 1.9) the maximum distance from which the player can interact with an interactable (in meters)
 var interactReachHoldCoef:float = 1.25	# (def: 1.5) the coefficient of interactReach that the player can travel from a held interaction before it is considered out of range and automatically released.
-var interactAssistCoef:float = 0.040	# (def: 0.028) the coeffiecient that dictates the size of the player's shapecast interaction assister
+var interactAssistCoef:float = 0.070	# (def: 0.028) the coeffiecient that dictates the size of the player's shapecast interaction assister
 
 ### intermediaries ###
 

@@ -1,5 +1,6 @@
 extends Node
 @export var player:RigidBody3D
+## player_mouselook includes everything pertaining to mouselook. 
 
 var magicNumber:float = 45.457 # (def: 45.457) arbitrary number to force mouse sens figures to match source 1's
 enum MOUSE_STATE {LOOK,INTERACT}

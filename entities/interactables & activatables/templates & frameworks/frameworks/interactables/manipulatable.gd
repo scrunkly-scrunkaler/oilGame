@@ -1,7 +1,7 @@
 extends Interactable
 class_name Manipulatable
 ## "Manipulatables" are a special sect of Interactables that can be physically moved when interacted with. 
-## Think doors, levers, dials, cranks, joysticks, drawers, sliding doors... pretty much whatever.
+## Think doors, levers, dials, cranks, joysticks, drawers, sliding doors...
 ## Manipulatables produce an analog signal that can act as the controls for analog activatables, like the pos of a 
 ## gantry crane, or the throttle of a vehicle.
 
@@ -306,9 +306,11 @@ func _locking() -> void:
 	return
 
 func _multirotation_dynamic_limiter(force:bool = false) -> void:
+	## Godot/Jolt joints don't support joint limits in excess of 180deg, so if you want to have something that rotates a finite number of times,
+	## like a crank or a steering wheel, you need to define it in code, which is what this function does.
+	
 	if hard_snapped or not multirotate or (clockwise_rotations == 0 and counterclockwise_rotations == 0):
 		return
-	
 	var endpoint:TRAVEL_ENDPOINT
 	var threshold:float = deg_to_rad(90)
 	if travel_angle_accumulated <= travel_lower + threshold:
@@ -317,7 +319,6 @@ func _multirotation_dynamic_limiter(force:bool = false) -> void:
 		endpoint = TRAVEL_ENDPOINT.NEAR_CW_END
 	else:
 		endpoint = TRAVEL_ENDPOINT.FREE
-	
 	if endpoint != travel_endpoint or force:
 		match endpoint:
 			TRAVEL_ENDPOINT.FREE:
@@ -348,11 +349,9 @@ func _manipulate() -> void:
 				return
 			var direction_radial:Vector3 = offset_radial.slide(axis).normalized()
 			var direction_swing:Vector3 = axis.cross(direction_radial)
-			
 			var relative_right:Vector3 = headEyes.global_basis.x
 			var relative_up:Vector3 = headEyes.global_basis.y
 			var movement_relative_camera:Vector3 = (relative_right * manip_delta.x - relative_up * manip_delta.y)
-			
 			var view_normal:Vector3 = headEyes.global_basis.z.normalized()
 			var plane_normal:Vector3 = axis * plane_normal_sign
 			var plane_rotation:Quaternion = Quaternion(view_normal, plane_normal)
@@ -367,11 +366,9 @@ func _manipulate() -> void:
 			if offset_radial.is_zero_approx():
 				return
 			var direction_radial:Vector3 = offset_radial.normalized()
-			
 			var relative_right:Vector3 = headEyes.global_basis.x
 			var relative_up:Vector3 = headEyes.global_basis.y
 			var movement_relative_camera:Vector3 = (relative_right * manip_delta.x - relative_up * manip_delta.y)
-			
 			var view_normal:Vector3 = headEyes.global_basis.z.normalized()
 			var plane_normal:Vector3 = direction_radial * plane_normal_sign
 			var plane_rotation:Quaternion = Quaternion(view_normal, plane_normal)
@@ -388,11 +385,9 @@ func _manipulate() -> void:
 			if plane_normal.length() < 0.01:
 				return
 			plane_normal = plane_normal.normalized()
-			
 			var relative_right:Vector3 = headEyes.global_basis.x
 			var relative_up:Vector3 = headEyes.global_basis.y
 			var movement_relative_camera:Vector3 = (relative_right * manip_delta.x - relative_up * manip_delta.y)
-			
 			var view_normal:Vector3 = headEyes.global_basis.z.normalized()
 			var plane_rotation:Quaternion = Quaternion(view_normal, plane_normal)
 			var movement_relative_plane:Vector3 = plane_rotation * movement_relative_camera

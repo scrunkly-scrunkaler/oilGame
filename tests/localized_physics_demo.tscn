@@ -1,0 +1,130 @@
+[gd_scene format=3 uid="uid://b24otmonw24u7"]
+
+[ext_resource type="Script" uid="uid://gryam5gmlkp4" path="res://tests/localized_physics_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" uid="uid://bao48ur6tgkfq" path="res://entities/vehicles/test platform.tscn" id="2_platform"]
+
+[sub_resource type="Environment" id="Environment_demo"]
+background_mode = 1
+background_color = Color(0.12, 0.16, 0.23, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.8, 0.86, 1, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="BoxShape3D" id="BoxShape_deck"]
+size = Vector3(8, 0.25, 5)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_crates"]
+friction = 0.2
+rough = true
+
+[sub_resource type="BoxShape3D" id="BoxShape_crates"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="Material_local"]
+albedo_color = Color(0.12, 0.8, 0.95, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crates"]
+size = Vector3(0.7, 0.7, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="Material_world"]
+albedo_color = Color(1, 0.37, 0.07, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground"]
+size = Vector3(240, 0.2, 240)
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.19, 0.24, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+material = SubResource("Material_ground")
+size = Vector3(240, 0.2, 240)
+
+[sub_resource type="StandardMaterial3D" id="Material_marker"]
+albedo_color = Color(0.4, 0.5, 0.6, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_marker"]
+material = SubResource("Material_marker")
+size = Vector3(0.08, 0.01, 60)
+
+[node name="LocalizedPhysicsDemo" type="Node3D" unique_id=185602153]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=566379314]
+environment = SubResource("Environment_demo")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=173378195]
+transform = Transform3D(0.8660254, 0.40957603, -0.28678823, 0, 0.57357645, 0.81915206, 0.5, -0.7094065, 0.49673176, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=575120051]
+transform = Transform3D(0.8571673, -0.2729286, 0.43677706, 0, 0.8480481, 0.52991927, -0.5150381, -0.45422947, 0.7269191, 9, 11, 15)
+current = true
+size = 14.0
+
+[node name="Platform" parent="." unique_id=254294559 instance=ExtResource("2_platform")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="LocalPhysics" type="SubViewport" parent="Platform" unique_id=415889497]
+own_world_3d = true
+render_target_update_mode = 0
+
+[node name="LocalDeck" type="StaticBody3D" parent="Platform/LocalPhysics" unique_id=1325538010]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform/LocalPhysics/LocalDeck" unique_id=459739524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -0.125, 0)
+shape = SubResource("BoxShape_deck")
+
+[node name="LocalCrate" type="RigidBody3D" parent="Platform/LocalPhysics" unique_id=1153127584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, 1)
+physics_material_override = SubResource("PhysicsMaterial_crates")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Platform/LocalPhysics/LocalCrate" unique_id=1493191592]
+shape = SubResource("BoxShape_crates")
+
+[node name="LocalCrateVisual" type="MeshInstance3D" parent="Platform" unique_id=1957494312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, 1)
+material_override = SubResource("Material_local")
+mesh = SubResource("BoxMesh_crates")
+
+[node name="WorldCrate" type="RigidBody3D" parent="." unique_id=1286657559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3, -1)
+physics_material_override = SubResource("PhysicsMaterial_crates")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WorldCrate" unique_id=1165075037]
+shape = SubResource("BoxShape_crates")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WorldCrate" unique_id=1784805875]
+material_override = SubResource("Material_world")
+mesh = SubResource("BoxMesh_crates")
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=906306342]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=1074427025]
+shape = SubResource("BoxShape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground" unique_id=1612459954]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="NorthSouthMarker" type="MeshInstance3D" parent="." unique_id=1407457219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("BoxMesh_marker")
+
+[node name="EastWestMarker" type="MeshInstance3D" parent="." unique_id=118501614]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.01, 0)
+mesh = SubResource("BoxMesh_marker")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1815075769]
+
+[node name="Help" type="RichTextLabel" parent="HUD" unique_id=638551746]
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 590.0
+offset_bottom = 109.0
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+bbcode_enabled = true
+text = "[b]Localized physics demo[/b]
+W/S drive · A/D turn · R reset
+[color=#68def0]Blue crate[/color] · Local physics     [color=#ff9d59]Orange crate[/color] · Main-world physics"
+scroll_active = false

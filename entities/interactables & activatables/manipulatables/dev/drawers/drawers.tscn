@@ -240,9 +240,9 @@ moving_body = NodePath("drawer")
 joint = NodePath("joint")
 snap_points = 2
 soft_snapping = true
-soft_snap_threshold = 0.1
-hard_snapping = true
-hard_snap_threshold = 0.1
+soft_snap_threshold = 0.15
+hard_snap_threshold = 0.05
+lock_wiggle = 0.01
 
 [node name="drawer" type="RigidBody3D" parent="drawer 1" unique_id=917206314]
 collision_layer = 2
@@ -279,9 +279,9 @@ moving_body = NodePath("drawer")
 joint = NodePath("joint")
 snap_points = 2
 soft_snapping = true
-soft_snap_threshold = 0.1
-hard_snapping = true
-hard_snap_threshold = 0.1
+soft_snap_threshold = 0.15
+hard_snap_threshold = 0.05
+lock_wiggle = 0.01
 
 [node name="drawer" type="RigidBody3D" parent="drawer 2" unique_id=718091264]
 collision_layer = 2
@@ -318,9 +318,9 @@ moving_body = NodePath("drawer")
 joint = NodePath("joint")
 snap_points = 2
 soft_snapping = true
-soft_snap_threshold = 0.1
-hard_snapping = true
-hard_snap_threshold = 0.1
+soft_snap_threshold = 0.15
+hard_snap_threshold = 0.05
+lock_wiggle = 0.01
 
 [node name="drawer" type="RigidBody3D" parent="drawer 3" unique_id=7951945]
 collision_layer = 2
