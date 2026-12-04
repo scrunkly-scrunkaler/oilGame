@@ -47,11 +47,11 @@ metadata/ub_uv2_texel = 0.2
 metadata/ub_uv2_scale = Vector3(1, 1, 1)
 metadata/ub_compile_hash = 3091519743
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_ros1y"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_yr4jc"]
 lightmap_size_hint = Vector2i(34, 34)
 _surfaces = [{
 "aabb": AABB(-0.1, 0, -0.100000024, 0.2, 2.7, 1.9000001),
-"attribute_data": PackedByteArray("/////83MTL4AAAAAeHj4PvHwcDz/////zcxMvgAAIMB4ePg+BJH0Pv////8AAAAAAAAAAOiJBj/x8HA8/////83MzD3NzEw+tbR0P/HwcDz/////zczMvc3MTD48PHw/8fBwPP/////NzMy9AAAAADw8fD/8FmE9/////83MzL0AAMC/PDx8P/Ovtj7/////zczMvZqZ2b88PHw/S0vLPv/////NzMw9mpnZv7W0dD9LS8s+/////83MzD0AAMC/tbR0P/Ovtj7/////zczMPQAAAAC1tHQ//BZhPf/////MzMw9AAAgwASR9D54eDg//////8zMzD06juOw8fBwPHh4OD//////zszMvTqO47Dx8HA8AABAP//////PzMy9AAAgwASR9D4AAEA//////8/MzL3NzCzAxMMDPwAAQD//////y8zMPc3MLMDEwwM/eHg4P//////NzMw9AAAAAPHwcDyXllY//////83MzL0AAAAA8fBwPB4eXj//////zczMvQAAIMBLS8s+Hh5eP//////NzMw9AAAgwEtLyz6XllY//////5qZ2T8AAAAAHh5eP/HwcDz/////AADAPwAAAABy0FM/8fBwPP////+amdk/AAAgwB4eXj8EkfQ+/////wAAwD/NzEy9ctBTP4tSxDz/////zsxMvs3MLMB4ePg+xMMDP/////8AAAAAAAAgwOiJBj8EkfQ+/////wAAwD8AACDActBTPwSR9D7/////zczMPQAAAAC1tHQ/eHg4P//////NzMy9AAAAADw8fD94eDg//////83MzL0AAMC/PDx8Pzw8fD//////zczMPQAAwL+1tHQ/PDx8P//////NzMy9mpnZPzw8fD/i4SE//////83MzL3OzEy+WloaP+LhIT//////zczMPc7MTL5aWho/WloaP//////NzMw9mpnZPzw8fD9aWho//////5qZ2T/NzCzAHh5eP8TDAz//////zczMvQAAIMAeHl4/Hh5eP//////NzMw9AAAgwB4eXj+XllY//////83MzD3NzEy9eHj4PpeWVj//////zczMvc3MTL14ePg+Hh5eP//////NzMw9AAAAAPHwcDxaWho//////83MzL0AAAAA8fBwPOLhIT//////zczMvQAAIMAEkfQ+4uEhP//////NzMy9zcwswMTDAz/i4SE//////83MzD3NzCzAxMMDP1paGj//////zczMPQAAIMAEkfQ+WloaP//////NzEw+AAAAAPXwcDzx8HA8/////wAAAAAAAAAA/hZhPfHwcDz/////zsxMPgAAIMDx8HA8BJH0Pv////+amdm/AAAAAEtLyz7x8HA8/////wAAwL/NzEy986+2PotSxDz/////AADAvwAAAADzr7Y+8fBwPP////8AAMC/AAAgwPOvtj4EkfQ+/////wAAAAAAACDA/hZhPQSR9D7/////mpnZv83MLMBLS8s+xMMDP//////OzEw+zcwswPHwcDzEwwM//////5qZ2b8AACDAS0vLPgSR9D7/////AADAMs3MTL3oiQY/i1LEPP/////NzMw9zcxMvbW0dD94ePg+/////83MzD0AAAAAPDx8P3h4+D7/////zczMvQAAAAA8PHw/xMMDP//////NzMy9zcxMvbW0dD/EwwM//////83MzL0AAMA/Hh5ePwAAQD//////zczMvQAAwDJaWho/AABAP//////NzMw9AADAMlpaGj94eDg//////83MzD0AAMA/Hh5eP3h4OD//////AADAss3MTL3+FmE9i1LEPA=="),
+"attribute_data": PackedByteArray("/////83MzL0AAAAAeHj4PvHwcDz/////zczMvQAAIMB4ePg+BJH0Pv/////NzMw9AAAAAOiJBj/x8HA8/////83MzD3NzMw9tbR0P/HwcDz/////zczMvc3MzD08PHw/8fBwPP/////NzMy9zczMvTw8fD/8FmE9/////83MzL3NzMy/PDx8P/Ovtj7/////zczMvWdm5r88PHw/S0vLPv/////NzMw9Z2bmv7W0dD9LS8s+/////83MzD3NzMy/tbR0P/Ovtj7/////zczMPc3MzL21tHQ//BZhPf/////MzMw9AAAgwASR9D54eDg//////8zMzD06jmOw8fBwPHh4OD//////zszMvTqOY7Dx8HA8AABAP//////OzMy9AAAgwASR9D4AAEA//////87MzL3NzCzAxMMDPwAAQD//////zMzMPc3MLMDEwwM/eHg4P//////NzMw9AAAAAPHwcDyXllY//////83MzL0AAAAA8fBwPB4eXj//////zczMvQAAIMBLS8s+Hh5eP//////NzMw9AAAgwEtLyz6XllY//////2dm5j8AAAAAHh5eP/HwcDz/////zczMPwAAAABy0FM/8fBwPP////9nZuY/AAAgwB4eXj8EkfQ+/////83MzD/NzEy9ctBTP4tSxDz/////0MzMvc3MLMB4ePg+xMMDP//////NzMw9AAAgwOiJBj8EkfQ+/////83MzD8AACDActBTPwSR9D7/////zczMPc3MzL21tHQ/eHg4P//////NzMy9zczMvTw8fD94eDg//////83MzL3NzMy/PDx8Pzw8fD//////zczMPc3MzL+1tHQ/PDx8P//////NzMy9Z2bmPzw8fD/i4SE//////83MzL3QzMy9WloaP+LhIT//////zczMPdDMzL1aWho/WloaP//////NzMw9Z2bmPzw8fD9aWho//////2dm5j/NzCzAHh5eP8TDAz//////zczMvQAAIMAeHl4/Hh5eP//////NzMw9AAAgwB4eXj+XllY//////83MzD3NzEy9eHj4PpeWVj//////zczMvc3MTL14ePg+Hh5eP//////NzMw9AAAAAPHwcDxaWho//////83MzL0AAAAA8fBwPOLhIT//////zczMvQAAIMAEkfQ+4uEhP//////NzMy9zcwswMTDAz/i4SE//////83MzD3NzCzAxMMDP1paGj//////zczMPQAAIMAEkfQ+WloaP//////NzMw9AAAAAPXwcDzx8HA8/////83MzL0AAAAA/hZhPfHwcDz/////0MzMPQAAIMDx8HA8BJH0Pv////9nZua/AAAAAEtLyz7x8HA8/////83MzL/NzEy986+2PotSxDz/////zczMvwAAAADzr7Y+8fBwPP/////NzMy/AAAgwPOvtj4EkfQ+/////83MzL0AACDA/hZhPQSR9D7/////Z2bmv83MLMBLS8s+xMMDP//////QzMw9zcwswPHwcDzEwwM//////2dm5r8AACDAS0vLPgSR9D7/////0MzMPc3MTL3oiQY/i1LEPP/////NzMw92cxMvbW0dD94ePg+/////83MzD0AAECzPDx8P3h4+D7/////zczMvQAAQLM8PHw/xMMDP//////NzMy92cxMvbW0dD/EwwM//////83MzL3NzMw/Hh5ePwAAQD//////zczMvdDMzD1aWho/AABAP//////NzMw90MzMPVpaGj94eDg//////83MzD3NzMw/Hh5eP3h4OD//////0MzMvc3MTL3+FmE9i1LEPA=="),
 "format": 34359742527,
 "index_count": 144,
 "index_data": PackedByteArray("AAABAAIAAwAEAAUAAwAFAAYAAwAGAAcABwAIAAkABwAJAAoABwAKAAMACwAMAA0ACwANAA4ACwAOAA8ADwAQAAsAEQASABMAEwAUABEAFQAWABcAGAAXABYAAgABABkAAgAZABoAGgAZABsAHAAdAB4AHgAfABwAIAAhACIAIgAjACAAGwAXABgAGQAXABsAGQAkABcAJQAmACcAJwAoACUAKQAqACsAKQArACwALAAtAC4ALAAuACkALwAwADEAMgAzADQAMwAyADUAMAA2ADEAMQA2ADcAMQA3ADgAMgA5ADUANgA1ADcANQA5ADcAAgA6ABYAOwA8AD0APQA+ADsAPwBAAEEAQQBCAD8AOgAYABYAMAA0AEMAQwA0ADMA"),
@@ -63,223 +63,191 @@ _surfaces = [{
 }]
 metadata/ub_uv2_texel = 0.2
 metadata/ub_uv2_scale = Vector3(1, 1, 1)
-metadata/ub_compile_xform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
-metadata/ub_compile_hash = 1505424188
+metadata/ub_compile_hash = 2051480749
 
 [sub_resource type="Resource" id="Resource_imh2x"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(0, 1, 2)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_v4pdb"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(0, 2, 7, 6, 19, 10, 5, 3)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_5ssju"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(0, 3, 18, 13, 11, 1)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_c6kms"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(2, 4, 14, 5)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_5xy8h"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(6, 7, 8)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_pvdd5"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(9, 8, 7)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_ut8bf"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(2, 1, 11)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_sluuj"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(2, 11, 4)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_es1rh"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(4, 11, 12)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_8hula"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(4, 12, 16, 14)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_03lut"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(11, 13, 17, 15)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_eckkg"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(12, 8, 9)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_6adc1"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(11, 8, 12)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_cqmxf"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(11, 15, 8)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_cb2jb"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(12, 9, 21, 16)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_yicuh"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(6, 8, 15, 17, 20, 19)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_0vash"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(3, 5, 18)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_yic1a"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(19, 21, 10)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_s5cka"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(21, 19, 16)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_isswt"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(5, 14, 18)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_npgi2"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(18, 14, 17)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_rr8qq"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(18, 17, 13)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_sfbff"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(19, 20, 16)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_gp0u8"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(14, 16, 17)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_kawwv"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(16, 20, 17)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_y40id"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(2, 22, 7)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_26kgk"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(2, 5, 23, 22)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_6x1ef"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(22, 23, 21, 9)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_jo8sn"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(22, 9, 7)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_e3o2y"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(5, 10, 23)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
 [sub_resource type="Resource" id="Resource_pv06t"]
 script = ExtResource("7_gdjat")
 vertices = PackedInt32Array(23, 10, 21)
-uv_world_space = true
 uv_coords = PackedVector2Array()
 color_corners = PackedColorArray()
 
@@ -324,7 +292,7 @@ angular_limit/enable = true
 
 [node name="frame" type="MeshInstance3D" parent="." unique_id=576142038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1)
-mesh = SubResource("ArrayMesh_ros1y")
+mesh = SubResource("ArrayMesh_yr4jc")
 script = ExtResource("6_lpv2q")
 mesh_data = SubResource("Resource_5iacx")
 collision_mode = 2

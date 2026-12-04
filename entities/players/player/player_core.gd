@@ -133,7 +133,7 @@ var oldLegRayIDs:Dictionary = {}
 
 func player_assembly() -> void:
 	player.mass = playerMass
-	%headEyes.fov = SETTINGS.player_fov
+	%camera.fov = SETTINGS.player_fov
 	
 	# position the player's head and eyes.
 	%headNeck.position.x = playerHeadOffsetX

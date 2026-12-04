@@ -3,7 +3,7 @@
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="1_h1gip"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_p55s7"]
 [ext_resource type="Script" uid="uid://chf4hen6g30x7" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactables/buttonswitch.gd" id="1_swyqc"]
-[ext_resource type="Script" uid="uid://dcolkvek3gdg" path="res://entities/interactables & activatables/interactables/dev/small_button/behavior.gd" id="2_47gya"]
+[ext_resource type="Script" uid="uid://dcolkvek3gdg" path="res://entities/interactables & activatables/interactables/dev/buttonswitches/small_button/behavior.gd" id="2_47gya"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="2_u1evq"]
 [ext_resource type="Material" path="res://assets/materials/dev/emissive/Red.tres" id="3_47gya"]
 [ext_resource type="Script" uid="uid://dyj0rf32exito" path="res://addons/unibuilder/core/ub_face.gd" id="3_h1gip"]

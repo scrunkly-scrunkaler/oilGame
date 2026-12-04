@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://ciusg3nel3nix"]
 
 [ext_resource type="Script" uid="uid://chf4hen6g30x7" path="res://entities/interactables & activatables/templates & frameworks/frameworks/interactables/buttonswitch.gd" id="1_8wvtn"]
-[ext_resource type="Script" uid="uid://c1vc12plrsual" path="res://entities/interactables & activatables/interactables/dev/button/behavior.gd" id="2_o7eab"]
+[ext_resource type="Script" uid="uid://c1vc12plrsual" path="res://entities/interactables & activatables/interactables/dev/buttonswitches/button/behavior.gd" id="2_o7eab"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Dark/texture_03.tres" id="2_v17qb"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey - Light/texture_02.tres" id="3_7w3x5"]
 [ext_resource type="Script" uid="uid://cp01tx4fxrgim" path="res://addons/unibuilder/nodes/ub_mesh_instance.gd" id="4_5ie61"]

@@ -3,7 +3,13 @@
 [ext_resource type="Script" uid="uid://37ajl4q4yk0p" path="res://entities/vehicles/test_platform.gd" id="1_k4367"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_u3sad"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Blue/texture_02.tres" id="3_fyh3g"]
-[ext_resource type="PackedScene" uid="uid://ciusg3nel3nix" path="res://entities/interactables & activatables/interactables/dev/button/button.tscn" id="5_k4367"]
+[ext_resource type="PackedScene" uid="uid://lefmk0m6psty" path="res://entities/interactables & activatables/manipulatables/dev/crank_wheel/crank_wheel.tscn" id="5_3flvv"]
+[ext_resource type="PackedScene" uid="uid://dl6s5j3v2solb" path="res://entities/interactables & activatables/interactables/dev/multistages/multistage_lever/multistage_lever.tscn" id="6_fyh3g"]
+[ext_resource type="Script" uid="uid://dor0fsb1gmelr" path="res://entities/vehicles/localized_vehicle_viewport.gd" id="6_localized"]
+[ext_resource type="PackedScene" uid="uid://q77kh5mwxwsw" path="res://entities/interactables & activatables/interactables/dev/buttonswitches/small_button/small_button.tscn" id="7_fyh3g"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u3sad"]
+size = Vector3(8, 3, 5)
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_c8gea"]
 points = PackedVector3Array(-0.5, -0.625, -0.75, 0.5, -0.625, -0.75, -0.5, -0.625, 0.75, -0.5, 0.625, -0.75, 0.5, 0.37490213, -0.75, 0.5, -0.625, 0.75, -0.5, 0.625, 0.75, 0.5, 0.37490213, 0.75)
@@ -47,10 +53,7 @@ metadata/ub_uv2_texel = 0.2
 metadata/ub_uv2_scale = Vector3(1, 1, 1)
 metadata/ub_compile_hash = 1586534473
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_u3sad"]
-size = Vector3(8, 3, 5)
-
-[node name="test platform" type="RigidBody3D" unique_id=1581514205 node_paths=PackedStringArray("fwd", "bck", "lft", "rgt")]
+[node name="test platform" type="RigidBody3D" unique_id=1581514205 node_paths=PackedStringArray("steering", "throttle", "reverse")]
 axis_lock_linear_y = true
 axis_lock_angular_x = true
 axis_lock_angular_z = true
@@ -60,49 +63,56 @@ can_sleep = false
 linear_damp = 1.0
 angular_damp = 1.0
 script = ExtResource("1_k4367")
-fwd = NodePath("fwd")
-bck = NodePath("bck")
-lft = NodePath("lft")
-rgt = NodePath("rgt")
+steering = NodePath("interior/crank_wheel")
+throttle = NodePath("interior/multistage_lever")
+reverse = NodePath("interior/small_button")
 
-[node name="fwd" parent="." unique_id=1651532447 instance=ExtResource("5_k4367")]
-transform = Transform3D(0.19318517, 0.05176381, 0, -0.05176381, 0.19318517, 0, 0, 0, 0.2, -2.1927593, 1.204999, 0)
-behavior = 1
-duration = 0.01
+[node name="LocalizedPhysics" type="Node" parent="." unique_id=187833691 node_paths=PackedStringArray("interior", "boarding_area")]
+script = ExtResource("6_localized")
+interior = NodePath("../interior")
+boarding_area = NodePath("../interiorArea")
 
-[node name="bck" parent="." unique_id=1502718733 instance=ExtResource("5_k4367")]
-transform = Transform3D(0.19318517, 0.05176381, 0, -0.05176381, 0.19318517, 0, 0, 0, 0.2, -1.7580928, 1.0885304, 0)
-behavior = 1
-duration = 0.01
+[node name="interiorArea" type="Area3D" parent="." unique_id=699106371]
+collision_layer = 0
+collision_mask = 2
 
-[node name="lft" parent="." unique_id=1776693996 instance=ExtResource("5_k4367")]
-transform = Transform3D(0.19318517, 0.05176381, 0, -0.05176381, 0.19318517, 0, 0, 0, 0.2, -1.9995742, 1.1532352, 0.45000002)
-behavior = 1
-duration = 0.01
+[node name="interiorShape" type="CollisionShape3D" parent="interiorArea" unique_id=948906311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.4000001, 0)
+shape = SubResource("BoxShape3D_u3sad")
 
-[node name="rgt" parent="." unique_id=1387113472 instance=ExtResource("5_k4367")]
-transform = Transform3D(0.19318517, 0.05176381, 0, -0.05176381, 0.19318517, 0, 0, 0, 0.2, -1.9995742, 1.1532352, -0.45000002)
-behavior = 1
-duration = 0.01
+[node name="interior" type="Node3D" parent="." unique_id=1211661073]
 
-[node name="Shape2" type="CollisionShape3D" parent="." unique_id=1194512163]
+[node name="crank_wheel" parent="interior" unique_id=1998851515 instance=ExtResource("5_3flvv")]
+transform = Transform3D(-6.7555135e-09, 0.041411046, 0.15454812, 1.8101344e-09, 0.15454812, -0.041411046, -0.16, 0, -6.9938224e-09, -2, 1.116878, 0.25)
+clockwise_rotations = 0.5
+counterclockwise_rotations = 0.5
+min_value = -1.0
+
+[node name="multistage_lever" parent="interior" unique_id=714724564 instance=ExtResource("6_fyh3g")]
+transform = Transform3D(2.5454202e-08, 0.048187662, 0.19410808, -6.319049e-09, 0.19410808, -0.048187662, -0.2, -6.863316e-16, 2.6226834e-08, -1.95, 1.15, -0.5)
+stages = 5
+cooldown = 0.0
+
+[node name="small_button" parent="interior" unique_id=2128636769 instance=ExtResource("7_fyh3g")]
+transform = Transform3D(-3.9340247e-09, 0, 0.09, -0.09, -3.934025e-09, -3.9340247e-09, 3.934025e-09, -0.09, 1.719617e-16, -1.5, 0.9, -0.5)
+behavior = 2
+
+[node name="Deck" type="StaticBody3D" parent="interior" unique_id=838565323]
+
+[node name="Shape2" type="CollisionShape3D" parent="interior/Deck" unique_id=1194512163]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.625, 0)
 shape = SubResource("ConvexPolygonShape3D_c8gea")
 
-[node name="UBCube" type="MeshInstance3D" parent="Shape2" unique_id=426046625]
+[node name="UBCube" type="MeshInstance3D" parent="interior/Deck/Shape2" unique_id=426046625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.625, 0)
 mesh = SubResource("ArrayMesh_fyh3g")
 
-[node name="Shape" type="CollisionShape3D" parent="." unique_id=1978376490]
+[node name="Shape" type="CollisionShape3D" parent="interior/Deck" unique_id=1978376490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -0.125, 0)
 shape = SubResource("ConvexPolygonShape3D_1rol3")
 
-[node name="UBCube" type="MeshInstance3D" parent="Shape" unique_id=1629498452]
+[node name="UBCube" type="MeshInstance3D" parent="interior/Deck/Shape" unique_id=1629498452]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -0.875, 0)
 mesh = SubResource("ArrayMesh_3flvv")
 
-[node name="localizedArea" type="Area3D" parent="." unique_id=699106371]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="localizedArea" unique_id=948906311]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.4000001, 0)
-shape = SubResource("BoxShape3D_u3sad")
+[node name="exterior" type="Node3D" parent="." unique_id=1538330420]

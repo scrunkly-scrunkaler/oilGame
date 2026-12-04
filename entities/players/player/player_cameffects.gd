@@ -35,7 +35,7 @@ func debug_tpp_transitioner(delta:float) -> void:
 	return
 
 func zoom_cam_transitioner(delta:float) -> void:
-	var eyes:Camera3D = %headEyes
+	var eyes:Camera3D = %camera
 	var noZoom:float = SETTINGS.player_fov
 	var minZoom:float = noZoom / zoomMin
 	var targetFov:float = noZoom

@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://g82hd2x4k538" path="res://entities/players/player/player_interaction.gd" id="3_spwt4"]
 [ext_resource type="Script" uid="uid://dk47e01yk7iry" path="res://entities/players/player/player_mouselook.gd" id="4_51vrr"]
 [ext_resource type="Script" uid="uid://d0a8pwxnowvp3" path="res://entities/players/player/player_cameffects.gd" id="6_rkt4c"]
+[ext_resource type="Script" uid="uid://d6barydljdj3" path="res://entities/players/player/player_physics_localization.gd" id="7_localized_vehicle"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ns05f"]
 friction = 0.0
@@ -36,6 +37,7 @@ axis_lock_angular_z = true
 mass = 60.0
 physics_material_override = SubResource("PhysicsMaterial_ns05f")
 can_sleep = false
+continuous_cd = true
 script = ExtResource("1_jsajr")
 
 [node name="standHull" type="CollisionShape3D" parent="." unique_id=1496056107]
@@ -81,7 +83,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.628, 0)
 [node name="headPivot" type="Node3D" parent="headNeck" unique_id=188658230]
 unique_name_in_owner = true
 
-[node name="headEyes" type="Camera3D" parent="headNeck/headPivot" unique_id=231676558]
+[node name="headEyes" type="Node3D" parent="headNeck/headPivot" unique_id=1619978578]
+unique_name_in_owner = true
+
+[node name="camera" type="Camera3D" parent="headNeck/headPivot/headEyes" unique_id=231676558]
 unique_name_in_owner = true
 
 [node name="interactRay" type="RayCast3D" parent="headNeck/headPivot" unique_id=526619929]
@@ -119,5 +124,11 @@ unique_name_in_owner = true
 script = ExtResource("3_spwt4")
 player = NodePath("..")
 
+[node name="physics_localization" type="Node" parent="." unique_id=1856551954 node_paths=PackedStringArray("player")]
+unique_name_in_owner = true
+script = ExtResource("7_localized_vehicle")
+player = NodePath("..")
+
 [node name="HUD" parent="." unique_id=1690177178 node_paths=PackedStringArray("player") instance=ExtResource("2_1am2m")]
+unique_name_in_owner = true
 player = NodePath("..")
