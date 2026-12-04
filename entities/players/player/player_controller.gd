@@ -42,13 +42,14 @@ func _unhandled_input(event:InputEvent) -> void:
 	%mouselook.mouse_movement(event)
 	return
 
-func _physics_process(delta:float) -> void:
-	# cam effects
-	%cameffects.debug_tpp_transitioner(delta)
+func _process(delta:float) -> void:
 	%cameffects.zoom_cam_transitioner(delta)
 	%cameffects.view_roll(delta)
 	%cameffects.manipulatable_cam_tracking(delta)
-	
+	%cameffects.debug_tpp_transitioner(delta)
+	return
+
+func _physics_process(delta:float) -> void:
 	# movement
 	%core.update_rays(delta)
 	%core.stance_cam_transitioner(delta)

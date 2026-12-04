@@ -7,9 +7,11 @@ var currentState:INPUTSTATE = INPUTSTATE.INGAME:
 			return
 		ACTIONS.reset_all()
 		currentState = value
+		_update_action_bindings()
 
 func _ready() -> void:
 	process_physics_priority = -100 # Gathering and interpreting player input needs to be the very first thing that happens on every physics tick; Everything else can come later.
+	_update_action_bindings()
 	return
 
 func _physics_process(_delta:float) -> void:
@@ -23,3 +25,9 @@ func _physics_process(_delta:float) -> void:
 		INPUTSTATE.INPUTBLOCKED:
 			pass
 	return
+
+func _update_action_bindings() -> void:
+	if currentState == INPUTSTATE.INGAME:
+		ACTIONS.active_action_bindings = actionset_INGAME.ACTION_BINDINGS
+	else:
+		ACTIONS.active_action_bindings = {}

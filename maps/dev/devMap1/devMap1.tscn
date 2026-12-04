@@ -31,7 +31,7 @@
 [ext_resource type="PackedScene" uid="uid://d12q0p3kbqw46" path="res://entities/interactables & activatables/activatables/dev/analog/text_display/text_display.tscn" id="27_rpqdk"]
 [ext_resource type="PackedScene" uid="uid://35wfd72hnx1m" path="res://entities/interactables & activatables/manipulatables/dev/drawers/drawers.tscn" id="28_k5mu5"]
 [ext_resource type="PackedScene" uid="uid://q77kh5mwxwsw" path="res://entities/interactables & activatables/interactables/dev/buttonswitches/small_button/small_button.tscn" id="31_qsyyc"]
-[ext_resource type="PackedScene" uid="uid://bao48ur6tgkfq" path="res://entities/vehicles/test platform.tscn" id="32_r0utu"]
+[ext_resource type="PackedScene" uid="uid://bao48ur6tgkfq" path="res://entities/vehicles/test platform/test platform.tscn" id="32_r0utu"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Orange/texture_03.tres" id="33_xaypi"]
 [ext_resource type="PackedScene" uid="uid://dl6s5j3v2solb" path="res://entities/interactables & activatables/interactables/dev/multistages/multistage_lever/multistage_lever.tscn" id="34_ytr28"]
 
@@ -46439,39 +46439,30 @@ constant_torque = Vector3(0, -3000, 0)
 
 [node name="PhysicsCrate" parent="entities" unique_id=120512742 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.189147, 0.49999237, 24.90401)
-continuous_cd = true
 
 [node name="PhysicsCrate2" parent="entities" unique_id=1357840965 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.579681, 0.49999237, 24.93492)
-continuous_cd = true
 
 [node name="PhysicsCrate3" parent="entities" unique_id=1024747887 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6643825, 0.49999237, 26.256989)
-continuous_cd = true
 
 [node name="PhysicsCrate4" parent="entities" unique_id=795866217 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.498478, 1.4999924, 25.383749)
-continuous_cd = true
 
 [node name="PhysicsCrate5" parent="entities" unique_id=65566453 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4214296, 0.875, 34.303192)
-continuous_cd = true
 
 [node name="PhysicsCrate6" parent="entities" unique_id=1746751288 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5212746, 2.4999924, 25.608763)
-continuous_cd = true
 
 [node name="PhysicsCrate7" parent="entities" unique_id=1788644767 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4723325, 3.4999924, 25.76058)
-continuous_cd = true
 
 [node name="PhysicsCrate8" parent="entities" unique_id=1610856905 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.755821, 0.875, 34.303192)
-continuous_cd = true
 
 [node name="PhysicsCrate9" parent="entities" unique_id=205393463 instance=ExtResource("16_5m3ug")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6643825, 0.49999237, 29.656988)
-continuous_cd = true
 
 [node name="TestPlatform3" parent="entities" unique_id=250010747 instance=ExtResource("14_platform")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.25, 35)
@@ -46499,6 +46490,6 @@ mesh_data = SubResource("Resource_myw4o")
 collision_mode = 1
 
 [node name="test platform" parent="." unique_id=1581514205 instance=ExtResource("32_r0utu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.23322, 0.45322084, 35.830257)
+transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, -27.23322, 0.68771386, 35.830257)
 
 [editable path="entities/interactables/manipulatables/drawers"]

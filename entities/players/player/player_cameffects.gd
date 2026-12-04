@@ -41,32 +41,32 @@ func zoom_cam_transitioner(delta:float) -> void:
 	var targetFov:float = noZoom
 
 	if ACTIONS.secondaryfire:
-		if ACTIONS.zoomin_pressed:
+		if ACTIONS.just_pressed(&"zoomin"):
 			if zoomStep <= zoomSteps:
 				zoomStep += 1
 			elif SETTINGS.cycle_zoom:
 				zoomStep = 0
-		elif ACTIONS.zoomout_pressed and zoomStep > 0:
+		elif ACTIONS.just_pressed(&"zoomout") and zoomStep > 0:
 			zoomStep -= 1
-
+	
 		var maxZoom:float = noZoom / zoomMax
 		var stepSize:float = (minZoom - maxZoom) / (zoomSteps + 1)
 		targetFov = minZoom - stepSize * zoomStep
 	else:
 		zoomStep = 0
-
+	
 	if not is_equal_approx(eyes.fov,targetFov):
 		if ACTIONS.secondaryfire:
 			eyes.fov = lerpf(eyes.fov,targetFov,zoomSpeed*delta)
 		else:
 			var threshold:float = noZoom - (noZoom - minZoom) * 0.1
 			eyes.fov = mathUtils.lerp_toward(eyes.fov,targetFov,zoomSpeed*delta,threshold)
-
+	
 	var newFactor:float = snappedf(noZoom / eyes.fov,0.1)
 	if newFactor != zoomFactor:
 		zoomFactor = newFactor
 		player.zoom_factor_changed.emit(zoomFactor)
-
+	
 	var isZoomActive:bool = ACTIONS.secondaryfire or not is_equal_approx(eyes.fov,noZoom)
 	if zoomActive != isZoomActive:
 		zoomActive = isZoomActive
@@ -74,6 +74,9 @@ func zoom_cam_transitioner(delta:float) -> void:
 			player.entered_zoom.emit()
 		else:
 			player.exited_zoom.emit()
+	return
+
+func zoom(delta:float) -> void:
 	return
 
 func view_roll(delta:float) -> void:

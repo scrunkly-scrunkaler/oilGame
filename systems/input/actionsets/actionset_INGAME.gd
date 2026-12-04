@@ -1,102 +1,86 @@
 extends Node
 class_name actionset_INGAME
 
+const ACTION_BINDINGS: Dictionary[StringName, StringName] = {
+	&"forward": &"Move Forward",
+	&"backward": &"Move Backward",
+	&"left": &"Move Left",
+	&"right": &"Move Right",
+	&"up": &"Jump",
+	&"down": &"Crouch",
+	&"sprint": &"Sprint",
+	&"walk": &"Walk",
+	&"crouch": &"Crouch",
+	&"noclip": &"Noclip",
+	&"primaryfire": &"Primary Fire",
+	&"secondaryfire": &"Secondary Fire",
+	&"altfire": &"Alt Fire",
+	&"interact": &"Interact",
+	&"zoomin": &"Zoom In",
+	&"zoomout": &"Zoom Out",
+	&"thirdperson": &"DebugPerspectiveToggle",
+	&"pause": &"Pause",
+	&"jump": &"Jump",
+}
+
 static func input_gatherer() -> void:
 	# basic movement
-	ACTIONS.forward_pressed = Input.is_action_just_pressed("Move Forward")
-	ACTIONS.forward = Input.get_action_strength("Move Forward")
-	ACTIONS.forward_released = Input.is_action_just_released("Move Forward")
-	ACTIONS.backward_pressed = Input.is_action_just_pressed("Move Backward")
-	ACTIONS.backward = Input.get_action_strength("Move Backward")
-	ACTIONS.backward_released = Input.is_action_just_released("Move Backward")
-	ACTIONS.left_pressed = Input.is_action_just_pressed("Move Left")
-	ACTIONS.left = Input.get_action_strength("Move Left")
-	ACTIONS.left_released = Input.is_action_just_released("Move Left")
-	ACTIONS.right_pressed = Input.is_action_just_pressed("Move Right")
-	ACTIONS.right = Input.get_action_strength("Move Right")
-	ACTIONS.right_released = Input.is_action_just_released("Move Right")
-	ACTIONS.up_pressed = Input.is_action_just_pressed("Jump")
-	ACTIONS.up = Input.get_action_strength("Jump")
-	ACTIONS.up_released = Input.is_action_just_released("Jump")
-	ACTIONS.down_pressed = Input.is_action_just_pressed("Crouch")
-	ACTIONS.down = Input.get_action_strength("Crouch")
-	ACTIONS.down_released = Input.is_action_just_released("Crouch")
+	ACTIONS.forward = Input.get_action_strength(ACTION_BINDINGS.forward)
+	ACTIONS.backward = Input.get_action_strength(ACTION_BINDINGS.backward)
+	ACTIONS.left = Input.get_action_strength(ACTION_BINDINGS.left)
+	ACTIONS.right = Input.get_action_strength(ACTION_BINDINGS.right)
+	ACTIONS.up = Input.get_action_strength(ACTION_BINDINGS.up)
+	ACTIONS.down = Input.get_action_strength(ACTION_BINDINGS.down)
 	
 	
-	ACTIONS.axisFWDBCK = Input.get_action_strength("Move Forward") - Input.get_action_strength("Move Backward")
-	ACTIONS.axisLFTRGT = Input.get_action_strength("Move Left") - Input.get_action_strength("Move Right")
-	ACTIONS.axisUPDOWN = Input.get_action_strength("Jump") - Input.get_action_strength("Crouch")
+	ACTIONS.axisFWDBCK = Input.get_action_strength(ACTION_BINDINGS.forward) - Input.get_action_strength(ACTION_BINDINGS.backward)
+	ACTIONS.axisLFTRGT = Input.get_action_strength(ACTION_BINDINGS.left) - Input.get_action_strength(ACTION_BINDINGS.right)
+	ACTIONS.axisUPDOWN = Input.get_action_strength(ACTION_BINDINGS.up) - Input.get_action_strength(ACTION_BINDINGS.down)
 	
 	# movement modifiers
-	ACTIONS.sprint_pressed = Input.is_action_just_pressed("Sprint")
 	if not SETTINGS.toggle_sprint:
-		ACTIONS.sprint = Input.is_action_pressed("Sprint") if not Input.is_action_pressed("Walk") and not Input.is_action_pressed("Crouch") else false
+		ACTIONS.sprint = Input.is_action_pressed(ACTION_BINDINGS.sprint) if not Input.is_action_pressed(ACTION_BINDINGS.walk) and not Input.is_action_pressed(ACTION_BINDINGS.crouch) else false
 	else:
-		ACTIONS.sprint = not ACTIONS.sprint if ACTIONS.sprint_pressed else ACTIONS.sprint
-		ACTIONS.sprint = false if Input.is_action_pressed("Walk") or Input.is_action_pressed("Crouch") else ACTIONS.sprint
-	ACTIONS.sprint_released = Input.is_action_just_released("Sprint")
+		ACTIONS.sprint = not ACTIONS.sprint if ACTIONS.just_pressed(&"sprint") else ACTIONS.sprint
+		ACTIONS.sprint = false if Input.is_action_pressed(ACTION_BINDINGS.walk) or Input.is_action_pressed(ACTION_BINDINGS.crouch) else ACTIONS.sprint
 	
-	ACTIONS.walk_pressed = Input.is_action_just_pressed("Walk")
 	if not SETTINGS.toggle_walk:
-		ACTIONS.walk = Input.is_action_pressed("Walk")
+		ACTIONS.walk = Input.is_action_pressed(ACTION_BINDINGS.walk)
 	else:
-		ACTIONS.walk = not ACTIONS.walk if ACTIONS.walk_pressed else ACTIONS.walk
-		ACTIONS.walk = false if Input.is_action_pressed("Sprint") or Input.is_action_pressed("Crouch") else ACTIONS.walk
-	ACTIONS.walk_released = Input.is_action_just_released("Walk")
+		ACTIONS.walk = not ACTIONS.walk if ACTIONS.just_pressed(&"walk") else ACTIONS.walk
+		ACTIONS.walk = false if Input.is_action_pressed(ACTION_BINDINGS.sprint) or Input.is_action_pressed(ACTION_BINDINGS.crouch) else ACTIONS.walk
 	
-	ACTIONS.crouch_pressed = Input.is_action_just_pressed("Crouch")
 	if not SETTINGS.toggle_crouch:
-		ACTIONS.crouch = Input.is_action_pressed("Crouch")
+		ACTIONS.crouch = Input.is_action_pressed(ACTION_BINDINGS.crouch)
 	else:
-		ACTIONS.crouch = not ACTIONS.crouch if ACTIONS.crouch_pressed else ACTIONS.crouch
-		ACTIONS.crouch = false if Input.is_action_pressed("Sprint") else ACTIONS.crouch
-	ACTIONS.crouch_released = Input.is_action_just_released("Crouch")
+		ACTIONS.crouch = not ACTIONS.crouch if ACTIONS.just_pressed(&"crouch") else ACTIONS.crouch
+		ACTIONS.crouch = false if Input.is_action_pressed(ACTION_BINDINGS.sprint) else ACTIONS.crouch
 	
-	ACTIONS.noclip_pressed = Input.is_action_just_pressed("Noclip")
-	ACTIONS.noclip = not ACTIONS.noclip if ACTIONS.noclip_pressed else ACTIONS.noclip
-	ACTIONS.noclip_released = Input.is_action_just_released("Noclip")
+	ACTIONS.noclip = not ACTIONS.noclip if ACTIONS.just_pressed(&"noclip") else ACTIONS.noclip
 	
 	# the rest
-	ACTIONS.primaryfire_pressed = Input.is_action_just_pressed("Primary Fire")
-	ACTIONS.primaryfire = Input.is_action_pressed("Primary Fire")
-	ACTIONS.primaryfire_released = Input.is_action_just_released("Primary Fire")
+	ACTIONS.primaryfire = Input.is_action_pressed(ACTION_BINDINGS.primaryfire)
 	
-	ACTIONS.secondaryfire_pressed = Input.is_action_just_pressed("Secondary Fire")
 	if not SETTINGS.toggle_aim:
-		ACTIONS.secondaryfire = Input.is_action_pressed("Secondary Fire")
+		ACTIONS.secondaryfire = Input.is_action_pressed(ACTION_BINDINGS.secondaryfire)
 	else:
-		ACTIONS.secondaryfire = not ACTIONS.secondaryfire if ACTIONS.secondaryfire_pressed else ACTIONS.secondaryfire
-	ACTIONS.secondaryfire_released = Input.is_action_just_released("Secondary Fire")
+		ACTIONS.secondaryfire = not ACTIONS.secondaryfire if ACTIONS.just_pressed(&"secondaryfire") else ACTIONS.secondaryfire
 	
-	ACTIONS.altfire_pressed = Input.is_action_just_pressed("Alt Fire")
-	ACTIONS.altfire = Input.is_action_pressed("Alt Fire")
-	ACTIONS.altfire_released = Input.is_action_just_released("Alt Fire")
+	ACTIONS.altfire = Input.is_action_pressed(ACTION_BINDINGS.altfire)
 	
-	ACTIONS.interact_pressed = Input.is_action_just_pressed("Interact")
-	ACTIONS.interact = Input.is_action_pressed("Interact")
-	ACTIONS.interact_released = Input.is_action_just_released("Interact")
+	ACTIONS.interact = Input.is_action_pressed(ACTION_BINDINGS.interact)
 	
-	ACTIONS.zoomin_pressed = Input.is_action_just_pressed("Zoom In")
-	ACTIONS.zoomin =  Input.is_action_pressed("Zoom In")
-	ACTIONS.zoomin_released = Input.is_action_just_released("Zoom In")
+	ACTIONS.zoomin =  Input.is_action_pressed(ACTION_BINDINGS.zoomin)
 	
-	ACTIONS.zoomout_pressed = Input.is_action_just_pressed("Zoom Out")
-	ACTIONS.zoomout =  Input.is_action_pressed("Zoom Out")
-	ACTIONS.zoomout_released = Input.is_action_just_released("Zoom Out")
+	ACTIONS.zoomout =  Input.is_action_pressed(ACTION_BINDINGS.zoomout)
 	
-	ACTIONS.thirdperson_pressed = Input.is_action_just_pressed("DebugPerspectiveToggle")
-	ACTIONS.thirdperson = not ACTIONS.thirdperson if ACTIONS.thirdperson_pressed else ACTIONS.thirdperson
-	ACTIONS.thirdperson_released = Input.is_action_just_released("DebugPerspectiveToggle")
+	ACTIONS.thirdperson = not ACTIONS.thirdperson if ACTIONS.just_pressed(&"thirdperson") else ACTIONS.thirdperson
 	
-	ACTIONS.pause_pressed = Input.is_action_just_pressed("Pause")
-	ACTIONS.pause =  Input.is_action_pressed("Pause")
-	ACTIONS.pause_released = Input.is_action_just_released("Pause")
+	ACTIONS.pause =  Input.is_action_pressed(ACTION_BINDINGS.pause)
 	
 	# jumps are always buffered regardless of whether autojump is active or not
-	ACTIONS.jump_pressed = Input.is_action_just_pressed("Jump")
 	if not SETTINGS.autojump:
-		ACTIONS.jump = ACTIONS.jump_pressed
+		ACTIONS.jump = ACTIONS.just_pressed(&"jump")
 	else:
-		ACTIONS.jump = ACTIONS.jump_pressed or Input.is_action_pressed("Jump")
-	ACTIONS.jump_released = Input.is_action_just_released("Jump")
+		ACTIONS.jump = ACTIONS.just_pressed(&"jump") or Input.is_action_pressed(ACTION_BINDINGS.jump)
 	return

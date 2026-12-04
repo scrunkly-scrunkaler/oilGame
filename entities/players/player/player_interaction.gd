@@ -17,7 +17,7 @@ var out_of_range:bool
 #########################################################################################################################################
 
 func try_interact() -> void:
-	if ACTIONS.interact_pressed:
+	if ACTIONS.just_pressed(&"interact"):
 		if not is_instance_valid(active_interactable):
 			active_interactable = _find_interactable()
 			if is_instance_valid(active_interactable):
@@ -30,7 +30,7 @@ func try_interact() -> void:
 		if is_instance_valid(active_interactable):
 			active_interactable.update_interaction(%mouselook.mouse_delta)
 	
-	if ACTIONS.interact_released or not ACTIONS.interact or out_of_range:
+	if ACTIONS.just_released(&"interact") or not ACTIONS.interact or out_of_range:
 		if is_instance_valid(active_interactable):
 			if active_interactable is Manipulatable:
 				%mouselook.mouseState = %mouselook.MOUSE_STATE.LOOK

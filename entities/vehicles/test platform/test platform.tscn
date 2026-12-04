@@ -1,15 +1,16 @@
 [gd_scene format=4 uid="uid://bao48ur6tgkfq"]
 
-[ext_resource type="Script" uid="uid://37ajl4q4yk0p" path="res://entities/vehicles/test_platform.gd" id="1_k4367"]
+[ext_resource type="Script" uid="uid://37ajl4q4yk0p" path="res://entities/vehicles/test platform/test_platform.gd" id="1_k4367"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Grey/texture_02.tres" id="1_u3sad"]
 [ext_resource type="Material" path="res://assets/materials/dev/matte/Blue/texture_02.tres" id="3_fyh3g"]
 [ext_resource type="PackedScene" uid="uid://lefmk0m6psty" path="res://entities/interactables & activatables/manipulatables/dev/crank_wheel/crank_wheel.tscn" id="5_3flvv"]
 [ext_resource type="PackedScene" uid="uid://dl6s5j3v2solb" path="res://entities/interactables & activatables/interactables/dev/multistages/multistage_lever/multistage_lever.tscn" id="6_fyh3g"]
-[ext_resource type="Script" uid="uid://dor0fsb1gmelr" path="res://entities/vehicles/localized_vehicle_viewport.gd" id="6_localized"]
+[ext_resource type="Script" uid="uid://dor0fsb1gmelr" path="res://entities/vehicles/physics_localizer.gd" id="6_localized"]
 [ext_resource type="PackedScene" uid="uid://q77kh5mwxwsw" path="res://entities/interactables & activatables/interactables/dev/buttonswitches/small_button/small_button.tscn" id="7_fyh3g"]
+[ext_resource type="PackedScene" uid="uid://bvnbshqcagjpi" path="res://entities/dev/physics_crate.tscn" id="8_kyox6"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_u3sad"]
-size = Vector3(8, 3, 5)
+[sub_resource type="BoxShape3D" id="BoxShape3D_kyox6"]
+size = Vector3(7.475, 4.35, 4.5)
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_c8gea"]
 points = PackedVector3Array(-0.5, -0.625, -0.75, 0.5, -0.625, -0.75, -0.5, -0.625, 0.75, -0.5, 0.625, -0.75, 0.5, 0.37490213, -0.75, 0.5, -0.625, 0.75, -0.5, 0.625, 0.75, 0.5, 0.37490213, 0.75)
@@ -67,8 +68,9 @@ steering = NodePath("interior/crank_wheel")
 throttle = NodePath("interior/multistage_lever")
 reverse = NodePath("interior/small_button")
 
-[node name="LocalizedPhysics" type="Node" parent="." unique_id=187833691 node_paths=PackedStringArray("interior", "boarding_area")]
+[node name="LocalizedPhysics" type="Node" parent="." unique_id=187833691 node_paths=PackedStringArray("vehicle", "interior", "boarding_area")]
 script = ExtResource("6_localized")
+vehicle = NodePath("..")
 interior = NodePath("../interior")
 boarding_area = NodePath("../interiorArea")
 
@@ -76,11 +78,20 @@ boarding_area = NodePath("../interiorArea")
 collision_layer = 0
 collision_mask = 2
 
-[node name="interiorShape" type="CollisionShape3D" parent="interiorArea" unique_id=948906311]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.4000001, 0)
-shape = SubResource("BoxShape3D_u3sad")
+[node name="interiorShape" type="CollisionShape3D" parent="interiorArea" unique_id=283231858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5124997, 2.0749998, 0)
+shape = SubResource("BoxShape3D_kyox6")
 
 [node name="interior" type="Node3D" parent="." unique_id=1211661073]
+
+[node name="PhysicsCrate" parent="interior" unique_id=120512742 instance=ExtResource("8_kyox6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6591034, 0.5, -0.5536057)
+
+[node name="PhysicsCrate2" parent="interior" unique_id=406555840 instance=ExtResource("8_kyox6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.655261, 0.5, 0.5845373)
+
+[node name="PhysicsCrate3" parent="interior" unique_id=958739502 instance=ExtResource("8_kyox6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6591034, 1.5684627, 0.068360925)
 
 [node name="crank_wheel" parent="interior" unique_id=1998851515 instance=ExtResource("5_3flvv")]
 transform = Transform3D(-6.7555135e-09, 0.041411046, 0.15454812, 1.8101344e-09, 0.15454812, -0.041411046, -0.16, 0, -6.9938224e-09, -2, 1.116878, 0.25)

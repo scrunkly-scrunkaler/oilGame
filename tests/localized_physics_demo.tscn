@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b24otmonw24u7"]
 
 [ext_resource type="Script" uid="uid://gryam5gmlkp4" path="res://tests/localized_physics_demo.gd" id="1_demo"]
-[ext_resource type="PackedScene" uid="uid://bao48ur6tgkfq" path="res://entities/vehicles/test platform.tscn" id="2_platform"]
+[ext_resource type="PackedScene" uid="uid://bao48ur6tgkfq" path="res://entities/vehicles/test platform/test platform.tscn" id="2_platform"]
 
 [sub_resource type="Environment" id="Environment_demo"]
 background_mode = 1

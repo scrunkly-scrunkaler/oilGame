@@ -849,7 +849,7 @@ joypads/ignore_joypad_on_unfocused_application=true
 [physics]
 
 3d/physics_engine="Jolt Physics"
-jolt_physics_3d/limits/max_linear_velocity=100.0
+jolt_physics_3d/limits/max_linear_velocity=66.0
 3d/default_gravity=15.72
 common/physics_interpolation=true
 
