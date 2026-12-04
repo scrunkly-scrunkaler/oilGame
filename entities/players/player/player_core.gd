@@ -56,8 +56,8 @@ var physGroundMinDecelSpeed:float = 1.91	# (def: 1.91) the minimum speed at whic
 var physGroundWaterSlowCoef:float = 0.10	# (def: 0.10) the coefficient of the player's current speed that the player slows to when walking in water. This is a scaling value based on how far up the water reaches on the player's body.
 
 var physBaseJumpImpulse:float = 5.39		# (def: 5.39) the base impulse force applied to the player during a jump (in meters per second)
-var physJumpCooldownTime:float = 0.25		# (def: 0.15) how long after initiating a jump before the player is able to initiate another (in seconds)
-var physJumpRecoverTime:float = 0.25		# (def: 0.10) how long after landing from a jump before the player is able to initiate another (in seconds)
+var physJumpCooldownTime:float = 0.25		# (def: 0.25) how long after initiating a jump before the player is able to initiate another (in seconds)
+var physJumpRecoverTime:float = 0.10		# (def: 0.10) how long after landing from a jump before the player is able to initiate another (in seconds)
 
 var physMaxFloorAng:float = 47.5			# (def: 47.5) the maximum slope angle the player is able to walk on (in degrees)
 
@@ -83,12 +83,13 @@ var physGravTurnSpeed:int = 5				# (def: 5) the rate at which the player readjus
 ### intermediaries ###
 
 var legRays:Dictionary = {
-	"IDs":([]),
+	"IDs":{},
 	"shortest ray":1,
 	"contacts":{},
 	"virtual normal":Vector3(0,0,0),
 	"average normal":Vector3(0,0,0),
-	"surface velocity":Vector3(0,0,0)
+	"surface velocity":Vector3(0,0,0),
+	"ray velocity":0.0
 }
 enum MOVEMENT_STATE {GROUNDED, AERIAL, SWIMMING, NOCLIP}
 enum STANCE_STATE {CROUCHED, LOWCROUCHED, NONE}
@@ -124,6 +125,7 @@ var hoverImpulse:float = 0.0
 var clamberLockout:float = 0
 var just_entered_water:bool = false
 var direction_up:Vector3 = Vector3.UP
+var oldLegRayIDs:Dictionary = {}
 
 #########################################################################################################################################
 ### ASSEMBLY ###
@@ -288,7 +290,7 @@ func _create_ray_ring(
 	centerRay.position = Vector3(0, -ring_height, 0)
 	centerRay.target_position = Vector3(0, -length, 0)
 	parent.add_child(centerRay)
-	ray_dict["IDs"].append(centerRay)
+	ray_dict["IDs"][centerRay] = null
 	
 	# now we create the ring
 	for i in sides:
@@ -306,7 +308,7 @@ func _create_ray_ring(
 		ray.target_position = Vector3(0, -length, 0)
 		
 		parent.add_child(ray)
-		ray_dict["IDs"].append(ray)
+		ray_dict["IDs"][ray] = null
 	return
 
 #########################################################################################################################################
@@ -362,9 +364,6 @@ func _swimming_movement_handler(delta:float) -> void:
 	_swimming_locomotion(delta)
 	_swimming_surface_cling(delta)
 	_swimming_ledge_clamber(delta)
-	return
-
-func _treading_movement_handler(delta:float) -> void:
 	return
 
 func _noclip_movement_handler(delta:float) -> void:
@@ -698,16 +697,16 @@ func _grounded_jump() -> void:
 		jumpState = JUMP_STATE.JUMPING
 		var player_up:Vector3 = player.global_basis.y.normalized()
 		var desiredNormal:Vector3 = (legRays["virtual normal"] + player_up).normalized()
+		var jumpImpulse = max(physBaseJumpImpulse - legRays["ray velocity"],0)
+		jumpImpulse = min(physBaseJumpImpulse,jumpImpulse)
 		
 		var targetVelocity:Vector3 = player.linear_velocity
 		targetVelocity -= player_up * min(player.linear_velocity.dot(player_up),0.0)
-		targetVelocity += desiredNormal * physBaseJumpImpulse
+		targetVelocity += desiredNormal * jumpImpulse
 		
-		var force:Vector3 = targetVelocity - player.linear_velocity
-		force -= player_up * hoverImpulse
-		
-		player.apply_impulse(force * player.mass)
-		_newtons_third_law(force * player.mass,legRays["contacts"],true)
+		var force:Vector3 = (targetVelocity - player.linear_velocity) * player.mass
+		player.apply_impulse(force)
+		_newtons_third_law(force,legRays["contacts"],true)
 	return
 
 func _grounded_slope_repel() -> void:
@@ -959,7 +958,7 @@ func _is_in_water() -> bool:
 	query.collide_with_areas = true
 	return not player.get_world_3d().direct_space_state.intersect_point(query, 1).is_empty()
 
-func update_rays() -> void:
+func update_rays(delta:float) -> void:
 	## update all data concerning the legRays
 	var minHeight:float = 1 # the shortest valid legRay
 	var avgNormal:Vector3 = Vector3(0,0,0) # the averaged collision normal between all valid legRays
@@ -967,22 +966,58 @@ func update_rays() -> void:
 	var surfaceVelocity:Vector3 = Vector3(0,0,0) # the velocity of the surface beneath the player, averaged between all valid legRays
 	var validRays:float = 0 # the number of legRays colliding with a valid, walkable surface.
 	for legRay in legRays["IDs"]:
+		var height:float = mathUtils.rangefinder(legRay)
 		var normal:float = rad_to_deg(legRay.get_collision_normal().angle_to(player.global_basis.y.normalized()))
 		if legRay.is_colliding() and normal <= physMaxFloorAng: # do not consider rays that aren't colliding or aren't valid.
 			validRays += 1
-			var height:float = mathUtils.rangefinder(legRay)
+			legRays["IDs"][legRay] = height
 			minHeight = min(height,minHeight)
 			contacts[legRay.get_collision_point()] = legRay.get_collider()
 			surfaceVelocity += _get_surface_velocity(legRay)
 			avgNormal += legRay.get_collision_normal()
+		else:
+			legRays["IDs"][legRay] = null
 	avgNormal = avgNormal / validRays if validRays > 0 else player.global_basis.y.normalized()
 	surfaceVelocity = surfaceVelocity / validRays if validRays > 0 else Vector3(0,0,0)
 	legRays["shortest ray"] = minHeight
 	legRays["contacts"] = contacts
-	legRays["virtual normal"] = _get_virtual_normal()
 	legRays["average normal"] = avgNormal
+	legRays["virtual normal"] = _get_virtual_normal()
 	legRays["surface velocity"] = surfaceVelocity
+	legRays["ray velocity"] = _get_ray_velocity(delta)
 	return
+
+func _get_ray_velocity(delta:float) -> float:
+	var rayDeltas: Array[float] = []
+	
+	for legRay in legRays["IDs"]:
+		var currentHeight = legRays["IDs"][legRay]
+		var oldHeight = oldLegRayIDs.get(legRay)
+		if currentHeight != null and oldHeight != null:
+			rayDeltas.append(currentHeight - oldHeight)
+	oldLegRayIDs = legRays["IDs"].duplicate()
+	
+	if rayDeltas.is_empty():
+		return 0
+	
+	rayDeltas.sort()
+	var middle: int = floori(rayDeltas.size() * 0.5)
+	var medianDelta: float = rayDeltas[middle]
+	if rayDeltas.size() % 2 == 0:
+		medianDelta = (rayDeltas[middle - 1] + medianDelta) * 0.5
+	
+	const DELTA_TOLERANCE: float = 0.25
+	var filteredSum: float = 0
+	var filteredCount: int = 0
+	for diff in rayDeltas:
+		if absf(diff - medianDelta) <= DELTA_TOLERANCE:
+			filteredSum += diff
+			filteredCount += 1
+	if filteredCount == 0:
+		return 0
+	
+	var rayLength: float = playerHeight * playerStepHeightCoef * 2
+	return (filteredSum / filteredCount) * rayLength / delta
 
 func _get_virtual_normal() -> Vector3:
 	## the "virtual normal" is the approximated slope beneath the player calculated using data gathered from the collisions

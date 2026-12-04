@@ -50,7 +50,7 @@ func _physics_process(delta:float) -> void:
 	%cameffects.manipulatable_cam_tracking(delta)
 	
 	# movement
-	%core.update_rays()
+	%core.update_rays(delta)
 	%core.stance_cam_transitioner(delta)
 	%core.state_manager(delta)
 	%core.movement_handler(delta)

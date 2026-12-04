@@ -160,7 +160,7 @@ func _physics_process(delta:float) -> void:
 		_multirotation_dynamic_limiter()
 		_hard_snapping()
 		_soft_snapping()
-	_manipulate()
+	_manipulate(delta)
 	return
 
 #########################################################################################################################################
@@ -336,7 +336,7 @@ func _multirotation_dynamic_limiter(force:bool = false) -> void:
 		travel_endpoint = endpoint
 	return
 
-func _manipulate() -> void:
+func _manipulate(delta:float) -> void:
 	if manip_player == null:
 		return
 	var world_point:Vector3 = moving_body.to_global(manip_point)
@@ -377,7 +377,7 @@ func _manipulate() -> void:
 			if not raw_turn.is_zero_approx():
 				moving_body.sleeping = false
 				var torque = -raw_turn * SETTINGS.interaction_sensitivity
-				moving_body.apply_torque_impulse(torque)
+				moving_body.apply_torque(torque)
 		MOTION_TYPE.LINEAR:
 			var axis:Vector3 = joint.global_basis.x.normalized()
 			var direction_relative:Vector3 = (headEyes.global_position - world_point).normalized()
